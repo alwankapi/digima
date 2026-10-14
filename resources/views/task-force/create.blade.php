@@ -57,10 +57,10 @@
 </div>
 <div class="field">
 <label>Platform <span class="required">*</span></label>
-<div style="display: grid; gap: 0.5rem; margin-top: 0.5rem;">
+<div class="checkbox-list">
 @foreach($platforms as $platform)
-<label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-<input type="checkbox" name="platforms[]" value="{{ $platform->id }}" @checked(is_array(old('platforms')) && in_array($platform->id, old('platforms')))>
+<label class="form-check" for="task-force-platform-{{ $platform->id }}">
+<input id="task-force-platform-{{ $platform->id }}" type="checkbox" name="platforms[]" value="{{ $platform->id }}" @checked(is_array(old('platforms')) && in_array($platform->id, old('platforms')))>
 <span>{{ $platform->name }}</span>
 </label>
 @endforeach

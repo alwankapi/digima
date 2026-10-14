@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Kalender publikasi konten dengan tanggal yang sudah dijadwalkan.')
 @section('content')
-<section class="panel">
+<section class="panel publish-calendar">
 <div class="panel-head">
 <h2>{{ $date->locale('id')->translatedFormat('F Y') }}</h2>
 <div class="actions" style="flex-wrap:wrap">
@@ -47,6 +47,13 @@
 @if(auth()->user()->role === \App\UserRole::TaskForce)
 <div class="page-actions"><a class="btn btn-primary" href="{{ route('task-force.index') }}">Konten Jadi</a><a class="btn" href="{{ route('task-force.create') }}">Kirim Konten Jadi</a></div>
 @endif
+<div class="pc-legend" aria-label="Legenda status publikasi">
+<span>Status:</span>
+<span class="badge pc-status-badge pc-status-done">Done</span>
+<span class="badge pc-status-badge pc-status-scheduled">Scheduled</span>
+<span class="badge pc-status-badge pc-status-uploaded">Uploaded</span>
+</div>
+<div class="pc-scroll" role="region" aria-label="Kalender publikasi, geser horizontal pada layar kecil" tabindex="0">
 <div class="pc-grid">
 <div class="pc-header">Senin</div>
 <div class="pc-header">Selasa</div>
@@ -68,36 +75,12 @@ $eventsByDate = $contents->groupBy(fn($c) => $c->publication_date->format('Y-m-d
 @if(isset($eventsByDate[$dateKey]))
 <div class="pc-events">
 @foreach($eventsByDate[$dateKey]->take(3) as $content)
-@php
-$detailRoute = match(auth()->user()->role->value) {
-    'content-planner' => route('content-planning.show', $content),
-    'admin-social-media' => route('admin-social-media.show', $content),
-    'task-force' => route('task-force.show', $content),
-    default => route('publish-calendar.show', $content),
-};
-$badgeClass = match($content->status->value) {
-    'done' => 'success',
-    'scheduled' => 'warning',
-    'uploaded' => 'primary',
-    default => '',
-};
-@endphp
-<a href="{{ $detailRoute }}" class="pc-event" title="{{ $content->title }}">
-<span class="pc-code">{{ $content->content_code }}</span>
-<span class="pc-title">{{ Str::limit($content->title, 25) }}</span>
-<span class="badge {{ $badgeClass }}">{{ $content->status->label() }}</span>
-@if($content->campus)<span class="pc-campus">{{ $content->campus->code }}</span>@endif
-</a>
+@include('publish-calendar.event', ['content' => $content])
 @endforeach
 @if($eventsByDate[$dateKey]->count() > 3)
 <details class="pc-more"><summary>+{{ $eventsByDate[$dateKey]->count() - 3 }} lainnya</summary>
 @foreach($eventsByDate[$dateKey]->skip(3) as $extra)
-<a class="pc-event" href="{{ match(auth()->user()->role->value) {
-    'content-planner' => route('content-planning.show', $extra),
-    'admin-social-media' => route('admin-social-media.show', $extra),
-    'task-force' => route('task-force.show', $extra),
-    default => route('publish-calendar.show', $extra),
-} }}">{{ $extra->content_code }} — {{ $extra->title }}</a>
+@include('publish-calendar.event', ['content' => $extra])
 @endforeach
 </details>
 @endif
@@ -107,23 +90,7 @@ $badgeClass = match($content->status->value) {
 @php $current->addDay(); @endphp
 @endwhile
 </div>
+</div>
 </section>
 
-<style>
-.pc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#e2e8f0;border:1px solid #e2e8f0;margin-top:20px}
-.pc-header{background:#1e3a8a;color:white;padding:12px 8px;text-align:center;font-weight:600;font-size:14px}
-.pc-cell{background:white;min-height:120px;padding:8px;position:relative}
-.pc-cell.pc-other{background:#f8fafc;opacity:0.6}
-.pc-cell.pc-today{background:#eff6ff;border:2px solid #4169e1}
-.pc-date{font-weight:600;color:#1e293b;margin-bottom:6px;font-size:14px}
-.pc-events{display:flex;flex-direction:column;gap:4px}
-.pc-event{background:#f1f5f9;padding:6px 8px;border-radius:4px;font-size:12px;text-decoration:none;color:#334155;display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;transition:background .2s}
-.pc-event:hover{background:#e2e8f0}
-.pc-code{font-weight:600;color:#1e40af}
-.pc-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-campus{font-size:10px;color:#64748b}
-.pc-event .badge{font-size:10px;padding:2px 6px}
-.pc-more summary{cursor:pointer}.pc-event{min-width:0;overflow-wrap:anywhere}.pc-more{font-size:11px;color:#64748b;padding:4px 8px;text-align:center}
-@media(max-width:768px){.pc-header{font-size:12px;padding:8px 4px}.pc-cell{min-height:80px;padding:4px}.pc-event{font-size:10px;padding:4px 6px;grid-template-columns:1fr;gap:2px}.pc-campus{display:none}}
-</style>
 @endsection

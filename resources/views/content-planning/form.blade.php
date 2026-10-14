@@ -87,17 +87,18 @@
 <input type="date" name="publication_date" value="{{ old('publication_date', $content->publication_date?->format('Y-m-d')) }}">
 </div>
 <div class="field">
-<label>
 <input type="hidden" name="is_priority" value="0">
-<input type="checkbox" name="is_priority" value="1" @checked(old('is_priority', $content->is_priority))> Priority syuting
+<label class="form-check" for="is_priority">
+<input id="is_priority" type="checkbox" name="is_priority" value="1" aria-describedby="priority-help" @checked(old('is_priority', $content->is_priority))>
+<span>Priority syuting</span>
+<small id="priority-help" class="check-help">Hanya berlaku ketika status masih To Do.</small>
 </label>
-<small>Hanya berlaku ketika status masih To Do.</small>
 </div>
 <div class="field full">
 <label>Platform</label>
 <div class="checkbox-grid">
 @foreach($platforms as $platform)
-<label><input type="checkbox" name="platforms[]" value="{{ $platform->id }}" @checked(in_array($platform->id, old('platforms', $content->platforms->modelKeys())))> {{ $platform->name }}</label>
+<label class="form-check" for="planning-platform-{{ $platform->id }}"><input id="planning-platform-{{ $platform->id }}" type="checkbox" name="platforms[]" value="{{ $platform->id }}" @checked(in_array($platform->id, old('platforms', $content->platforms->modelKeys())))><span>{{ $platform->name }}</span></label>
 @endforeach
 </div>
 @error('platforms')<span class="field-error">{{ $message }}</span>@enderror

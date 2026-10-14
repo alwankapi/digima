@@ -17,7 +17,7 @@
                 <input id="production_location" type="text" name="production_location" maxlength="500" value="{{ old('production_location', $content->production_location) }}" placeholder="Hasil Produksi/video-final.mp4">
                 @error('production_location')<span class="field-error">{{ $message }}</span>@enderror
                 <input type="hidden" name="production_uploaded" value="0">
-                <label for="production_uploaded"><input id="production_uploaded" type="checkbox" style="width:auto;height:auto;margin-right:8px" name="production_uploaded" value="1" @checked(old('production_uploaded', $content->production_uploaded))> Saya mengonfirmasi hasil produksi sudah diunggah ke lokasi tersebut di Google Drive.</label>
+                <label class="form-check" for="production_uploaded"><input id="production_uploaded" type="checkbox" name="production_uploaded" value="1" @checked(old('production_uploaded', $content->production_uploaded))><span>Saya mengonfirmasi hasil produksi sudah diunggah ke lokasi tersebut di Google Drive.</span></label>
                 @error('production_uploaded')<span class="field-error">{{ $message }}</span>@enderror
             </div>
 
