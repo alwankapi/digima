@@ -1,0 +1,730 @@
+# DIGIMA — USER MANAGEMENT
+## Interactive Prototype & User Administration
+
+### 1. TASK OBJECTIVE
+
+Create and refine the **User Management** page for DIGIMA Content Planning & Management System.
+
+Continue working inside the existing DIGIMA Figma Make project. The Master Design System, Login page, and refined Super Admin Dashboard already exist.
+
+This task must follow the existing design system and the Global Interactive Prototype Standard.
+
+Create a functional high-fidelity prototype for managing DIGIMA users, including the user list, user details, add-user form, edit-user form, contextual interactions, validation, and simulated save behavior.
+
+Do not build a new application from scratch. Extend the existing prototype while preserving the approved Royal Blue visual identity and application shell.
+
+### 2. SOURCE OF TRUTH
+
+Use the references in this order:
+
+1. DIGIMA Final PRD for requirements, roles, permissions, user management, and campus access.
+2. Existing DIGIMA Master Design System for colors, typography, spacing, components, and layout.
+3. Official DIGIMA logo, which must remain unchanged.
+4. Existing Super Admin Dashboard as the approved reference for interactive behavior and reporting-quality UI.
+5. Existing DIGIMA application shell and components.
+
+Do not invent additional user roles, business rules, or permissions.
+
+If an optional field or action is not supported by the PRD, do not silently introduce it.
+
+### 3. VISUAL AND DESIGN REQUIREMENTS
+
+Use the existing DIGIMA Design System without changing its foundation.
+
+Required visual characteristics:
+- Royal Blue primary color.
+- Light theme.
+- White surfaces and subtle neutral borders.
+- Pale-blue selected states.
+- Dark navy text.
+- Existing typography, spacing, button styles, form controls, tables, badges, and modal styles.
+- Consistent sidebar and top header.
+- Clean, professional SaaS interface.
+- Responsive desktop and laptop layout.
+
+Do not use purple as the primary color, redesign the official logo, introduce a new sidebar style, or create visually unrelated components.
+
+The page should feel like a natural continuation of the Super Admin Dashboard.
+
+---
+
+## 4. APPLICATION SHELL AND NAVIGATION
+
+Reuse the existing DIGIMA application shell.
+
+### Super Admin sidebar
+
+Display exactly:
+1. Dashboard
+2. User Management
+3. Master Data
+4. Activity History
+
+Highlight **User Management** as the active menu.
+
+Do not add:
+- Content Planning.
+- Generic Content.
+- Publish Calendar.
+- Asset Library.
+- Review Konten.
+- Notification or My Profile as sidebar items.
+
+### Top header
+
+Reuse the existing header with:
+- Notification bell.
+- User avatar.
+- Account dropdown.
+- Edit Profile.
+- Logout.
+
+Do not design a separate header for User Management, User Detail, Add User, or Edit User.
+
+Use the same shell across these destinations.
+
+---
+
+## 5. MAIN PAGE HEADER
+
+At the top of the page, display:
+
+**Page title:** User Management
+
+**Description:** “Kelola pengguna, role, dan akses kampus dalam sistem DIGIMA.”
+
+At the top-right, provide a prominent Royal Blue primary button:
+
+**“+ Tambah Pengguna”**
+
+The button must open the add-user workflow.
+
+The page header must align with the same content boundaries and spacing established by the existing dashboard.
+
+Do not add decorative hero sections or unnecessary summary cards.
+
+---
+
+## 6. USER SUMMARY
+
+At the top of the page, provide a compact summary area with useful user-administration metrics.
+
+Recommended cards:
+- Total Pengguna.
+- Super Admin.
+- Content Planner.
+- Editor.
+- Admin Social Media.
+- Task Force.
+
+The metrics must be calculated from the prototype's user dataset.
+
+Do not count Rankpillar as a user role. Rankpillar is an affiliation label associated with an underlying Content Planner or Editor role.
+
+Summary cards should have consistent typography, subtle borders, restrained icon usage, and clear numeric values.
+
+Where appropriate, clicking a role-summary card should apply that role as the active list filter and display the corresponding users.
+
+Clicking a different role card should update the list to the newly selected role. Clearing the filter should restore the default user list.
+
+Do not display invented account activity statistics or percentages without corresponding data.
+
+---
+
+## 7. USER LIST AND FILTERING
+
+Create a professional user-management table.
+
+### Search
+
+Provide a search field with the placeholder:
+
+“Cari nama atau email pengguna...”
+
+The search must match the relevant fields in the mock dataset.
+
+Typing and submitting the search should return matching users. Display a clear no-results state when no match exists.
+
+Provide a clear way to remove the search query.
+
+### Filters
+
+Provide the following filters:
+
+1. Role.
+2. Kampus, where relevant to the user's access.
+3. Rankpillar affiliation, where relevant.
+
+The Role filter must use the supported DIGIMA roles:
+- Super Admin.
+- Content Planner.
+- Editor.
+- Admin Social Media.
+- Task Force.
+
+Rankpillar must be displayed as an affiliation filter or label, never as an additional role.
+
+Use actual configured campus data or the existing project's campus examples. Do not invent additional campuses when the project already defines them.
+
+### Filter actions
+
+Provide two buttons:
+- **“Terapkan Filter”** — apply the selected criteria to the user list.
+- **“Reset Filter”** — clear active search/filter criteria and restore the default list.
+
+Changing filters must not silently apply them when the intended interaction is an explicit Apply action.
+
+Use the existing Royal Blue primary button and secondary button components.
+
+Show the active filter state clearly.
+
+When filters and search are combined, display only records that match the combined conditions.
+
+---
+
+## 8. USER MANAGEMENT TABLE
+
+Use one consistent, fully interactive table.
+
+Recommended columns:
+
+1. Pengguna — avatar, full name, and email.
+2. Role.
+3. Kampus/Akses Kampus, where applicable.
+4. Afiliasi, showing Rankpillar only when applicable.
+5. Actions.
+
+If the PRD defines additional required user-account information, incorporate it without duplicating fields.
+
+Do not display internal database IDs as a prominent column.
+
+### User-row behavior
+
+Each user row must support clear, contextual actions.
+
+**Click the user's name or designated detail action:**
+- Opens the User Detail page.
+- Displays the selected user's actual mock data.
+- Does not open an unrelated user's details.
+
+**Click the Edit action:**
+- Opens the Edit User form populated with that user's existing information.
+- Does not reset the fields to generic placeholders.
+
+**Click the action menu:**
+- Displays only actions supported by the PRD and authorized for Super Admin.
+
+Do not make the entire row navigate when the user clicks a distinct action button, checkbox, or action menu.
+
+### Pagination
+
+Implement functional pagination when the dataset exceeds the visible page size.
+
+Clicking the next or previous page must update the visible records.
+
+If the user changes search criteria or filters, ensure the resulting list and pagination remain consistent.
+
+### Sorting
+
+If column sorting is shown as an interactive feature, make it work for the relevant field.
+
+Do not display decorative sorting arrows that have no behavior.
+
+---
+
+## 9. ADD USER WORKFLOW
+
+Clicking **“+ Tambah Pengguna”** must open an actual add-user interface.
+
+Use a sufficiently spacious modal, side panel, or dedicated page based on the complexity of the form. Reuse the existing form components.
+
+For a dedicated form page, provide Back or Cancel navigation to User Management.
+
+### Form fields
+
+Use the fields supported by the PRD and existing user model.
+
+At minimum, include the core user information required for a DIGIMA account:
+- Nama Pengguna.
+- Email.
+- Role.
+- Campus/access assignment when required by the role and PRD.
+- Rankpillar affiliation when applicable and supported by the project requirements.
+- Other account fields only when explicitly defined in the PRD.
+
+Do not invent a separate Rankpillar role.
+
+If password setup is part of the documented account-creation workflow, use the defined flow. Otherwise, do not invent a password invitation or account-activation service.
+
+Do not add unrelated profile fields, performance ratings, employment information, personal phone numbers, or other undocumented information.
+
+### Role-dependent form behavior
+
+The form must respond to the selected role.
+
+**Super Admin**
+- Apply the access configuration supported by the PRD.
+- Do not assign an operational Content Planning responsibility that contradicts the role definition.
+
+**Content Planner**
+- Has content-planning responsibilities across the authorized campuses.
+- Do not treat this role as a campus-restricted Admin Social Media account.
+
+**Editor**
+- Can be assigned to content across the campuses allowed by the PRD.
+- Do not create unnecessary campus restrictions.
+
+**Admin Social Media**
+- Must have the appropriate campus access assignment.
+- Provide the relevant campus selector when required.
+- Ensure the selected campus scope is reflected in the saved mock record.
+
+**Task Force**
+- Represents the external completed-content and scheduling workflow.
+- Keep its role distinct from the internal Editor and Content Planner roles.
+
+### Rankpillar affiliation
+
+Provide a Rankpillar affiliation control only as supported by the existing model.
+
+When selected:
+- Keep the underlying role as Content Planner or Editor.
+- Display Rankpillar as an affiliation badge.
+- Do not change that user's role to Rankpillar.
+- Do not grant additional permissions merely because the affiliation is selected.
+
+Where the user type is not eligible for the affiliation, do not display the control as though it were applicable.
+
+### Form actions
+
+Provide:
+- “Simpan Pengguna”.
+- “Batal”.
+
+Required behavior:
+- Validate required fields.
+- Validate email format.
+- Validate required campus access for roles that need it.
+- Display clear field-level errors.
+- Prevent submission when required information is invalid.
+- Show a loading state during the simulated submission.
+- Show “Pengguna berhasil ditambahkan.” after a successful prototype submission.
+- Close the form or navigate appropriately after success.
+- Reflect the newly created record in the User Management table and summary metrics whenever shared prototype state is supported.
+
+If the user cancels with unsaved changes, provide an appropriate confirmation when practical.
+
+Do not pretend that the prototype has created a real database account.
+
+---
+
+## 10. EDIT USER WORKFLOW
+
+Clicking Edit must open a form with the selected user's current data already populated.
+
+The form must support editing only the fields and access properties authorized by the PRD.
+
+Required behavior:
+1. Open the selected user.
+2. Populate current values.
+3. Allow permitted modifications.
+4. Validate the changes.
+5. Click “Simpan Perubahan”.
+6. Show appropriate success or error feedback.
+7. Update the corresponding row, detail view, and summary data when supported by prototype state.
+
+Provide a Cancel action that returns to the previous screen without saving changes.
+
+Do not reset unrelated fields or modify another user's record.
+
+Do not change permissions simply because a user has been edited. Permissions must follow the saved role and campus-access configuration.
+
+If the system includes a defined account-status or account-deactivation feature in the PRD, implement it using the specified behavior. Do not invent destructive account actions if they are not supported by the requirements.
+
+---
+
+## 11. USER DETAIL PAGE
+
+Create a connected User Detail destination.
+
+This must be a genuine prototype page within the existing application shell, not merely a text-only popup.
+
+Use the same sidebar and header. User Management remains the active sidebar item.
+
+### Page header
+
+Display:
+- Back navigation to User Management.
+- User avatar.
+- Full name.
+- Email.
+- Role badge.
+- Rankpillar affiliation badge, where applicable.
+
+### Detail sections
+
+Organize the information into clear sections.
+
+**Informasi Pengguna**
+- Nama Pengguna.
+- Email.
+- Role.
+- Campus/access assignment when relevant.
+- Rankpillar affiliation when applicable.
+- Other documented user-account fields when present.
+
+**Akses dan Peran**
+- Clearly explain the scope of access derived from the user's actual role.
+- Display role permissions as a readable summary.
+- Show campus access according to the saved assignment and PRD.
+
+Do not show generic or invented permissions.
+
+Do not expose passwords, authentication secrets, or other sensitive credentials.
+
+### Actions
+
+Provide an authorized “Edit Pengguna” action that opens the populated Edit User form.
+
+Provide a clear Back action to return to the user list.
+
+Back navigation should preserve the last applied search and filters when supported by the prototype.
+
+Do not create unnecessary additional detail tabs unless the PRD requires them.
+
+Do not add fictional user activity history to this page when the source data is unavailable. Login records and system activities remain in the appropriate Activity History destination.
+
+---
+
+## 12. ROLE AND CAMPUS PERMISSION INTEGRITY
+
+The user-management prototype must reflect the actual DIGIMA role structure.
+
+**Super Admin**
+- Manages users and master data.
+- Monitors the whole system.
+- Does not operationally approve content.
+
+**Content Planner**
+- Manages content across authorized campuses.
+- Can assign and manage content according to the PRD.
+
+**Editor**
+- Works on assigned content.
+- Has the applicable cross-campus access described in the PRD.
+- Does not gain approval or account-administration permissions.
+
+**Admin Social Media**
+- Is restricted to the assigned campus scope.
+- Does not automatically receive cross-campus access.
+
+**Task Force**
+- Works within the completed-content and scheduling workflow defined for that role.
+- Is not an internal production-workflow role.
+
+**Rankpillar**
+- Is an affiliation label for an eligible underlying user role.
+- Is not a standalone role.
+- Does not grant permissions independently of the actual role.
+
+The UI must not imply that every role has identical access or that every user can view every campus.
+
+If the user form changes a role or campus assignment in the prototype, the User Detail page must reflect the new values.
+
+---
+
+## 13. EMPTY, LOADING, AND ERROR STATES
+
+Provide reusable and visually consistent states:
+
+**Loading**
+- Use the existing loading or skeleton components.
+
+**Empty user list**
+- Message: “Belum ada pengguna.”
+- If the PRD and role permissions permit creating a user, provide a clear action to add one.
+
+**No search results**
+- Message: “Tidak ada pengguna yang sesuai dengan pencarian.”
+- Provide a way to clear search and filters.
+
+**Validation errors**
+- Display concise messages beside the relevant fields.
+
+**Save success**
+- Show appropriate success feedback.
+
+**Save failure**
+- Show an error state without silently discarding entered data.
+
+Use the existing DIGIMA Design System for all state styling.
+
+---
+
+## 14. MANDATORY INTERACTIVE FLOWS
+
+Implement these flows in the prototype.
+
+### Flow A — Explore users
+
+1. Open User Management from the Super Admin sidebar.
+2. View the user summary and table.
+3. Click a role-summary card.
+4. See the list filtered to that role.
+5. Apply a campus or Rankpillar filter.
+6. Reset filters.
+7. Search for a particular user.
+8. Open the user's detail page.
+
+### Flow B — Add user
+
+1. Click “+ Tambah Pengguna”.
+2. Open the Add User form.
+3. Select a role.
+4. Display relevant role-dependent fields.
+5. Enter the required user information.
+6. Submit with invalid data and see validation.
+7. Correct the fields.
+8. Save the form.
+9. See a success message.
+10. Return to the user list and find the new mock record.
+
+### Flow C — Edit user
+
+1. Open an existing user.
+2. Click “Edit Pengguna”.
+3. Change an allowed field.
+4. Save the changes.
+5. See confirmation.
+6. Verify that the user list and detail page show the updated value.
+
+### Flow D — Navigate between screens
+
+1. Open User Detail from the table.
+2. Review the selected user's information and access scope.
+3. Open Edit User.
+4. Cancel editing.
+5. Return to User Detail.
+6. Return to User Management.
+7. Verify that navigation does not lead to unrelated records.
+
+### Flow E — Role-dependent access
+
+1. Start creating a user.
+2. Select Admin Social Media.
+3. Show the required campus-access field.
+4. Select Editor.
+5. Show the applicable Editor access configuration.
+6. Select Content Planner.
+7. Show the appropriate Content Planner access behavior.
+8. Select Task Force.
+9. Preserve the Task Force role distinction.
+10. Test Rankpillar affiliation for an eligible underlying role without creating a new role.
+
+The prototype must demonstrate relevant changes in the form when role selections change.
+
+---
+
+## 15. PROTOTYPE DATA CONSISTENCY
+
+Use coherent illustrative sample users.
+
+Include examples of the five actual roles and, where appropriate, an Editor or Content Planner affiliated with Rankpillar.
+
+Ensure:
+- Every user has a consistent name and email across list, detail, and edit views.
+- Role badges correspond to the saved role.
+- Campus access follows the saved record and role.
+- Rankpillar is displayed as an affiliation, not a role.
+- Editing one user does not affect another user.
+- Newly added records appear in the relevant list and summary when supported.
+- Filter and search results correspond to the displayed records.
+
+Use realistic Indonesian names and appropriate organizational email examples.
+
+Clearly treat sample accounts as mock data.
+
+Do not use real personal data or display fake passwords.
+
+---
+
+## 16. RESPONSIVE BEHAVIOR
+
+Desktop:
+- Persistent sidebar.
+- Header aligned with the existing shell.
+- Summary cards in a compact horizontal grid.
+- Search, filters, and actions arranged cleanly.
+- Full user-management table with readable columns.
+- Forms with clear grouping and sufficient space.
+
+Tablet:
+- Allow summary cards and filters to wrap.
+- Preserve the user information hierarchy.
+- Maintain a usable table or an appropriate responsive representation.
+
+Mobile:
+- Follow the existing responsive navigation pattern.
+- Stack the form fields vertically.
+- Preserve clear action buttons.
+- Adapt the table into a readable compact layout or record list without removing essential information.
+
+Do not reduce desktop components until the text becomes illegible.
+
+---
+
+## 17. STRICT CONSISTENCY RULES
+
+- Preserve the approved Master Design System.
+- Preserve the official DIGIMA logo.
+- Use Royal Blue as the primary interactive color.
+- Reuse the existing application shell and components.
+- Apply the Global Interactive Prototype Standard.
+- Do not add unauthorized fields, roles, permissions, or actions.
+- Do not treat Rankpillar as a standalone role.
+- Do not expose passwords or secrets.
+- Do not create a generic activity feed on this page.
+- Do not implement nonfunctional decorative buttons.
+- Do not replace connected detail pages with text-only popups.
+- Do not claim that simulated changes have been saved to a real backend.
+
+If any requirement conflicts with the PRD, follow the PRD.
+
+---
+
+## 18. FINAL ACCEPTANCE CHECK
+
+Before completing the page, verify:
+
+- The correct Super Admin sidebar is displayed.
+- The existing Royal Blue Design System is preserved.
+- Search and filters work.
+- Apply and Reset actions work.
+- Role-summary cards filter the user list.
+- Clicking a user opens the corresponding User Detail page.
+- Add User opens a functioning prototype form.
+- Edit User opens a form populated with the selected user's data.
+- Validation and action feedback are visible.
+- Changes are reflected in related views when the prototype supports shared state.
+- Campus access behaves according to the user's role.
+- Rankpillar remains an affiliation label.
+- Pagination or sorting works whenever shown as an interactive feature.
+- Every important navigation path has a working return action.
+- No unauthorized roles, fields, or actions are introduced.
+
+### EXPECTED RESULT
+
+Deliver an interactive User Management experience inside the existing DIGIMA prototype.
+
+The final result must combine professional UI, contextual user details, functioning forms, coherent mock data, and realistic prototype behavior.
+
+It must feel like a connected application feature rather than a static user table.
+
+UPDATE:
+
+# DIGIMA — OPTIONAL DELETE USER FEATURE
+
+Refine the existing User Management prototype by adding an optional **Hapus Pengguna** feature.
+
+Preserve the existing DIGIMA Master Design System, Royal Blue theme, official logo, application shell, interactive behavior, and all previously implemented User Management features.
+
+Do not redesign the page from scratch.
+
+## 1. ACTION PLACEMENT
+
+Add “Hapus Pengguna” as an optional destructive action in the existing user action menu.
+
+Also make it available from the User Detail page through a secondary action menu or clearly separated destructive-action area.
+
+Do not place Delete User as the primary page action.
+
+Keep these actions distinct:
+
+- Edit Pengguna
+- Nonaktifkan Pengguna, if supported by the existing prototype
+- Hapus Pengguna
+
+Do not treat deactivation and deletion as the same action.
+
+## 2. DELETE CONFIRMATION
+
+Clicking “Hapus Pengguna” must open a confirmation dialog before any simulated deletion takes place.
+
+Dialog title:\
+“Hapus Pengguna?”
+
+Display the selected user's name and email so the administrator can verify which account will be deleted.
+
+Confirmation message:\
+“Apakah Anda yakin ingin menghapus pengguna ini? Akun yang dihapus akan dihilangkan dari daftar pengguna. Tindakan ini tidak dapat dibatalkan melalui halaman ini.”
+
+Provide two buttons:
+
+- “Batal”
+- “Ya, Hapus Pengguna”
+
+Use the existing DIGIMA modal and destructive-button styles. The delete confirmation button must be visually distinguishable from ordinary actions.
+
+Do not delete the user immediately when the action menu item is clicked.
+
+## 3. PROTOTYPE INTERACTION
+
+Implement this complete interaction flow:
+
+1. Open User Management.
+2. Find a user in the table.
+3. Open the user's action menu.
+4. Select “Hapus Pengguna”.
+5. Display the confirmation dialog for that exact user.
+6. Click “Batal” to close the dialog without changing any data.
+7. Open the confirmation dialog again.
+8. Click “Ya, Hapus Pengguna”.
+9. Show a success notification: “Pengguna berhasil dihapus.”
+10. Remove the selected user from the prototype's current user dataset.
+11. Update the user table, summary metrics, search results, and applicable filters.
+12. If the deleted user was being viewed on User Detail, return to User Management after successful deletion.
+
+Use the existing shared mock-data state wherever supported so the deletion is reflected consistently across connected screens.
+
+If deletion fails in the prototype, retain the original record and show an appropriate error message rather than pretending the action succeeded.
+
+## 4. OPTIONAL FEATURE AND SAFEGUARDS
+
+Deletion is an optional action, not a mandatory workflow.
+
+- Super Admin may choose whether to keep an account inactive or delete it when deletion is appropriate.
+- Do not automatically delete inactive users.
+- Do not add bulk deletion unless explicitly requested.
+- Prevent deletion of the currently logged-in Super Admin account.
+- Prevent deletion of the last remaining Super Admin account to avoid locking the system out of its administration role.
+- If a user has related content or historical activity, display an appropriate warning before confirmation.
+
+Historical Activity History and audit records must not be silently erased merely because a user account is deleted. Preserve relevant historical records where the system requires them, using an appropriate historical identity reference or snapshot.
+
+If the user has content assignments, do not silently delete the associated content. Explain that associated records may require reassignment or administrative handling, according to the applicable system rules.
+
+These safeguards should be demonstrated where relevant in the prototype. Do not invent a complex account-deletion service or backend integration.
+
+## 5. DESIGN AND PERMISSION RULES
+
+- Only Super Admin can access user-administration deletion controls.
+- Preserve the existing Royal Blue Design System.
+- Use the established red/destructive semantic color for the final deletion action.
+- Keep the confirmation dialog clean and concise.
+- Maintain the selected user's identity throughout the confirmation flow.
+- Do not let clicking Delete accidentally trigger Edit or open the wrong user's details.
+- Keep search, filters, pagination, and the add/edit-user workflows functional after deletion.
+
+## 6. ACCEPTANCE CHECK
+
+Verify that:
+
+- Delete User appears as an optional action.
+- The correct user is identified in the confirmation dialog.
+- Canceling the action leaves the data unchanged.
+- Confirming deletion removes the selected user from the prototype's user list and updates relevant metrics.
+- Protected Super Admin accounts cannot be deleted.
+- Historical records and associated content are not silently erased.
+- No other user record is unintentionally changed.
+
+This is a simulated prototype interaction unless real deletion functionality has explicitly been implemented. Do not claim that a real database account has been deleted.

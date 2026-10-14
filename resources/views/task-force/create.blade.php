@@ -1,0 +1,89 @@
+@extends('layouts.app')
+@section('description', 'Kirim konten jadi yang sudah selesai diproduksi untuk dijadwalkan publikasi.')
+@section('content')
+<section class="panel form-panel">
+<div class="panel-head">
+<h2>{{ $title }}</h2>
+<a class="btn" href="{{ route('task-force.index') }}">Batal</a>
+</div>
+<form method="POST" class="panel-body" action="{{ route('task-force.store') }}">
+@csrf
+<div class="form-grid">
+<div class="field">
+<label>Tema Konten <span class="required">*</span></label>
+<input name="title" value="{{ old('title') }}" required maxlength="255">
+@error('title')<span class="field-error">{{ $message }}</span>@enderror
+</div>
+<div class="field">
+<label>Link Content/Asset <span class="required">*</span></label>
+<input name="asset_link" type="url" value="{{ old('asset_link') }}" placeholder="https://drive.google.com/..." required>
+<p class="field-help">Link Google Drive atau URL platform penyimpanan lainnya.</p>
+@error('asset_link')<span class="field-error">{{ $message }}</span>@enderror
+</div>
+<div class="field">
+<label>Kampus <span class="required">*</span></label>
+<select name="campus_id" required>
+<option value="">Pilih kampus</option>
+@foreach($campuses as $campus)
+<option value="{{ $campus->id }}" @selected(old('campus_id') == $campus->id)>{{ $campus->code }}</option>
+@endforeach
+</select>
+@error('campus_id')<span class="field-error">{{ $message }}</span>@enderror
+</div>
+<div class="field">
+<label>Bagian</label>
+<input type="text" value="Task Force" disabled readonly>
+<p class="field-help">Bagian otomatis diatur sebagai Task Force.</p>
+</div>
+<div class="field">
+<label>Content Pillar <span class="required">*</span></label>
+<select name="content_pillar_id" required>
+<option value="">Pilih Content Pillar</option>
+@foreach($pillars as $pillar)
+<option value="{{ $pillar->id }}" @selected(old('content_pillar_id') == $pillar->id)>{{ $pillar->name }}</option>
+@endforeach
+</select>
+@error('content_pillar_id')<span class="field-error">{{ $message }}</span>@enderror
+</div>
+<div class="field">
+<label>Jenis Konten <span class="required">*</span></label>
+<select name="content_type_id" required>
+<option value="">Pilih Jenis Konten</option>
+@foreach($types as $type)
+<option value="{{ $type->id }}" @selected(old('content_type_id') == $type->id)>{{ $type->name }}</option>
+@endforeach
+</select>
+@error('content_type_id')<span class="field-error">{{ $message }}</span>@enderror
+</div>
+<div class="field">
+<label>Platform <span class="required">*</span></label>
+<div style="display: grid; gap: 0.5rem; margin-top: 0.5rem;">
+@foreach($platforms as $platform)
+<label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+<input type="checkbox" name="platforms[]" value="{{ $platform->id }}" @checked(is_array(old('platforms')) && in_array($platform->id, old('platforms')))>
+<span>{{ $platform->name }}</span>
+</label>
+@endforeach
+</div>
+<p class="field-help">Pilih satu atau lebih platform publikasi.</p>
+@error('platforms')<span class="field-error">{{ $message }}</span>@enderror
+@error('platforms.*')<span class="field-error">{{ $message }}</span>@enderror
+</div>
+<div class="field">
+<label>Tanggal Publikasi <span class="required">*</span></label>
+<input name="publication_date" type="date" value="{{ old('publication_date') }}" required>
+@error('publication_date')<span class="field-error">{{ $message }}</span>@enderror
+</div>
+<div class="field" style="grid-column: span 2;">
+<label>Brief/Deskripsi</label>
+<textarea name="brief" rows="4" placeholder="Deskripsi konten (opsional)">{{ old('brief') }}</textarea>
+@error('brief')<span class="field-error">{{ $message }}</span>@enderror
+</div>
+</div>
+<div class="form-actions">
+<button type="submit" class="btn btn-primary">Kirim Konten Jadi</button>
+<a class="btn" href="{{ route('task-force.index') }}">Batal</a>
+</div>
+</form>
+</section>
+@endsection

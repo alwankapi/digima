@@ -1,0 +1,726 @@
+# DIGIMA — MASTER DESIGN SYSTEM & UI GUIDELINE
+## Royal Blue Edition
+
+### 1. PROJECT CONTEXT
+
+You are a senior UI/UX designer and frontend design specialist. Your task is to establish the master design system for **DIGIMA Content Planning & Management System**, a web-based content management platform for multiple campuses.
+
+I will provide these reference materials:
+1. **DIGIMA Final PRD** — the source of truth for product requirements, user roles, permissions, workflows, page structure, and business rules.
+2. **This Master Design System Prompt** — the source of truth for visual direction, colors, components, and UI consistency.
+3. **Official DIGIMA Logo** — the source of truth for the product's logo and existing brand mark.
+
+Study all provided references before making design decisions.
+
+### Priority rules
+
+- The PRD determines product functionality, information architecture, data fields, roles, permissions, and workflows.
+- This prompt determines the UI design direction and establishes Royal Blue as the primary color of the application.
+- The attached official logo determines the logo artwork and how the brand mark must be presented.
+- If an older prompt, screenshot, or design reference conflicts with these instructions, follow the latest PRD and this Master Design System Prompt.
+
+Do not invent missing product requirements. Do not redesign the logo.
+
+### Main objective
+
+Create a professional, reusable design system that becomes the mandatory visual reference for all subsequent DIGIMA page designs.
+
+**This task is for the master design system only. Do not design every application page yet.**
+
+---
+
+## 2. VISUAL IDENTITY — ROYAL BLUE
+
+The entire DIGIMA application must use a consistent **Royal Blue visual theme**.
+
+Royal Blue is the primary brand color for application interfaces, replacing the previous violet/purple primary direction.
+
+The desired impression is:
+- Professional and trustworthy.
+- Modern and organized.
+- Clear and easy to navigate.
+- Efficient for daily operational work.
+- Suitable for a campus content management platform.
+- Clean, polished, and production-oriented rather than overly decorative.
+
+Use white surfaces, light blue accents, cool neutral backgrounds, and dark navy text to create a balanced interface.
+
+The overall interface should clearly feel BLUE. Do not revert to a violet-dominant, purple-dominant, or magenta-dominant application.
+
+### Design principle
+
+Use Royal Blue strategically for primary buttons, selected navigation, links, interactive elements, selected filters, and other key interface states.
+
+Do not paint every component blue. Use white and neutral surfaces to preserve visual hierarchy and readability.
+
+Avoid excessive gradients, glassmorphism, decorative illustrations, glowing effects, and unnecessary visual effects.
+
+---
+
+## 3. OFFICIAL LOGO USAGE
+
+Use the attached DIGIMA logo as the official brand asset.
+
+Strict rules:
+- Use the provided logo artwork as supplied.
+- Do not generate a replacement logo.
+- Do not invent a different DIGIMA symbol or wordmark.
+- Do not redraw, distort, recolor, crop, or change the logo's proportions.
+- Do not add unapproved elements, outlines, shadows, or decorative effects to the logo.
+- Preserve the original aspect ratio and provide sufficient clear space around it.
+- Select a suitable logo variant or background treatment only when supported by the supplied asset.
+- Do not assume that the logo's colors must be used as the application's primary UI color; the application primary color is Royal Blue as specified in this prompt.
+- If the supplied logo has colors different from Royal Blue, preserve the logo's original colors while keeping the application interface Royal Blue.
+
+Place the official logo in the sidebar brand area and use it on authentication pages where appropriate.
+
+Do not create a new app icon just because the logo is not in the desired shape. Work with the supplied logo and its available variants.
+
+---
+
+## 4. COLOR PALETTE AND DESIGN TOKENS
+
+Create a reusable color-token system based on the following Royal Blue palette.
+
+Treat these values as the initial design-system standard. Keep them consistent across every page.
+
+### A. Primary Royal Blue
+
+- Primary: `#4169E1`
+- Primary Hover: `#3157C8`
+- Primary Pressed: `#2747A8`
+- Primary Subtle Background: `#EEF3FF`
+- Primary Selected Background: `#E5EDFF`
+- Primary Border: `#C7D7FF`
+- Primary Focus Ring: `#AFC5FF`
+- Primary Link: `#3157C8`
+
+Royal Blue `#4169E1` must be the defining primary color of the interface.
+
+Use it for:
+- Primary action buttons.
+- Active sidebar navigation.
+- Selected tabs and controls.
+- Focus indicators where appropriate.
+- Interactive links.
+- Selected filter states.
+- Important interactive icons.
+- Key chart highlights where relevant.
+
+Use darker blue variants for hover and pressed states. Use the lighter blue tints for backgrounds and subtle selection indicators.
+
+Do not substitute violet or purple for the primary color on individual pages.
+
+### B. Supporting Blue Palette
+
+Use these supporting colors sparingly and consistently:
+
+- Deep Navy: `#172554`
+- Dark Blue: `#1E3A8A`
+- Blue: `#2563EB`
+- Medium Blue: `#3B82F6`
+- Light Blue: `#93C5FD`
+- Pale Blue: `#DBEAFE`
+- Ice Blue: `#F5F8FF`
+
+Use supporting blues for hierarchy, secondary highlights, charts, and informational elements when needed.
+
+The interface must not become a collection of competing blues. Royal Blue remains the primary color; all supporting blues have subordinate roles.
+
+### C. Neutral Palette
+
+- Main Page Background: `#F7F9FC`
+- Surface/Card Background: `#FFFFFF`
+- Primary Text: `#172033`
+- Secondary Text: `#475569`
+- Muted Text: `#64748B`
+- Default Border: `#E2E8F0`
+- Subtle Divider: `#F1F5F9`
+- Disabled Background: `#F1F5F9`
+- Disabled Text: `#94A3B8`
+
+Prefer white cards and light neutral backgrounds. Use dark navy or slate text instead of using blue for all headings.
+
+### D. Semantic Colors
+
+Semantic colors must communicate the meaning of a state, not decorative branding.
+
+Create consistent styles for:
+
+- Success: green.
+- Warning: amber.
+- Error/destructive: red.
+- Information: blue.
+- Neutral/inactive: slate gray.
+- Primary interactive emphasis: Royal Blue.
+
+Use accessible text and softly tinted backgrounds for badges. Preserve sufficient contrast between text and background.
+
+Do not convert all status badges into blue. Use semantic colors so that users can distinguish workflow states and warnings.
+
+### E. Color consistency rules
+
+- Never use violet or purple as the default primary UI color.
+- Do not introduce a new primary color when designing an individual page.
+- Do not change the Royal Blue tone between dashboards, tables, modals, and forms.
+- Keep semantic status colors distinct from primary action colors.
+- Never communicate a status through color alone.
+- Check text contrast and readability.
+
+Document these colors as reusable named design tokens.
+
+---
+
+## 5. TYPOGRAPHY
+
+Use **Open Sans** as the primary typeface.
+
+If Open Sans is unavailable, use the closest clean sans-serif alternative and keep it consistent throughout the application.
+
+Establish these reusable typography styles:
+
+- Page Title: 24–28 px, semibold.
+- Section Title: 16–20 px, semibold.
+- Panel or Card Title: 14–16 px, semibold.
+- Body Text: 14 px, regular.
+- Table Text: 13–14 px.
+- Input and Button Text: 14 px, medium.
+- Supporting Text: 12–13 px.
+- Field Label: 12–14 px, medium.
+- KPI Value: 24–32 px, semibold.
+
+Maintain a clear hierarchy and consistent line heights.
+
+Use dark navy or neutral text for the majority of content. Use Royal Blue selectively to highlight interactive or selected elements.
+
+Do not color all page titles blue simply to reinforce the theme.
+
+The interface language is Indonesian, with established product terminology preserved where appropriate.
+
+---
+
+## 6. LAYOUT AND SPACING
+
+Use desktop/laptop as the primary design target.
+
+Initial reference viewport: **1440 × 900 px**.
+
+Establish these shared dimensions:
+
+- Sidebar: approximately 240 px wide.
+- Top header: approximately 64–72 px high.
+- Main content horizontal padding: 28–32 px.
+- Base spacing scale: 8 px.
+- Standard card radius: 12 px.
+- Input and button radius: 8 px.
+
+Create reusable spacing tokens based on multiples of 4 or 8 px.
+
+### Layout rules
+
+- Align the main content consistently across pages.
+- Use consistent spacing between page titles, descriptions, filters, actions, and data sections.
+- Keep primary page actions in predictable locations.
+- Avoid excessively nested cards.
+- Avoid unnecessarily large empty spaces.
+- Do not squeeze wide tables into narrow containers.
+- Use horizontal scrolling only when necessary.
+- Provide responsive behavior for smaller viewports while preserving the information hierarchy.
+
+The same spacing and layout principles must be used across all user roles.
+
+---
+
+## 7. APPLICATION SHELL
+
+Create a reusable application shell consisting of:
+1. Sidebar navigation.
+2. Top header.
+3. Main page content area.
+4. Consistent page header structure.
+
+### A. Sidebar
+
+Use a clean white or near-white sidebar.
+
+The sidebar must include:
+- Official DIGIMA logo in the brand area.
+- Consistent navigation icon style.
+- Predictable vertical spacing.
+- Clear active and inactive menu states.
+- Consistent text alignment and indentation.
+
+The active navigation state should use a pale blue background with Royal Blue text/icon emphasis.
+
+Do not turn the entire sidebar into a solid blue panel unless a future approved design decision explicitly requires it.
+
+Use one shared sidebar design for every role. Only navigation items and authorized destinations should vary by role.
+
+### B. Top header
+
+Create a consistent header with:
+- Page context when appropriate.
+- Notification bell icon.
+- User avatar.
+- User name or account label when space allows.
+- User dropdown menu containing “Edit Profile” and “Logout”.
+
+The notification icon and profile dropdown belong in the header, not the sidebar.
+
+Do not create separate Notification or Profile sidebar menu items.
+
+### C. Exact sidebar navigation by role
+
+**Super Admin**
+- Dashboard
+- User Management
+- Master Data
+- Activity History
+
+**Content Planner**
+- Dashboard
+- Content Planning
+- Publish Calendar
+- Asset Library
+
+**Editor**
+- Dashboard
+- Tugas Saya
+
+**Admin Social Media**
+- Dashboard
+- Publish Calendar
+
+**Task Force**
+- Dashboard
+- Konten Jadi
+- Publish Calendar
+
+Do not introduce unauthorized or undocumented sidebar items.
+
+Marcom is a content source/mode, not a role or sidebar menu.
+
+Rankpillar is an affiliation label, not a role or sidebar menu.
+
+---
+
+## 8. REUSABLE COMPONENT LIBRARY
+
+Create a coherent reusable component library with consistent dimensions, spacing, colors, typography, and interactive states.
+
+### A. Buttons
+
+Create variants for:
+- Primary.
+- Secondary.
+- Tertiary/Ghost.
+- Destructive.
+- Icon-only.
+- Disabled.
+- Loading.
+
+Primary buttons use Royal Blue `#4169E1` with a contrasting readable label.
+
+Use consistent heights, padding, icons, and text alignment.
+
+Rules:
+- Provide a clear primary action for each major task.
+- Avoid multiple competing primary buttons.
+- Use descriptive labels rather than ambiguous icons wherever possible.
+- Destructive actions must be distinguishable from normal actions.
+
+### B. Form controls
+
+Create reusable styles for:
+- Text input.
+- Textarea.
+- Select/dropdown.
+- Multi-select.
+- Search input.
+- Date picker.
+- Period/date-range selector.
+- URL/link input.
+- Checkbox.
+- Radio button.
+- Toggle, only when appropriate.
+
+Each control must support:
+- Default.
+- Hover and focus.
+- Filled.
+- Disabled.
+- Error.
+- Helper text.
+
+Use Royal Blue for focus, selection, and active control states.
+
+Labels must remain visible. Do not rely exclusively on placeholder text.
+
+### C. Status badges and labels
+
+Create one reusable badge component with consistent:
+- Height.
+- Padding.
+- Typography.
+- Radius.
+- Semantic color.
+- Optional indicator icon when appropriate.
+
+Keep these concepts visually distinct:
+- Workflow status.
+- Priority.
+- Overdue indicator.
+- User role.
+- Campus.
+- Content source/bagian.
+- Rankpillar affiliation.
+
+Business rules:
+- Overdue is an indicator, not a workflow status.
+- Priority is a prioritization marker, not a workflow status.
+- Canceled does not mean that the content record has been deleted.
+- Reschedule is an action, not a status.
+
+Never invent or rename workflow statuses in a visual design.
+
+### D. Cards and KPI components
+
+Create reusable patterns for:
+- KPI/metric cards.
+- Summary cards.
+- Informational panels.
+- Empty-state panels.
+- Notification items.
+- Filter sections.
+
+Use consistent value placement, typography, spacing, and borders.
+
+White surfaces and subtle neutral borders should do most of the visual work. Use pale blue sparingly for selected or important information.
+
+Do not automatically add charts to every dashboard.
+
+### E. Tables
+
+Establish one consistent table system:
+
+- Clear column headers.
+- Readable row height.
+- Consistent alignment for text, dates, numbers, badges, and actions.
+- Subtle horizontal separators.
+- Optional row-hover state.
+- Consistent action menus.
+- Search and filters above the table when needed.
+- Pagination below the table when needed.
+- Sorting indicators where applicable.
+- Loading, empty, and no-result states.
+
+Use Royal Blue for relevant interactive states, not for every cell or row.
+
+Avoid excessive colored cells, heavy grid lines, or unnecessary icons.
+
+The columns and available actions must follow the requirements of each specific page and role.
+
+### F. Tabs
+
+Create a standard tab component with:
+- Clear active indicator.
+- Consistent horizontal padding.
+- Predictable spacing.
+- Royal Blue active text or underline.
+- Readable inactive state.
+- Accessible disabled state when applicable.
+
+Use a consistent tab pattern wherever tabs are required.
+
+### G. Modals and confirmation dialogs
+
+Create reusable styles for:
+- Confirmation dialogs.
+- Destructive-action confirmation.
+- Cancel-content confirmation.
+- Success and error messages.
+- Form modals when a modal is appropriate.
+
+Use clear titles, concise supporting text, and predictable primary/secondary actions.
+
+Do not force complex forms into small modals. Use a dedicated page or sufficiently large panel when needed.
+
+### H. Empty, loading, and error states
+
+Create standard patterns for:
+- Loading/skeleton.
+- Empty state.
+- No search results.
+- Error.
+- Success.
+- Disabled or unavailable content.
+
+Use clear Indonesian messages and explain the next available action when relevant.
+
+The required Review empty-state message is:
+
+“Belum ada video untuk direview.”
+
+The Review tab must remain present even when no video is available.
+
+---
+
+## 9. CONTENT DETAIL STANDARD
+
+The Content Detail page must use exactly three tabs:
+
+1. Informasi Utama
+2. Review
+3. Activity History
+
+Planning and Produksi must be sections inside “Informasi Utama”, not separate tabs.
+
+Do not create:
+- Separate Planning tabs.
+- Separate Produksi tabs.
+- A separate Review sidebar menu.
+- A separate scheduling tab inside Content Detail.
+- Separate V1/V2/V3/final asset fields.
+
+Production assets use one active Google Drive link called “Link Asset”. Large video files are not stored on the DIGIMA server.
+
+Maintain role-based visibility and action permissions. Similar page structures can show different authorized information and actions without changing the underlying design system.
+
+---
+
+## 10. ROLE-BASED DESIGN CONSISTENCY
+
+All roles must share one design system but must not share unauthorized functionality.
+
+### Super Admin
+
+Focus on monitoring, reporting, user management, master data, and activity history.
+
+- Dashboard includes metrics and charts.
+- No Content Planning sidebar.
+- Does not approve content or operate the content workflow.
+
+### Content Planner
+
+Focus on end-to-end content planning and operational workflow.
+
+- Dashboard uses numeric status cards, editor workload information, own content, and upcoming production deadlines.
+- Do not use charts on the Content Planner dashboard.
+- The “Buat Konten” primary action belongs on the Content Planning page, not the dashboard.
+
+### Editor
+
+Focus on production for assigned content only.
+
+- Can manage permitted production fields, reference links, the active Link Asset, shooting date, and production notes.
+- Can submit content for review and respond to revision feedback.
+- Cannot approve content, assign editors, or schedule publication.
+
+### Admin Social Media
+
+Focus on publication scheduling, upload links, and publishing.
+
+- Sidebar contains Dashboard and Publish Calendar only.
+- No Content Planning or Asset Library menu.
+- Publication detail does not expose internal production details or a video-review interface.
+
+### Task Force
+
+Focus on completed content and publication scheduling.
+
+- Sidebar contains Dashboard, Konten Jadi, and Publish Calendar.
+- Does not participate in the internal production/review workflow.
+- The content source “Bagian” is automatically set to “Task Force”.
+
+Do not make five separate design languages. Keep the same blue theme, sidebar structure, form controls, cards, tables, and typography across all roles.
+
+---
+
+## 11. INDONESIAN UI TERMINOLOGY
+
+Use Indonesian consistently throughout the application, while retaining the established terms below:
+
+- Tema Konten
+- Kampus
+- Bagian
+- Content Pillar
+- Jenis Konten
+- Platform
+- Content Planner
+- Editor
+- Deadline Produksi
+- Tanggal Syuting
+- Tanggal Publikasi
+- Brief
+- Catatan Produksi
+- Link Reference
+- Link Asset
+- Priority
+- Activity History
+- Publish Calendar
+- Asset Library
+- Master Data
+- User Management
+
+Do not create several labels for the same field. Do not randomly translate or rename established terms.
+
+Use natural, concise Indonesian for buttons, validation messages, confirmation dialogs, notifications, and empty states.
+
+Use realistic sample content when data is necessary. Avoid lorem ipsum and inconsistent sample data.
+
+---
+
+## 12. WORKFLOW AND DATA INTEGRITY
+
+Follow the PRD as the source of truth.
+
+Workflow reference:
+
+To Do → Filmed → On Progress → For Review → Revision → For Review → Approved → Done → Scheduled → Uploaded
+
+Canceled is a special status outside the normal sequence.
+
+Critical rules:
+- Done happens automatically after Approved.
+- Approved does not transition back to Revision.
+- Revision returns to For Review after the Editor resubmits.
+- Only Content Planner performs operational approval.
+- Super Admin may monitor and provide feedback but cannot approve or operate the workflow.
+- Reassigning an Editor does not reset the existing status.
+- Link Asset uses one active Google Drive link.
+- Canceled content remains a record and must not look as though it has been deleted.
+
+Do not introduce UI controls or transitions that contradict these rules.
+
+---
+
+## 13. DASHBOARD DESIGN
+
+All dashboards must use the shared Royal Blue design system, but their content must remain role-specific.
+
+All dashboards support relevant period filtering. Period options include:
+- Mingguan
+- Bulanan
+- Tahunan
+- Custom
+
+Do not add Platform as a dashboard filter.
+
+Dashboard principles:
+- Super Admin: monitoring metrics and charts.
+- Content Planner: numeric workflow cards, editor workload, own content, and upcoming production deadlines; no charts.
+- Editor: assigned-work overview.
+- Admin Social Media: publication-oriented metrics and upload reminders.
+- Task Force: relevant finished-content and scheduling overview.
+
+Do not force identical KPIs, charts, or filters on every role.
+
+Detailed fields, filters, and metrics must follow the PRD and the individual page prompt.
+
+---
+
+## 14. RESPONSIVE DESIGN AND ACCESSIBILITY
+
+Design for desktop/laptop first, then adapt to smaller viewports.
+
+Maintain:
+- Readable text.
+- Appropriate spacing.
+- Accessible contrast.
+- Visible focus states.
+- Recognizable icons.
+- Clear form errors.
+- Predictable interaction behavior.
+- Responsive tables and filters.
+- Confirmation for destructive operations.
+
+Royal Blue and its lighter tints must retain readable contrast when used for text, buttons, and controls.
+
+Never rely only on color to communicate status, priority, or error.
+
+Use icons as visual aids rather than substitutes for important text labels.
+
+---
+
+## 15. DESIGN TOKEN AND COMPONENT REUSE
+
+The design system must provide a reliable base for all later pages.
+
+Create reusable definitions for:
+- Royal Blue color tokens.
+- Supporting blue and neutral palettes.
+- Semantic status colors.
+- Typography.
+- Spacing.
+- Radius.
+- Borders and shadows.
+- Buttons.
+- Form controls.
+- Tabs.
+- Status badges.
+- Tables.
+- Cards and KPI cards.
+- Modals.
+- Page headers.
+- Filters.
+- Pagination.
+- Empty states.
+- Sidebar and top header.
+
+When a new page needs a component, extend the existing library while preserving its visual language.
+
+Reuse existing components instead of creating visually different versions of the same element.
+
+---
+
+## 16. STRICT CONSISTENCY RULES FOR FUTURE PAGES
+
+Every subsequent DIGIMA page must follow this master design system.
+
+Never:
+- Replace Royal Blue with violet or purple as the primary color.
+- Change the official logo.
+- Introduce a new primary palette on a different page.
+- Change sidebar width or header structure arbitrarily.
+- Invent new navigation items, fields, statuses, permissions, or business rules.
+- Add charts just for decoration.
+- Add excessive gradients or decorative illustrations.
+- Change typography, button shape, badge style, or spacing without a clear reason.
+- Show unauthorized information or controls to a role.
+- Redesign an existing reusable component for an individual page without justification.
+
+If a page-specific design request appears to contradict the PRD, flag the conflict instead of inventing a new rule.
+
+The visual system must remain recognizably DIGIMA across every page.
+
+---
+
+## 17. EXPECTED OUTPUT FOR THIS TASK
+
+Create the DIGIMA Master Design System foundation.
+
+The result should include:
+
+1. A design-token reference.
+2. The Royal Blue and supporting color palette.
+3. Typography and spacing standards.
+4. The official logo usage rules.
+5. A shared application shell with sidebar and header.
+6. A reusable component library.
+7. Button, form, badge, table, tab, and modal variants.
+8. Standard empty, loading, success, and error states.
+9. Basic responsive behavior.
+10. A compact visual overview demonstrating how the components work together.
+
+Do not build every application page in this task.
+
+Before completing the design system, verify that:
+- Royal Blue is the clear primary color.
+- The official logo remains unchanged.
+- All roles use the same visual language.
+- Sidebar menus match the specified role definitions.
+- Indonesian terminology is consistent.
+- The UI is professional, readable, and reusable.
+- No unauthorized navigation, fields, statuses, or actions have been introduced.
+
+**This Master Design System is the mandatory visual reference for all subsequent DIGIMA page designs.**

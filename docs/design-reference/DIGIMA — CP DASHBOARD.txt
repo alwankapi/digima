@@ -1,0 +1,795 @@
+# DIGIMA — CONTENT PLANNER DASHBOARD
+## Interactive Operational Dashboard & Editor Workload Monitoring
+
+### 1. TASK OBJECTIVE
+
+Create and refine the **Content Planner Dashboard** for DIGIMA Content Planning & Management System.
+
+Continue working in the existing DIGIMA Figma Make project where the following have already been established:
+
+- DIGIMA Master Design System.
+- Official DIGIMA logo.
+- Royal Blue visual identity.
+- Interactive Login page.
+- Interactive Super Admin Dashboard with reporting and drill-down interactions.
+- Interactive User Management page.
+- Interactive Master Data page.
+
+This task creates the dashboard used by Content Planner for daily content operations.
+
+The dashboard must be an interactive, high-fidelity prototype, not a static collection of cards, numbers, or charts.
+
+Preserve the existing design system and application shell. Reuse established components and extend the existing prototype instead of starting a new project.
+
+### 2. REFERENCE PRIORITY
+
+Use the following references:
+
+1. DIGIMA Final PRD for product rules, Content Planner permissions, workflow, dashboard filters, and content fields.
+2. Existing DIGIMA Master Design System for the mandatory design language.
+3. Official DIGIMA logo, used without modification.
+4. Existing Super Admin Dashboard as the reference for interaction quality, chart drill-down, filters, and contextual data navigation.
+5. Existing Content Planning and Master Data components, where available.
+
+The Content Planner Dashboard must use the same design system but must have a different information architecture from the Super Admin Dashboard.
+
+Do not copy the Super Admin dashboard layout wholesale. Adapt the analytics to operational content planning.
+
+### 3. DESIGN DIRECTION
+
+Use the existing DIGIMA design system without changing it.
+
+Requirements:
+- Royal Blue is the primary interactive color.
+- Light theme.
+- White cards and surfaces.
+- Soft neutral backgrounds.
+- Dark navy text.
+- Pale-blue selected states.
+- Existing typography, spacing, borders, radii, button styles, and icon treatments.
+- Reusable dashboard cards, filter controls, charts, and tables.
+- Responsive desktop/laptop layout.
+
+Use a professional and efficient content-operations dashboard.
+
+The screen should make it easy to answer:
+- Berapa banyak konten yang sedang dikelola?
+- Konten mana yang harus segera ditindaklanjuti?
+- Konten mana yang sedang menunggu review?
+- Editor mana yang memiliki beban kerja tinggi?
+- Deadline produksi mana yang mendekat atau terlambat?
+- Bagaimana status pekerjaan Content Planner saat ini?
+
+Do not introduce a new palette, redesign the logo, or create a different navigation system.
+
+---
+
+## 4. APPLICATION SHELL AND NAVIGATION
+
+Reuse the established DIGIMA application shell.
+
+### Content Planner sidebar
+
+Display exactly these menu items:
+
+1. Dashboard
+2. Content Planning
+3. Publish Calendar
+4. Asset Library
+
+Dashboard must be the active menu on this page.
+
+Do not add:
+- Generic Content.
+- Review Konten.
+- User Management.
+- Master Data.
+- Activity History as a sidebar item.
+- Notification or Profile as sidebar items.
+
+### Top header
+
+Reuse the existing DIGIMA header:
+- Notification bell.
+- User avatar.
+- User account dropdown.
+- Edit Profile.
+- Logout.
+
+Notifications and profile access stay in the header.
+
+The sidebar, header, content width, active states, and spacing must match the other approved DIGIMA pages.
+
+---
+
+## 5. PAGE HEADER
+
+Display:
+
+**Title:** Dashboard
+
+**Description:** “Pantau progres konten, beban kerja Editor, dan deadline produksi yang perlu ditindaklanjuti.”
+
+Show the active reporting period clearly.
+
+Do not create a large hero banner or decorative welcome illustration.
+
+The first viewport should prioritize useful operational information.
+
+**Important:** Do not put a “Buat Konten” button on the Dashboard. The primary “Buat Konten” action belongs on the Content Planning page.
+
+---
+
+## 6. GLOBAL FILTER PANEL
+
+Create a functional filter panel directly below the page header.
+
+Required filters:
+
+1. Periode.
+2. Kampus.
+3. Bagian.
+4. Content Pillar.
+5. Jenis Konten.
+6. Status.
+
+Do not include Platform as a dashboard filter.
+
+### A. Periode
+
+Options:
+- Mingguan.
+- Bulanan.
+- Tahunan.
+- Custom.
+
+Default: Bulanan, representing the current month.
+
+When Custom is selected, show start-date and end-date controls using the existing date-picker components.
+
+### B. Kampus
+
+Allow Content Planner to select all campuses they are authorized to manage or a specific campus.
+
+Use existing configured campus data. Do not introduce unrelated campuses.
+
+### C. Bagian
+
+Options:
+- DIGIMA.
+- Task Force.
+- Marcom.
+
+Use the source classification defined by the product.
+
+### D. Content Pillar
+
+Use the configured Content Pillar master data.
+
+### E. Jenis Konten
+
+Use the configured Jenis Konten master data.
+
+### F. Status
+
+Use the actual workflow statuses supported by DIGIMA:
+- To Do.
+- Filmed.
+- On Progress.
+- For Review.
+- Revision.
+- Approved.
+- Done.
+- Scheduled.
+- Uploaded.
+- Canceled.
+
+Overdue and Priority must not be treated as workflow statuses.
+
+### Filter actions
+
+Provide two explicit buttons:
+
+**Primary: “Terapkan Filter”**
+- Applies the selected filter values.
+- Updates KPI values, charts, Editor workload, content lists, and deadline monitoring consistently.
+- Displays the active filter context.
+
+**Secondary: “Reset Filter”**
+- Restores the default period and other filter values.
+- Clears custom dates and selections.
+- Returns the dashboard to its default reporting state.
+
+Do not automatically apply changes when the chosen filter interaction requires clicking Apply.
+
+Use shared mock-data state where supported so all affected dashboard sections reflect the same selection.
+
+### Filter interaction
+
+When a filter is applied:
+- Every affected report must represent the same filtered dataset.
+- Clicking a chart or KPI must preserve the relevant filter context.
+- Returning from a detail view should preserve the dashboard's filter state when supported.
+
+If there are no matching records, show a helpful empty state instead of leaving blank report containers.
+
+---
+
+## 7. OPERATIONAL KPI CARDS
+
+Create six consistently styled KPI cards.
+
+Each card must show its title, prominent numeric value, and a short supporting label where helpful.
+
+### Card 1 — Total Konten
+
+Total content records managed by the logged-in Content Planner within the selected filter context.
+
+Use the content's Content Planner ownership or other source-defined relationship. Do not count unrelated content records simply because they belong to a campus.
+
+### Card 2 — On Progress
+
+Number of records currently assigned and in the On Progress state.
+
+### Card 3 — Menunggu Review
+
+Number of records with status For Review.
+
+Do not include Revision records in this count.
+
+### Card 4 — Revision
+
+Number of records returned for revision and awaiting the Editor's follow-up.
+
+### Card 5 — Deadline Mendekat
+
+Number of applicable records whose production deadlines are approaching.
+
+Use actual deadline dates and a clearly defined reporting window, such as the next seven calendar days.
+
+### Card 6 — Overdue
+
+Number of applicable records flagged overdue by the system.
+
+Overdue is an indicator, not a workflow status.
+
+### KPI interactions
+
+Make cards clickable when doing so is useful:
+- On Progress opens a relevant list of On Progress records.
+- Menunggu Review opens the For Review records.
+- Revision opens revision records.
+- Deadline Mendekat opens the relevant upcoming-deadline list.
+- Overdue opens the overdue list.
+
+Total Konten returns or reveals the applicable content list.
+
+Use a consistent contextual record-list view or a filtered view of Content Planning, according to the existing prototype architecture.
+
+Do not create arbitrary growth percentages or unsupported performance comparisons.
+
+When a KPI is selected, provide a clear way to return to the dashboard.
+
+---
+
+## 8. CHART A — DISTRIBUSI STATUS KONTEN
+
+Create a prominent chart titled:
+
+**Distribusi Status Konten**
+
+Purpose: give Content Planner a fast overview of work distribution across the active reporting scope.
+
+Use a horizontal bar chart or another readable visualization that makes the status counts easy to compare.
+
+Include the applicable workflow statuses:
+- To Do.
+- Filmed.
+- On Progress.
+- For Review.
+- Revision.
+- Approved.
+- Done.
+- Scheduled.
+- Uploaded.
+- Canceled.
+
+Only show statuses present in the configured workflow and relevant to the dataset.
+
+Keep the chart readable. If ten categories make the display crowded, show all categories with clear labels and scrolling or use a carefully arranged chart. Do not silently omit important statuses.
+
+### Chart behavior
+
+Every meaningful bar must be interactive.
+
+When a user clicks a status:
+1. Show the corresponding count and status label.
+2. Open a contextual breakdown or filtered content list for that status.
+3. Display the matching content records.
+4. Allow Content Planner to click a record and open Content Detail.
+5. Provide a clear way to return to the chart or dashboard.
+
+For example, clicking “For Review” must reveal records waiting for Content Planner's review, not an unrelated list.
+
+Apply the existing workflow status colors consistently. Do not treat Overdue or Priority as separate workflow statuses.
+
+---
+
+## 9. CHART B — BEBAN KERJA EDITOR
+
+Create a chart titled:
+
+**Beban Kerja Editor**
+
+This is one of the most important operational charts on the dashboard.
+
+Its purpose is to help Content Planner understand the workload distribution across Editors assigned to their managed content.
+
+Use a horizontal bar chart or stacked horizontal bar chart.
+
+For each Editor, display:
+- Editor name.
+- Total assigned content.
+- Distribution of assigned content by workflow stage where useful.
+
+For example, the chart may show the relative counts of:
+- On Progress.
+- For Review.
+- Revision.
+- Other applicable production statuses.
+
+Keep the legend concise and readable. Use the established semantic status colors.
+
+### Workload accuracy
+
+The total assigned content must be derived from the applicable content records.
+
+Do not count content with no Editor as though it were assigned to an Editor.
+
+Do not invent productivity rankings, performance scores, or average completion times unless the prototype has a defensible dataset and clearly defined calculation.
+
+The chart is for workload monitoring, not employee evaluation.
+
+### Editor interaction
+
+Clicking an Editor's bar or name must open an Editor workload breakdown.
+
+The breakdown should show:
+- Editor name.
+- Total assigned content.
+- Status distribution.
+- Relevant content records.
+
+The record list may show:
+- Tema Konten.
+- Kampus.
+- Bagian.
+- Content Pillar.
+- Jenis Konten.
+- Deadline Produksi.
+- Status.
+- Priority marker.
+- “Lihat Detail” action.
+
+Clicking a record must open its matching Content Detail page.
+
+Content Planner can navigate from the report to content details and, where authorized, use the existing editor-assignment workflow from the relevant Content Planning page.
+
+**Do not place a direct reassign-editor action inside the chart itself.** Keep operational assignment changes within the appropriate content-management workflow.
+
+### Editor privacy
+
+Display only Editor information that the logged-in Content Planner is authorized to monitor.
+
+Do not expose unrelated users, private profile data, or other information not defined in the PRD.
+
+---
+
+## 10. CHART C — TREN PRODUKSI DAN DEADLINE
+
+Create a smaller analytical chart titled:
+
+**Tren Deadline Produksi**
+
+Purpose: help Content Planner identify when production work is concentrated and whether upcoming deadlines may need attention.
+
+Use a readable time-series or grouped-bar visualization.
+
+The chart should show a relevant count of production deadlines across the selected time range, grouped by day, week, or month according to the selected period.
+
+Where useful, distinguish:
+- Deadline yang akan datang.
+- Deadline yang sudah terlewati dan masih belum selesai.
+
+Define these categories using actual mock dates and the product's overdue rule.
+
+Do not classify every past deadline as overdue if the record is already completed or the system's overdue logic excludes it.
+
+Do not confuse:
+- Deadline Produksi.
+- Tanggal Syuting.
+- Tanggal Publikasi.
+
+This chart is specifically about production deadlines. Do not derive it from publication dates.
+
+### Interaction
+
+Clicking a time bucket must reveal the records corresponding to that deadline period.
+
+The record list should show the relevant deadline, status, campus, editor, and content title.
+
+Selecting a record opens the corresponding Content Detail page.
+
+Use realistic mock dates and counts. Do not invent performance or social media engagement metrics.
+
+---
+
+## 11. KONTEN SAYA
+
+Create a content table section titled:
+
+**Konten Saya**
+
+This section shows content associated with the logged-in Content Planner, using the source-defined Content Planner ownership field.
+
+It is a compact view for daily operational monitoring, not a replacement for the full Content Planning page.
+
+### Table columns
+
+Display:
+- Tema Konten.
+- Kampus.
+- Bagian.
+- Content Pillar.
+- Jenis Konten.
+- Editor.
+- Deadline Produksi.
+- Status.
+- Priority.
+- Action.
+
+Keep the table readable and aligned with the existing table design system.
+
+Use a limited initial number of rows, with functional pagination where needed.
+
+### Interaction
+
+- Clicking the content title opens Content Detail.
+- “Lihat Detail” opens the same record.
+- Clicking a relevant status indicator may open the corresponding filtered content view.
+- Pagination changes the visible rows.
+- Search, where present, filters the content in this section.
+
+### Primary workflow actions
+
+Do not add a separate “Buat Konten” primary action here.
+
+The main creation button remains on the Content Planning page.
+
+Do not duplicate an entire content-management interface within the dashboard.
+
+Content Planner may use the appropriate detail or Content Planning destination to perform authorized operational actions.
+
+### Priority
+
+Show a clear priority marker for prioritized content.
+
+Priority is an indicator, not a status. It must not replace the actual workflow badge.
+
+### Canceled and Overdue
+
+Canceled records must remain recorded and must not appear as physically deleted.
+
+Overdue must use a clear system indicator and must not be represented as a new workflow status.
+
+---
+
+## 12. DEADLINE PRODUKSI MENDATANG
+
+Create a dedicated section titled:
+
+**Deadline Produksi Mendatang**
+
+This section helps the Content Planner prioritize immediate production work.
+
+Display upcoming content deadlines using a compact list or timeline-style layout.
+
+For each record, show:
+- Tema Konten.
+- Kampus.
+- Editor, where assigned.
+- Deadline Produksi.
+- Status.
+- Priority indicator, where applicable.
+- “Lihat Detail” action.
+
+Use a practical ordering:
+1. Overdue records that remain relevant for monitoring.
+2. Upcoming deadlines in chronological order.
+3. Prioritized content within an equivalent deadline context, where appropriate.
+
+Make the distinction between overdue and upcoming deadlines clear.
+
+Use a reasonable display window such as the next seven calendar days while still allowing the section to follow the active dashboard filter.
+
+If no content has an upcoming production deadline, show an informative empty state.
+
+### Interaction
+
+Clicking an item or its detail action opens the corresponding Content Detail page.
+
+Returning to the dashboard should preserve the selected filter and the section's scroll context where supported.
+
+Use functional pagination or “Lihat Semua” navigation if the list contains more records than the displayed limit.
+
+Do not place publication scheduling tasks inside this section.
+
+---
+
+## 13. ACTIONABLE CHART AND KPI DRILL-DOWN
+
+Follow the successful interaction pattern of the existing Super Admin Dashboard.
+
+The expected information flow is:
+
+**Dashboard Overview → Selected Chart/KPI → Supporting Record List → Content Detail**
+
+Every selected chart or KPI must preserve the contextual selection that initiated the drill-down.
+
+Examples:
+- Clicking “Revision” shows records awaiting revision work.
+- Clicking an Editor reveals the assigned records associated with that Editor.
+- Clicking a production deadline bucket reveals content deadlines in that period.
+- Clicking a content record opens the correct Content Detail.
+- Returning from Content Detail returns to the previous relevant view where supported.
+
+Prefer a contextual panel, dedicated breakdown page, or filtered record view appropriate to the data volume.
+
+Do not create meaningless popup dialogs containing only a title and a number.
+
+When a drill-down presents a record list, the records must match the selected chart, KPI, Editor, time bucket, and active filters.
+
+---
+
+## 14. CONTENT DETAIL NAVIGATION
+
+Content Detail must use the established DIGIMA detail structure.
+
+Use exactly three tabs:
+1. Informasi Utama.
+2. Review.
+3. Activity History.
+
+Planning and Produksi remain sections within Informasi Utama, not separate tabs.
+
+When Content Planner opens a content record from the dashboard:
+- Show the selected record's actual mock data.
+- Display the Review tab with the expected review information and video preview when an eligible video is available.
+- Display the required empty-state message when no review video exists.
+- Display Activity History if the record has applicable mock history.
+
+Preserve Content Planner's authorized interactions, including review, revision request, approval, or other actions supported for the current content status and PRD.
+
+Do not accidentally introduce Super Admin's read-only restrictions to Content Planner.
+
+Do not grant operations that are unavailable to Content Planner under the PRD.
+
+---
+
+## 15. NOTIFICATIONS AND DEADLINE INDICATORS
+
+Reuse the existing notification bell in the application header.
+
+The notification interface must follow the established notification component and the PRD's event rules.
+
+Relevant Content Planner notifications may include:
+- Submitted for Review.
+- Approved.
+- Deadline H-1.
+- Deadline today.
+- First Overdue.
+- Scheduled.
+- Rescheduled.
+- Schedule canceled.
+
+Do not create arbitrary notification categories.
+
+The dashboard may visually highlight deadlines and items needing attention, but it must not duplicate the entire Notification Center or Activity History.
+
+Clicking a supported notification should lead to the relevant content or destination.
+
+Do not notify users of their own actions when the PRD excludes such notifications.
+
+---
+
+## 16. DATA AND WORKFLOW INTEGRITY
+
+Follow the established DIGIMA workflow:
+
+To Do → Filmed → On Progress → For Review → Revision → For Review → Approved → Done → Scheduled → Uploaded
+
+Canceled is a special status outside the normal sequence.
+
+Rules:
+- Done happens automatically after Approved.
+- Approved does not transition back to Revision.
+- Only Content Planner and Super Admin have approval authority in the general role model, but Super Admin does not operate content workflow through this dashboard.
+- Editor is responsible for production of assigned content.
+- Reassigning an Editor does not reset the current status.
+- Overdue is a system indicator, not a workflow status.
+- Priority is an indicator, not a workflow status.
+- Canceled content remains recorded and is not physically deleted just because its status changes.
+
+Dashboard counts, charts, record lists, and detail views must all follow these rules.
+
+Do not invent additional status transitions.
+
+---
+
+## 17. SHARED MOCK DATA AND CONSISTENCY
+
+Use one coherent prototype dataset across the dashboard's cards, charts, Editor workload, deadline list, and content table.
+
+The same record must retain consistent:
+- Tema Konten.
+- Kampus.
+- Bagian.
+- Content Pillar.
+- Jenis Konten.
+- Content Planner.
+- Editor.
+- Deadline Produksi.
+- Status.
+- Priority.
+- Tanggal Publikasi when available.
+
+The same Editor must retain the same workload count across the chart and the supporting record list.
+
+The same content must remain consistent when opened from a KPI, chart, table, deadline section, or Content Detail.
+
+When a permitted prototype action changes a status or record, reflect that change in all affected dashboard views wherever shared state supports it.
+
+Do not present mock data as verified production data.
+
+Do not fabricate engagement, reach, views, or impressions. This dashboard measures DIGIMA content operations and production workflow.
+
+---
+
+## 18. FILTER, SEARCH, AND NAVIGATION STATES
+
+The dashboard must support:
+- Default state.
+- Filters selected but not yet applied.
+- Filtered dashboard state.
+- Reset state.
+- Chart drill-down state.
+- KPI drill-down state.
+- Editor workload detail.
+- Content deadline breakdown.
+- Content Detail navigation.
+- Loading state.
+- Empty report state.
+- No matching records.
+- Error state.
+
+When the user resets filters, restore the intended default dashboard.
+
+When the user returns from Content Detail or a breakdown, restore the previous context whenever the prototype environment supports it.
+
+Do not leave important clickable components without a meaningful destination or response.
+
+---
+
+## 19. WHAT MUST NOT APPEAR
+
+Do not create:
+- A “Buat Konten” primary button on Dashboard.
+- Super Admin's broad system reporting layout copied without adaptation.
+- Charts for decoration only.
+- Platform as a dashboard filter.
+- “Pengguna Terbaru” or a recent-user panel.
+- A generic “Aktivitas Terbaru” feed.
+- Unrelated user-administration functions.
+- Fake social media performance analytics.
+- A full content-editing interface duplicated inside dashboard cards.
+- Unauthorized actions or unrelated records.
+
+The dashboard should remain an operational workspace for Content Planner.
+
+---
+
+## 20. VISUAL HIERARCHY
+
+Arrange the screen in a clear order:
+
+1. Page header.
+2. Global filter panel with Apply and Reset buttons.
+3. Six operational KPI cards.
+4. Content status distribution and Editor workload charts.
+5. Production deadline trend chart.
+6. Konten Saya table.
+7. Deadline Produksi Mendatang list.
+
+Adapt the layout to avoid overcrowding. Use a two-column chart layout on desktop when appropriate, and stack elements on smaller screens.
+
+Keep the most urgent operational indicators near the top.
+
+The dashboard should contain enough useful detail for daily monitoring without becoming a dense reporting console.
+
+---
+
+## 21. REQUIRED INTERACTIVE PROTOTYPE FLOWS
+
+### Flow A — Dashboard filtering
+
+1. Select a reporting period.
+2. Select a campus and other relevant filter values.
+3. Click Terapkan Filter.
+4. Observe the KPI cards, charts, workload data, and lists updating consistently.
+5. Click Reset Filter.
+6. Return to the default reporting dataset.
+
+### Flow B — Workflow drill-down
+
+1. Click the For Review bar.
+2. Open the relevant content list.
+3. Click a content record.
+4. Open Content Detail.
+5. Navigate to Review or Informasi Utama.
+6. Return to the previous context.
+
+### Flow C — Editor workload
+
+1. Click an Editor on the Beban Kerja Editor chart.
+2. Open the Editor workload breakdown.
+3. Inspect the corresponding assigned content.
+4. Open a selected content's details.
+5. Return to the workload breakdown.
+
+### Flow D — Deadline monitoring
+
+1. Click a point or bar in Tren Deadline Produksi.
+2. Open the relevant deadline records.
+3. Select one record.
+4. Open Content Detail.
+5. Return to the dashboard.
+
+### Flow E — Konten Saya
+
+1. Browse the table.
+2. Use pagination or search when available.
+3. Click a record or “Lihat Detail”.
+4. Open the correct Content Detail destination.
+
+Every important interaction must be functional within the prototype where the tool supports it.
+
+---
+
+## 22. FINAL ACCEPTANCE CHECK
+
+Before finishing, verify:
+
+- The official DIGIMA logo and Royal Blue design system remain unchanged.
+- The sidebar contains exactly the four Content Planner menus.
+- The dashboard includes actionable filters and Reset Filter.
+- Platform is not a dashboard filter.
+- All six KPI cards display coherent values.
+- Workflow distribution and Editor workload are represented through useful charts.
+- The deadline chart reflects production deadlines rather than publication dates.
+- Chart segments and KPI cards open matching supporting data.
+- Editor workload drill-down displays only relevant assigned records.
+- Konten Saya shows the logged-in Content Planner's applicable content.
+- Deadline Produksi Mendatang uses coherent dates and status rules.
+- Content Detail navigation works from charts, KPIs, tables, and deadline lists.
+- Filter context is preserved when practical.
+- No decorative, nonfunctional controls are presented as interactive.
+- The dashboard does not duplicate the Content Planning page or introduce a creation button.
+- No unauthorized role permissions or workflow transitions are introduced.
+
+### EXPECTED RESULT
+
+Deliver a polished, interactive Content Planner Dashboard inside the existing DIGIMA prototype.
+
+The result must combine operational KPIs, purposeful charts, Editor workload monitoring, production deadline visibility, connected mock data, and contextual drill-down navigation.
+
+**The dashboard must be useful for real operational decisions, while remaining visually and behaviorally consistent with the approved DIGIMA prototype.**

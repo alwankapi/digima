@@ -1,0 +1,930 @@
+# DIGIMA — CONTENT PLANNING
+## Interactive Content Management & Production Workflow
+
+### 1. TASK OBJECTIVE
+
+Create and refine the **Content Planning** page for DIGIMA Content Planning & Management System.
+
+Continue working inside the existing DIGIMA Figma Make project.
+
+The existing Master Design System, official DIGIMA logo, Royal Blue theme, application shell, interactive Super Admin Dashboard, User Management, Master Data, and Content Planner Dashboard must be preserved.
+
+This page is the main operational workspace for Content Planner. It must support content discovery, planning, production assignment, workflow monitoring, prioritization of upcoming shoots, and navigation to detailed content records.
+
+**This must be a functional, high-fidelity interactive prototype, not a static table.**
+
+Apply the established Global Interactive Prototype Standard:
+- Clickable data must lead to meaningful contextual details.
+- Filters and searches must work.
+- Forms must validate and provide feedback.
+- Changes must update connected prototype views wherever shared state is supported.
+- Navigation must remain connected and predictable.
+- All interactions must respect role permissions and the DIGIMA PRD.
+
+Do not start a new project or redesign the existing application.
+
+---
+
+## 2. SOURCE OF TRUTH
+
+Use the following references in this order:
+
+1. **DIGIMA Final PRD** — authoritative source for fields, user permissions, content origins, workflow, and business rules.
+2. **DIGIMA Master Design System** — mandatory source for color palette, typography, components, layout, spacing, and visual states.
+3. **Official DIGIMA logo** — must be used without modification.
+4. Existing DIGIMA prototype pages — references for interaction quality, shared components, and application navigation.
+5. Existing Master Data and mock-content collections, where available.
+
+If an older screenshot or prompt conflicts with the latest PRD or the rules in this prompt, follow the latest approved requirements.
+
+Do not invent new fields, statuses, roles, permissions, or workflow transitions.
+
+---
+
+## 3. VISUAL DESIGN
+
+Follow the existing DIGIMA Master Design System exactly.
+
+Required visual characteristics:
+- Royal Blue primary color.
+- Light theme.
+- White surfaces and cards.
+- Soft neutral page background.
+- Dark navy primary text.
+- Pale-blue selected and active states.
+- Existing typography and spacing tokens.
+- Consistent buttons, dropdowns, tables, forms, badges, and modal styling.
+- Subtle borders and restrained shadows.
+- Professional, information-dense, but readable layout.
+
+Reuse existing components rather than creating visually different versions of the same component.
+
+Do not introduce a purple primary palette, alter the official logo, add excessive gradients, or redesign the global sidebar and header.
+
+---
+
+## 4. APPLICATION SHELL AND NAVIGATION
+
+Reuse the existing DIGIMA application shell.
+
+### Content Planner sidebar
+
+Display exactly these menu items:
+
+1. Dashboard
+2. Content Planning
+3. Publish Calendar
+4. Asset Library
+
+Highlight **Content Planning** as the active menu.
+
+Do not add:
+- Generic Content.
+- Review Konten as a sidebar item.
+- User Management.
+- Master Data.
+- Activity History.
+- Notification or My Profile as sidebar items.
+
+### Top header
+
+Reuse the existing header containing:
+- Notification bell.
+- User avatar.
+- Account dropdown.
+- Edit Profile.
+- Logout.
+
+The same shell must be used for the content list, creation form or panel, and connected content-detail destination.
+
+---
+
+## 5. PAGE HEADER AND PRIMARY ACTION
+
+Display:
+
+**Page title:** Content Planning
+
+**Description:** “Kelola perencanaan konten, penugasan Editor, prioritas syuting, dan progres produksi.”
+
+Place the primary action in the upper-right area:
+
+**“+ Buat Konten”**
+
+This action belongs on Content Planning, not on the Content Planner Dashboard.
+
+Clicking it must open the appropriate content-creation workflow within the existing prototype.
+
+The action must lead to a functioning form or page, not a decorative button.
+
+Use the established Royal Blue primary button style.
+
+---
+
+## 6. FILTER PANEL AND SEARCH
+
+Create a compact, functional filter and search area above the content table.
+
+### A. Search
+
+Provide a search field with the placeholder:
+
+“Cari tema konten...”
+
+Search should match the content title and any other explicitly supported searchable fields.
+
+Provide a clear action to remove the search query.
+
+Search must update the visible records consistently.
+
+### B. Filters
+
+Provide filters for:
+1. Periode.
+2. Kampus.
+3. Bagian.
+4. Content Pillar.
+5. Jenis Konten.
+6. Platform.
+7. Status.
+8. Editor, where applicable.
+9. Priority, only for records where Priority is applicable.
+
+Use the configured project data for campuses, Content Pillars, Jenis Konten, platforms, and Editors.
+
+Platform is multi-select on a content record, so filtering should support the intended platform-selection behavior without converting the content field into a single-select.
+
+The Platform filter is appropriate here because this is a content-management page. The restriction against Platform filtering applies to dashboard filters, not necessarily to Content Planning.
+
+### C. Period filtering
+
+Use the existing period-filter components and supported options.
+
+Where the list uses a date range, clearly identify which date field the period applies to. Do not silently mix Tanggal Draft Konten, Deadline Produksi, Tanggal Syuting, and Tanggal Publikasi.
+
+Use the reporting or planning date defined by the current product configuration, and provide the appropriate date-range control when Custom is selected.
+
+### D. Explicit filter actions
+
+Provide:
+- **“Terapkan Filter”**
+- **“Reset Filter”**
+
+Terapkan Filter applies all selected criteria to the table.
+
+Reset Filter clears the selected filters and search where intended, restoring the default list.
+
+If filters are not applied immediately, do not update the table merely because a dropdown selection changed.
+
+Display active filters clearly.
+
+When multiple filters are applied, return only records matching the combined conditions.
+
+If no records match, show a useful empty state rather than leaving an empty table without explanation.
+
+---
+
+## 7. CONTENT SUMMARY
+
+Optionally provide a compact summary strip containing useful workflow counts.
+
+Possible summaries:
+- Total Konten.
+- To Do.
+- Filmed.
+- On Progress.
+- For Review.
+- Overdue.
+
+Use the existing card component if these summaries improve scanning without crowding the page.
+
+Counts must derive from the current mock-content dataset.
+
+If these cards are included, make relevant cards clickable:
+- To Do opens records in that status.
+- Filmed opens filmed records.
+- On Progress opens assigned work in progress.
+- For Review opens content awaiting review.
+- Overdue opens applicable overdue records.
+
+The selected card must not contradict the active filters.
+
+When a summary card is clicked, show the corresponding filtered records and provide a clear way to return to the full list.
+
+Do not turn this summary strip into another full dashboard with redundant charts.
+
+Overdue is a system indicator, not a workflow status.
+
+---
+
+## 8. CONTENT TABLE
+
+Create a high-quality, interactive Content Planning table as the main focus of the page.
+
+### Required columns
+
+Display:
+
+1. Thumbnail.
+2. Tema Konten.
+3. Kampus.
+4. Bagian.
+5. Content Pillar.
+6. Jenis Konten.
+7. Platform.
+8. Content Planner.
+9. Editor.
+10. Deadline Produksi.
+11. Status.
+12. Priority, when applicable.
+13. Action.
+
+Follow the PRD and existing model for field availability.
+
+Do not display Content ID as a table column.
+
+Do not duplicate fields or add unsupported columns such as keyword, target audience, production PIC, arbitrary caption, or unrelated analytics.
+
+### Table layout
+
+- Use readable column labels.
+- Use consistent row heights.
+- Keep badges and dates aligned.
+- Show platform values as compact labels or grouped badges.
+- Show the content thumbnail only when an appropriate asset is available.
+- Use the existing status badge styles.
+- Keep action menus consistent.
+- Provide horizontal scrolling only when necessary.
+- Keep the table aligned to the established content boundaries.
+
+Do not shrink the table text until it becomes difficult to read.
+
+### Tema Konten
+
+Tema Konten must be the most visually prominent text within its row.
+
+Clicking the title must open the relevant Content Detail page.
+
+If a thumbnail is available, clicking it may also open the same detail destination.
+
+### Status
+
+Display the actual workflow status of the content.
+
+Use a consistent badge for:
+- To Do.
+- Filmed.
+- On Progress.
+- For Review.
+- Revision.
+- Approved.
+- Done.
+- Scheduled.
+- Uploaded.
+- Canceled.
+
+Do not introduce Overdue or Priority as additional workflow statuses.
+
+### Action column
+
+Use a contextual action menu with only the actions appropriate to the selected record and its status.
+
+Possible actions, where authorized:
+- Lihat Detail.
+- Edit Konten.
+- Atur Priority, when status is To Do.
+- Assign or Reassign Editor, when appropriate.
+- Ubah Status, when the transition is permitted.
+- Batalkan Konten, when permitted.
+
+Do not expose every action for every record.
+
+Do not introduce unauthorized operations or destructive actions without confirmation.
+
+---
+
+## 9. PRIORITY — STRICT BUSINESS RULE
+
+**Priority is an optional shoot-order marker that applies exclusively to content with status To Do.**
+
+It tells Content Planner which content should be prioritized for filming next.
+
+Priority is not a general urgency indicator for the entire production workflow.
+
+### A. To Do records
+
+For records with status To Do:
+- Show the Priority field or indicator.
+- Allow Content Planner to set Priority.
+- Allow Content Planner to edit or remove Priority while the record remains To Do.
+- Make the selected value clear and visually distinguishable from the workflow status.
+- Reflect the change in the Content Planning table and applicable content-detail planning information.
+
+Use the Priority options and terminology already established in the project. If the existing model defines a simple prioritized/not-prioritized value, preserve that model rather than introducing a new numerical scale.
+
+If the existing data model supports multiple priority levels, preserve those configured levels.
+
+Do not invent High, Medium, Low, urgent scores, or additional priority levels unless they already exist in the approved model.
+
+### B. When a record becomes Filmed
+
+When a content record transitions from To Do to Filmed:
+- Automatically remove its Priority value from the active content workflow.
+- Do not show the Priority badge in the Filmed row.
+- Do not allow Content Planner to edit Priority for that record.
+- Do not carry Priority into subsequent production statuses.
+- Keep the actual workflow status clearly displayed as Filmed.
+
+The Priority field should not be shown as an empty editable control after Filmed. It should no longer be applicable.
+
+### C. Subsequent statuses
+
+For records with status:
+- On Progress.
+- For Review.
+- Revision.
+- Approved.
+- Done.
+- Scheduled.
+- Uploaded.
+- Canceled.
+
+Do not show an active Priority control or allow editing of Priority.
+
+Priority is not used to prioritize editing, review, publication scheduling, or uploading.
+
+### D. Status reversion
+
+If Content Planner is authorized to revert a record from Filmed to To Do:
+- The status becomes To Do.
+- Priority becomes applicable again.
+- The record may receive a newly selected Priority.
+
+Do not restore a stale, previously removed Priority value automatically unless the approved product logic explicitly specifies this behavior.
+
+### E. Sorting and filtering
+
+The Priority filter must only concern To Do records.
+
+When Priority filtering is active:
+- Exclude records whose status is not To Do.
+- Make the active scope clear to the user.
+- Do not display Priority values for Filmed or later statuses.
+
+If Priority is implemented as a simple indicator rather than a ranking scale, use the configured indicator consistently.
+
+### F. Priority interaction
+
+The complete interaction must work within the prototype where supported:
+
+1. Find a To Do record.
+2. Open its Priority control or action.
+3. Set or change Priority.
+4. Save the change.
+5. Verify that the table reflects the new value.
+6. Change the record's status to Filmed through an authorized workflow action.
+7. Verify that Priority disappears and is no longer editable.
+8. If the record is reverted to To Do through an authorized action, verify that Priority becomes applicable again without restoring a stale value automatically.
+
+Priority must never appear as a permanent badge attached to all statuses.
+
+---
+
+## 10. CONTENT CREATION WORKFLOW
+
+Clicking “+ Buat Konten” must launch the actual content-creation interface.
+
+Use a dedicated page or a sufficiently spacious form panel based on the existing prototype architecture.
+
+The creation process must distinguish the internal **DIGIMA** workflow from the special **Marcom** source.
+
+Task Force content is created through the dedicated Task Force workspace, not through the normal Content Planner creation workflow.
+
+### A. Content source/mode selection
+
+Provide a clear way to choose between the supported Content Planner creation modes:
+- DIGIMA.
+- Marcom.
+
+These values represent Bagian/content source, not user roles.
+
+The user must not select Task Force as a replacement for its dedicated completed-content entry workflow.
+
+When the source/mode changes, the form must display the fields appropriate to that mode.
+
+Use the existing design system and make the distinction clear.
+
+### B. DIGIMA internal content
+
+For regular DIGIMA content, include the planning fields supported by the PRD and existing data model:
+
+**Perencanaan Konten**
+- Tema Konten.
+- Kampus.
+- Bagian, automatically set to DIGIMA when creating this mode.
+- Content Pillar.
+- Jenis Konten.
+- Platform.
+- Talent, optional and campus-specific.
+- Content Planner.
+- Editor, according to the assignment workflow.
+- Tanggal Draft Konten, when configured.
+- Deadline Produksi.
+- Tanggal Publikasi, when applicable.
+- Priority, applicable only while status is To Do.
+
+The logged-in Content Planner must be automatically recorded as the Content Planner/PIC when creating internal DIGIMA content. Do not ask the user to select a different Content Planner from a dropdown.
+
+The initial workflow status must follow the PRD.
+
+### C. Initial state for DIGIMA content
+
+New internal content starts in To Do unless the existing product requirements explicitly define another initial state.
+
+The Content Planner may set Priority while the record is To Do.
+
+The creation flow must not automatically introduce the content as Filmed, On Progress, or For Review.
+
+### D. Marcom mode
+
+Marcom is a source-specific path that bypasses the internal production workflow.
+
+For this mode:
+- Automatically set Bagian to Marcom.
+- Do not require the Content Planner to assign an Editor.
+- Do not expose internal production-status controls.
+- Do not make the record enter the standard DIGIMA production workflow.
+
+Use only the required Marcom fields from the PRD and existing model. These include:
+- Required content identification information.
+- Kampus.
+- Link Content/Asset.
+- Platform, multi-select.
+- Tanggal Publikasi.
+
+If the approved PRD requires a Tema Konten or another identification field, include it consistently.
+
+After the Content Planner saves the Marcom record, make it available to Admin Social Media for the applicable publication-scheduling workflow.
+
+Do not create production assignment or video-review steps for Marcom records.
+
+Priority must not be shown in Marcom mode because Priority is a To Do shoot-order marker for the internal production workflow.
+
+### E. Form behavior
+
+All creation forms must:
+- Validate required fields.
+- Show clear Indonesian field-level errors.
+- Use dropdown options from Master Data when applicable.
+- Filter Talent choices by selected campus.
+- Support multi-select Platform.
+- Provide Simpan and Batal actions.
+- Display loading state during simulated submission.
+- Show success feedback.
+- Reflect new content in the table and connected prototype views wherever shared state supports it.
+
+Do not pretend that simulated form submission has saved a real database record.
+
+---
+
+## 11. EDIT CONTENT
+
+Content Planner may edit content within the permissions defined in the PRD.
+
+Use a prepopulated form or the relevant Content Detail editing interface.
+
+When Edit is selected:
+- Load the exact selected record.
+- Preserve unchanged fields.
+- Validate modified fields.
+- Update only the selected content.
+- Show confirmation after saving.
+- Reflect the change in the table and related views where shared state supports it.
+
+Do not create a different record when the user intends to edit an existing record.
+
+### Role and workflow controls
+
+Only expose actions appropriate to the selected status and source.
+
+For DIGIMA content, Content Planner can operate the authorized internal workflow.
+
+For Marcom and Task Force records, do not expose internal production assignment, review, or Priority controls that do not apply to those sources.
+
+---
+
+## 12. EDITOR ASSIGNMENT AND REASSIGNMENT
+
+Provide functional Editor assignment behavior from Content Planning.
+
+### Assignment
+
+For eligible internal DIGIMA content:
+- Provide an Editor selector using existing Editor records.
+- Show the selected Editor clearly.
+- Save the assignment to the selected content record.
+- Reflect the Editor name in the table and Content Detail.
+- Make the content available in the assigned Editor's authorized workload views where shared state supports it.
+
+When assigning an Editor to a Filmed record, the assignment triggers the defined workflow progression to On Progress.
+
+Do not expose a manual Editor-controlled transition that conflicts with the established automatic assignment workflow.
+
+### Reassignment
+
+Content Planner may reassign an Editor when permitted.
+
+Reassignment must:
+- Update the assigned Editor.
+- Reflect the new Editor in the table and content detail.
+- Update the applicable Editor workload display when supported.
+- Follow the PRD's notification rules when represented in the prototype.
+
+**Reassigning an Editor must not reset the content's current status.**
+
+### Eligibility
+
+Do not display Editor assignment as a mandatory operation for:
+- Marcom content.
+- Task Force completed-content records.
+
+These sources bypass the standard internal production assignment workflow.
+
+---
+
+## 13. STATUS MANAGEMENT
+
+Content Planner has authorized operational control over internal DIGIMA content status.
+
+Display a status-change control only where the selected record's status and transition rules permit it.
+
+Use the workflow:
+
+To Do → Filmed → On Progress → For Review → Revision → For Review → Approved → Done → Scheduled → Uploaded
+
+Canceled is a special status outside the normal sequence.
+
+### Workflow rules
+
+- The Content Planner can manage and revert status where permitted by the product rules.
+- Editor assignment can trigger Filmed → On Progress automatically.
+- Editor does not manually change the workflow through the Content Planning table.
+- Editor submits content for review through the defined production/review interaction.
+- Revision returns to For Review after the Editor resubmits.
+- Approved does not transition back to Revision.
+- Done happens automatically after Approved.
+- Do not make Done an arbitrary manual status selection if the final product logic requires an automatic transition.
+- Canceled remains a recorded content state and requires confirmation before cancellation.
+
+After a permitted status change, update the row, applicable filters, dashboard KPIs, and connected views wherever shared state supports it.
+
+### Status-change interaction
+
+When the user initiates a status change:
+1. Validate whether the transition is permitted.
+2. Display any required confirmation.
+3. Apply the simulated status update.
+4. Refresh the visible record.
+5. Update the Priority applicability according to the Priority rules.
+6. Show an appropriate confirmation message.
+
+For example, after a record changes from To Do to Filmed, Priority must immediately cease to be applicable.
+
+---
+
+## 14. CANCEL CONTENT
+
+Provide an authorized Cancel action for internal content where the PRD allows it.
+
+This is not the same as deleting a record.
+
+When Cancel is clicked:
+- Open a confirmation dialog.
+- Identify the selected content by Tema Konten.
+- Explain that the content status will be set to Canceled and the record will remain in the system.
+- Provide Batal and a clearly identified destructive confirmation action.
+
+After successful confirmation:
+- Update the status to Canceled.
+- Preserve the content record and relevant history.
+- Remove the record from ordinary active-work subsets where appropriate.
+- Keep it discoverable through the relevant status filter.
+- Show confirmation feedback.
+
+Do not add a hard-delete content action to this page unless explicitly requested and supported by the PRD.
+
+Do not offer this operational action for Marcom or Task Force records if their source-specific workflow does not support it.
+
+---
+
+## 15. CONTENT DETAIL NAVIGATION
+
+Clicking Tema Konten, its designated detail action, or the thumbnail must navigate to the corresponding Content Detail page.
+
+Use exactly three Content Detail tabs:
+
+1. Informasi Utama.
+2. Review.
+3. Activity History.
+
+Planning and Produksi remain sections within Informasi Utama.
+
+The selected record must retain the same values across the list and detail destination.
+
+### Informasi Utama
+
+Display the applicable planning and production fields defined by the PRD.
+
+The Content Planner can use the authorized editing actions relevant to the selected record and source.
+
+### Review
+
+For eligible internal DIGIMA content:
+- Display the video-review experience.
+- Show the visual video player when a preview asset is available.
+- Use the required empty state “Belum ada video untuk direview.” when no video is available.
+- Allow authorized Content Planner review actions.
+- Require feedback when requesting Revision.
+- Allow operational approval only through the Content Planner's authorized action.
+
+Super Admin's read-only preview behavior must not be copied into the Content Planner's permissions.
+
+For Marcom or Task Force content that bypasses internal review, do not create an artificial internal review process.
+
+### Activity History
+
+Show relevant content events, newest first, where the mock record has history.
+
+Do not fabricate contradictory status transitions.
+
+---
+
+## 16. PAGINATION AND LIST MANAGEMENT
+
+Implement pagination where the record list exceeds the available page size.
+
+Pagination must:
+- Change the visible records.
+- Keep the active filters applied.
+- Maintain coherent result counts.
+- Return to a valid page when the search or filter reduces the dataset.
+
+If sorting controls are presented, make them functional.
+
+Do not display nonfunctional page controls or sorting arrows.
+
+When the list contains many records, provide an appropriate visible record count and pagination context using the existing table design.
+
+---
+
+## 17. EMPTY, LOADING, SUCCESS, AND ERROR STATES
+
+Provide clear, reusable states.
+
+### Empty Content Planning list
+
+Message:
+
+“Belum ada konten yang sesuai dengan filter ini.”
+
+Provide an appropriate way to reset filters.
+
+If there is genuinely no content and the user has permission to create it, provide a useful route to Buat Konten.
+
+### No search results
+
+Display:
+
+“Tidak ada konten yang sesuai dengan pencarian.”
+
+Provide a clear option to clear the search.
+
+### Form validation
+
+Show concise field-level errors and preserve the user's input when practical.
+
+### Save success
+
+Show confirmation and update the content list.
+
+### Assignment success
+
+Show a message confirming the Editor assignment or reassignment.
+
+### Status-change success
+
+Show the updated status and refresh applicable Priority behavior.
+
+### Cancel confirmation
+
+Show clear confirmation and preserve the canceled content record.
+
+Do not show a success state when an operation has failed.
+
+---
+
+## 18. SHARED DATA CONSISTENCY
+
+Use one coherent prototype content dataset.
+
+The same content record must retain consistent:
+- Tema Konten.
+- Kampus.
+- Bagian.
+- Content Pillar.
+- Jenis Konten.
+- Platform.
+- Content Planner.
+- Editor.
+- Deadline Produksi.
+- Tanggal Syuting, where available.
+- Tanggal Publikasi, where applicable.
+- Status.
+- Priority applicability.
+- Link Reference and Link Asset, where available.
+
+Data must remain coherent when viewed from:
+- Content Planning table.
+- Filtered result lists.
+- Status summary.
+- Content Detail.
+- Content Planner Dashboard, wherever shared state supports it.
+- Editor workload and assigned-content views, wherever shared state supports it.
+- Publish Calendar, where applicable.
+
+The same record must not appear with conflicting status, Editor, campus, source, or Priority values on different pages.
+
+If the prototype supports shared state, changes to the content must update connected components rather than producing disconnected sample records.
+
+Clearly distinguish mock prototype data from real production data.
+
+---
+
+## 19. REQUIRED INTERACTIVE PROTOTYPE FLOWS
+
+### Flow A — Find and inspect content
+
+1. Open Content Planning.
+2. Search for a Tema Konten.
+3. Apply campus, source, pillar, type, or status filters.
+4. Click Terapkan Filter.
+5. Inspect the filtered table.
+6. Open one content record.
+7. Navigate between the three Content Detail tabs.
+8. Return to Content Planning.
+9. Confirm that the previous filters remain applied where supported.
+
+### Flow B — Create DIGIMA content
+
+1. Click + Buat Konten.
+2. Choose DIGIMA mode.
+3. Complete required planning information.
+4. Select a campus.
+5. Select a Content Pillar and Jenis Konten from Master Data.
+6. Choose one or more Platform values.
+7. Select a Talent when applicable.
+8. Save the content.
+9. Verify that the record appears in Content Planning.
+10. Verify that the initial status and Priority applicability are correct.
+
+### Flow C — Priority lifecycle
+
+1. Find a To Do record.
+2. Set Priority.
+3. Edit Priority and save.
+4. Verify the new value is visible.
+5. Move the record to Filmed through an authorized action.
+6. Verify that Priority disappears and can no longer be edited.
+7. Move or revert the record back to To Do only through a permitted workflow action.
+8. Verify that Priority becomes applicable again without automatically restoring a stale value.
+
+### Flow D — Assign Editor
+
+1. Select an eligible Filmed record.
+2. Choose an Editor.
+3. Save the assignment.
+4. Verify that the record moves to On Progress according to the assignment rule.
+5. Verify that the Editor appears in the table and detail.
+6. Reassign the record to another Editor.
+7. Verify that the Editor changes but the status does not reset.
+
+### Flow E — Review and approval
+
+1. Open an eligible DIGIMA content record.
+2. Navigate to Review.
+3. View the available video preview or required empty state.
+4. Request Revision with mandatory feedback, or approve where authorized.
+5. Verify that the record follows the established workflow.
+6. Do not allow an Approved record to transition back to Revision.
+7. Respect the automatic Done transition after Approved.
+
+### Flow F — Marcom content
+
+1. Click Buat Konten.
+2. Select Marcom.
+3. Verify that Bagian is automatically set to Marcom.
+4. Enter the required content identification information, campus, Link Content/Asset, platform selection, and publication date.
+5. Verify that no Editor assignment, internal production workflow, or Priority control appears.
+6. Save the record.
+7. Verify that it becomes available to the authorized publication-scheduling workflow.
+
+### Flow G — Cancel content
+
+1. Find an eligible internal content record.
+2. Select Batalkan Konten.
+3. Cancel the confirmation and verify that nothing changes.
+4. Repeat and confirm cancellation.
+5. Verify the status becomes Canceled.
+6. Verify the record remains available in the appropriate list and status filter.
+
+All important actions must have meaningful behavior, not merely visual animations.
+
+---
+
+## 20. RESPONSIVE BEHAVIOR
+
+Desktop:
+- Use the existing persistent sidebar.
+- Display the title and Buat Konten action on one line where space permits.
+- Place filters in a clean, compact area.
+- Provide a readable content table with all required columns.
+- Keep Priority and status visibly distinct.
+
+Tablet:
+- Let filter controls wrap without overlapping.
+- Preserve the title and primary action.
+- Keep the table usable.
+
+Mobile:
+- Follow the established responsive navigation pattern.
+- Stack the filters and actions.
+- Use a readable table or compact record-list representation.
+- Preserve essential actions and status information.
+- Ensure that Priority is only shown for eligible To Do records.
+
+Do not simply shrink desktop components until their content becomes unreadable.
+
+---
+
+## 21. STRICT CONSISTENCY RULES
+
+- Preserve the existing DIGIMA Design System and Royal Blue primary color.
+- Preserve the official DIGIMA logo.
+- Use the same global application shell.
+- Apply the Global Interactive Prototype Standard.
+- Do not display Content ID as a prominent list column.
+- Keep Content Planner automatically set to the logged-in user for new internal DIGIMA content.
+- Keep Platform multi-select.
+- Keep Talent optional and campus-specific.
+- Keep Task Force as a separate completed-content workflow.
+- Keep Marcom outside the internal production/review workflow.
+- Do not allow Editor actions that bypass the authorized workflow.
+- Do not treat Overdue or Priority as workflow statuses.
+- **Priority is only applicable to To Do records.**
+- **Priority can be created, edited, or removed by Content Planner while status is To Do.**
+- **Priority automatically disappears and becomes non-editable when the status becomes Filmed.**
+- **Priority does not apply to any status after To Do.**
+- Do not automatically restore an old Priority value when a record returns to To Do unless the approved product logic explicitly requires it.
+- Reassigning Editor does not reset the status.
+- Approved does not transition back to Revision.
+- Done occurs automatically after Approved.
+- Canceled does not mean a content record is deleted.
+- Never present simulated prototype changes as real database operations.
+
+If any element conflicts with the latest approved PRD, follow the PRD and the explicitly finalized Priority rules above.
+
+---
+
+## 22. FINAL ACCEPTANCE CHECK
+
+Before completing the Content Planning page, verify:
+
+- The existing Royal Blue design system is intact.
+- The correct Content Planner sidebar appears.
+- The Buat Konten button works.
+- Search and all relevant filters work.
+- Apply and Reset actions work as intended.
+- The table contains the required columns without displaying Content ID.
+- Content Detail opens the correct record.
+- DIGIMA and Marcom modes display the correct fields.
+- Task Force content does not enter the internal creation workflow.
+- Editor assignment and reassignment behave correctly.
+- Reassignment does not reset status.
+- Workflow transitions follow the PRD.
+- Status changes update connected views where shared state supports them.
+- Priority is editable exclusively for To Do records.
+- Priority disappears and becomes non-editable at Filmed.
+- Priority does not reappear as a general badge for later statuses.
+- Overdue remains separate from workflow status.
+- Canceled records remain stored in the prototype.
+- Content rows, filters, and detail pages use consistent mock data.
+- No unauthorized actions or unsupported fields are introduced.
+- Every important interactive control has meaningful behavior.
+
+### EXPECTED RESULT
+
+Deliver a high-fidelity, interactive Content Planning page inside the existing DIGIMA prototype.
+
+The final result must provide usable content search, filtering, creation, editing, assignment, workflow management, contextual drill-down, and reliable Priority behavior.
+
+The page should feel like the operational heart of DIGIMA while remaining visually and behaviorally consistent with every previously approved page.

@@ -1,0 +1,749 @@
+# DIGIMA — SUPER ADMIN DASHBOARD REFINEMENT
+## Interactive Reporting Dashboard & Content Detail Preview
+
+### 1. TASK
+
+Refine the existing Super Admin Dashboard in the current DIGIMA Figma Make project.
+
+The existing Master Design System, Royal Blue theme, official DIGIMA logo, and application shell must remain unchanged.
+
+This is a prototype refinement task, not a backend development task.
+
+Improve the dashboard reporting experience, make filtering actionable, and create a fully navigable prototype in which Super Admin can select a content record, open its Content Detail page, and view a video preview.
+
+Do not simply add more decorative cards. Improve the actual usefulness, clarity, and interactivity of the reporting experience.
+
+### 2. REFERENCE PRIORITY
+
+Use these sources of truth:
+
+1. DIGIMA Final PRD for requirements, permissions, workflow, and fields.
+2. Existing DIGIMA Master Design System for design tokens, color, typography, components, and spacing.
+3. Existing official DIGIMA logo.
+4. Existing Super Admin Dashboard as the starting point for refinement.
+
+Do not generate a new design system, replace the current dashboard with an unrelated layout, or redesign the logo.
+
+Keep Royal Blue as the primary UI color.
+
+### 3. PROTOTYPE BEHAVIOR
+
+This is a high-fidelity interactive prototype.
+
+Do not attempt to build a backend, real authentication service, database, or actual reporting API.
+
+Use realistic and internally consistent mock data. The mock data is illustrative, not verified business data.
+
+However, the prototype must behave as much like a real application as the design tool supports.
+
+Required interactions:
+- Filters can be selected and applied.
+- Reset Filter restores default filter values and the default dashboard state.
+- KPI cards and report visualizations are selectable where applicable.
+- Selecting a chart category can reveal its supporting content records.
+- Clicking a content row or “Lihat Detail” opens Content Detail.
+- The Content Detail page has functional navigation between its tabs.
+- The Review tab contains a visual video-player preview.
+- The back action returns to the dashboard.
+- Notification and profile dropdowns remain consistent with the existing prototype.
+
+Use functional click interactions, component states, and page navigation rather than clickable-looking but inert controls.
+
+Do not claim that mock numbers are connected to real production data.
+
+---
+
+## 4. GLOBAL APPLICATION SHELL
+
+Preserve the shared DIGIMA application shell.
+
+### Super Admin sidebar
+
+Display exactly:
+1. Dashboard
+2. User Management
+3. Master Data
+4. Activity History
+
+Dashboard is active while the user is on the dashboard.
+
+Do not add Content Planning, generic Content, Publish Calendar, Asset Library, Review Konten, Profile, or Notification as sidebar items.
+
+### Header
+
+Keep the existing header design, including:
+- Notification bell.
+- User avatar.
+- Account dropdown with Edit Profile and Logout.
+
+Do not create a different header or sidebar for Content Detail. Reuse the same application shell on that page.
+
+---
+
+## 5. DASHBOARD HEADER
+
+Page title:
+
+**Dashboard**
+
+Description:
+
+“Pantau perkembangan produksi, review, dan publikasi konten dari seluruh kampus.”
+
+Provide a clear reporting-period context near the top of the dashboard so users can immediately understand which data period is displayed.
+
+Do not use an oversized hero banner.
+
+---
+
+## 6. ACTIONABLE FILTER PANEL
+
+Redesign the existing filter area into a structured filter panel.
+
+Required filters:
+1. Periode
+2. Kampus
+3. Bagian
+4. Content Pillar
+5. Jenis Konten
+6. Status
+
+Do not include Platform as a dashboard filter.
+
+### Filter behavior
+
+**Periode**
+- Mingguan
+- Bulanan
+- Tahunan
+- Custom
+
+Default to Bulanan for the current month.
+
+When Custom is selected, display start-date and end-date controls.
+
+**Kampus**
+Allow selection of all authorized campuses or a specific campus, using available project master data.
+
+**Bagian**
+- DIGIMA
+- Task Force
+- Marcom
+
+**Content Pillar**
+Use configured Content Pillar master data.
+
+**Jenis Konten**
+Use configured Jenis Konten master data.
+
+**Status**
+Use the actual workflow statuses:
+- To Do
+- Filmed
+- On Progress
+- For Review
+- Revision
+- Approved
+- Done
+- Scheduled
+- Uploaded
+- Canceled
+
+Only include statuses that are actually supported by the product configuration.
+
+Overdue and Priority are not workflow statuses.
+
+### Action buttons
+
+Place two explicit buttons in the filter area:
+
+**Primary button: “Terapkan Filter”**
+- Applies the selected filter values.
+- Updates the displayed KPI values, charts, report breakdowns, and content monitoring table.
+- Provides a clear active-filter indication.
+
+**Secondary button: “Reset Filter”**
+- Restores the default period and unfiltered authorized dataset.
+- Clears custom dates and other filter selections.
+- Returns the report components to the default state.
+
+Use the existing Royal Blue primary button and secondary button styles.
+
+### Important interaction rule
+
+Changing a dropdown must not automatically change the report. The user first selects the desired filters, then clicks “Terapkan Filter”.
+
+This makes the report behavior explicit and predictable.
+
+If “Reset Filter” is clicked, restore the default filter values and refresh the prototype's displayed report.
+
+For the prototype, implement these interactions using the functionality supported by Figma Make. Do not introduce an unsupported backend dependency.
+
+---
+
+## 7. EXECUTIVE KPI SUMMARY
+
+Create six KPI cards with a clear hierarchy and consistent dimensions.
+
+### KPI 1 — Total Konten
+
+The total number of content records in the selected reporting dataset.
+
+### KPI 2 — Produksi Berjalan
+
+The number of content records currently in production, based on applicable workflow states.
+
+Use a clearly defined grouping. Do not introduce a new workflow status called “Produksi Berjalan”.
+
+### KPI 3 — Menunggu Review
+
+The number of records with status For Review.
+
+### KPI 4 — Konten Overdue
+
+The number of records flagged overdue by the system.
+
+Overdue is a system indicator, not a workflow status.
+
+### KPI 5 — Terjadwal
+
+The number of records with status Scheduled.
+
+### KPI 6 — Sudah Diunggah
+
+The number of records with status Uploaded.
+
+Keep these metrics distinct. Do not merge Scheduled and Uploaded into one status.
+
+### KPI card interaction
+
+Where supported:
+- Clicking a KPI opens a supporting content list or filters the monitoring table to the relevant records.
+- Preserve the active report filters.
+- Provide a clear way to return to the full dashboard.
+
+Cards must not display invented growth percentages or comparisons that have no supporting mock data.
+
+If a comparative metric is shown, explicitly label the comparison period and use consistent sample data.
+
+---
+
+## 8. REPORTING SECTION A — CONTENT VOLUME TREND
+
+Create a prominent time-series chart titled:
+
+**Tren Jumlah Konten**
+
+Purpose: show how content volume changes over the selected reporting period.
+
+Display:
+- A readable time axis.
+- Clearly labeled values.
+- A restrained grid.
+- A useful tooltip on hover.
+- A visual distinction between the current and comparison periods if comparison data is provided.
+
+Use daily, weekly, or monthly aggregation appropriate to the selected time range.
+
+Label the measurement period clearly. Use creation date consistently for this particular content-volume report, rather than mixing creation date with deadline or publication date.
+
+If comparison data is included, use a consistent prior-period comparison and label it clearly.
+
+Do not use random percentages or decorative chart lines.
+
+### Interaction
+
+Clicking a data point may open a content list corresponding to that period, preserving the applicable filters.
+
+From that list, the user can open an individual Content Detail page.
+
+---
+
+## 9. REPORTING SECTION B — WORKFLOW DISTRIBUTION
+
+Create a chart titled:
+
+**Distribusi Status Konten**
+
+Prefer a horizontal bar chart or another compact visualization that makes status counts easy to compare.
+
+Display actual workflow statuses supported by the mock dataset, with count labels and a restrained color treatment.
+
+Use consistent status colors with the existing design system.
+
+Important distinctions:
+- Overdue is not a workflow status.
+- Priority is not a workflow status.
+- Canceled is a recorded special state.
+- Approved must not be shown transitioning back to Revision.
+- Done happens automatically after Approved.
+
+### Interaction
+
+Clicking a status bar opens a supporting list of records with that status.
+
+Allow Super Admin to select a record from the list and open its read-only Content Detail page.
+
+Do not expose approval, cancellation, assignment, or workflow-change controls.
+
+---
+
+## 10. REPORTING SECTION C — COMPARISON BY CAMPUS
+
+Create a report titled:
+
+**Distribusi Konten per Kampus**
+
+Use a clear bar chart to compare content volume across campuses.
+
+Include:
+- Campus name.
+- Total content count.
+- Readable values.
+- An appropriate legend if multiple series are used.
+
+Do not rely on campus colors alone to distinguish the results.
+
+### Interaction
+
+Clicking a campus category should reveal or select supporting records for that campus.
+
+The user must be able to proceed from that report to the Content Detail page of an individual record.
+
+If a campus filter is already active, keep that selection in the resulting report.
+
+---
+
+## 11. REPORTING SECTION D — CONTENT SOURCE AND PILLAR
+
+Create a section titled:
+
+**Analisis Konten**
+
+Provide two distinct visual breakdowns.
+
+### A. Distribusi berdasarkan Bagian
+
+Show the relative content volume for:
+- DIGIMA
+- Task Force
+- Marcom
+
+Use the actual source category associated with each record.
+
+### B. Distribusi berdasarkan Content Pillar
+
+Show the count of records for each configured Content Pillar.
+
+Prefer a horizontal bar chart for readability when there are several categories.
+
+Do not invent new pillars. Use the existing mock master data or configured content categories.
+
+### Interaction
+
+Selecting a category opens the appropriate filtered record list.
+
+Avoid redundant charts that communicate the same metric in multiple forms.
+
+---
+
+## 12. REPORTING SECTION E — PUBLICATION MONITORING
+
+Add a dedicated section titled:
+
+**Monitoring Publikasi**
+
+Purpose: allow Super Admin to understand the relationship between scheduled and uploaded content during the reporting period.
+
+Display:
+- Number of Scheduled records.
+- Number of Uploaded records.
+- Publication activity trend by the applicable publication date.
+- A clear distinction between scheduled and uploaded content.
+
+Use publication-related dates for this report. Do not interpret the production deadline as the publication date.
+
+Do not imply that DIGIMA has measured engagement, reach, views, impressions, or marketing campaign performance unless such data is explicitly supported.
+
+The report concerns publication workflow status, not actual social media analytics.
+
+### Interaction
+
+Clicking a report segment can reveal the corresponding records.
+
+Super Admin remains read-only for operational scheduling and publishing.
+
+---
+
+## 13. REPORTING SECTION F — DEADLINE MONITORING
+
+Add a compact section titled:
+
+**Monitoring Deadline Produksi**
+
+The purpose is to highlight workload and potential production delays.
+
+Show:
+- Total overdue content.
+- Content whose production deadlines fall within the selected range.
+- A compact list of records requiring attention because their deadlines have passed.
+
+Each record should display, where available:
+- Tema Konten.
+- Kampus.
+- Bagian.
+- Content Pillar.
+- Editor.
+- Deadline Produksi.
+- Status.
+- Overdue indicator.
+- “Lihat Detail” action.
+
+Do not treat Overdue as a workflow status.
+
+Use actual applicable date values from the mock records to decide which records are overdue. Avoid arbitrary overdue labels that contradict the dates displayed.
+
+If a deadline-specific report does not have available supporting data, show a clear empty state instead of inventing records.
+
+---
+
+## 14. CONTENT MONITORING TABLE
+
+Add a dedicated read-only section titled:
+
+**Monitoring Konten**
+
+This section is important for moving from high-level reporting to reviewing individual records.
+
+It is a monitoring table, not an operational content-management interface.
+
+Include compact columns:
+- Tema Konten.
+- Kampus.
+- Bagian.
+- Content Pillar.
+- Jenis Konten.
+- Content Planner.
+- Editor, where applicable.
+- Deadline Produksi.
+- Status.
+- Priority indicator, where applicable.
+- Action.
+
+Keep the table compact and readable.
+
+Use pagination or a clear “Lihat Semua” interaction when the list is longer than the visible area.
+
+### Required actions
+
+Each row must make content access possible through:
+- Clicking the content title, or
+- Clicking a “Lihat Detail” action.
+
+Both should open the relevant Content Detail page in the prototype.
+
+Do not show action buttons for:
+- Approve.
+- Request Revision.
+- Assign Editor.
+- Cancel.
+- Change Status.
+- Schedule.
+- Upload.
+
+The Super Admin table is for monitoring and opening details only.
+
+### Recommended default view
+
+Show a useful, limited preview of monitored content, not every record in the dataset.
+
+Prioritize content with meaningful monitoring context, such as records with deadlines approaching, overdue records, content awaiting review, and records recently scheduled or uploaded.
+
+Do not label this section “Aktivitas Terbaru” or use it as a general activity feed.
+
+---
+
+## 15. CONTENT DETAIL PAGE — SUPER ADMIN READ-ONLY VIEW
+
+Create the Content Detail page as a navigable page in the same prototype.
+
+It must use the existing DIGIMA application shell and design system.
+
+Do not create a separate application or visual system.
+
+### Navigation behavior
+
+When the user clicks a content record on the dashboard:
+1. Open that record's Content Detail page.
+2. Preserve the selected content's displayed mock data.
+3. Provide a clear Back action to return to the dashboard.
+4. Preserve the dashboard state where supported, including previously applied filters.
+
+The Content Detail must be an actual destination in the prototype, not a static text modal that only shows a description.
+
+### Page header
+
+Display:
+- Back navigation.
+- Tema Konten as the main heading.
+- Supporting labels for Kampus, Bagian, Content Pillar, Jenis Konten, and Status where applicable.
+
+Do not make the Content ID the prominent page heading.
+
+Super Admin must not see operational edit, assignment, cancellation, approval, or scheduling actions.
+
+### Required tabs
+
+Use exactly three tabs:
+
+1. Informasi Utama
+2. Review
+3. Activity History
+
+Do not create separate tabs for Planning or Produksi.
+
+### Informasi Utama
+
+Display read-only sections.
+
+**Perencanaan Konten**
+- Tema Konten.
+- Kampus.
+- Bagian.
+- Content Pillar.
+- Jenis Konten.
+- Platform.
+- Talent, when applicable.
+- Content Planner.
+- Editor, when applicable.
+- Tanggal Draft Konten, when available.
+- Deadline Produksi, when available.
+- Tanggal Publikasi, when available.
+- Priority, when applicable.
+
+**Produksi**
+- Brief.
+- Link Reference, where available.
+- Link Asset.
+- Tanggal Syuting, when available.
+- Catatan Produksi, when available.
+
+Only show fields applicable to the selected record and authorized by the PRD.
+
+Provide a clickable Link Asset destination or link-opening prototype interaction where supported.
+
+Do not create additional V1/V2/V3 asset fields.
+
+### Review — VIDEO PREVIEW
+
+This is the most important interaction in this task.
+
+The Review tab must contain a **visual video-player interface**, not just a text description of the video.
+
+Use an existing valid media asset or video link from the project if one is available.
+
+If no usable media asset is available, create a realistic prototype video-player preview using a representative video poster frame, a visible play button, a timeline, and standard player controls. Make clear through the prototype or supporting label that the media is demonstrative rather than claiming an unavailable real file is connected.
+
+The preview area should include:
+- A large video frame.
+- Video poster/thumbnail.
+- Central play button.
+- Playback timeline.
+- Current-time and duration display.
+- Play/pause state.
+- Volume control styling.
+- Fullscreen control styling.
+- Appropriate aspect ratio.
+- A title or label identifying the previewed content.
+
+Use a real playable video only if a suitable video asset is available. Otherwise, make the player interaction demonstrable with the media preview available in the design tool.
+
+Do not replace the video-player visual with plain text such as “Video tersedia” or a text-only file card.
+
+The video preview should be visually prominent and large enough to inspect the content, preferably using a 16:9 aspect ratio.
+
+If no video exists for a selected record, display the required empty-state message:
+
+“Belum ada video untuk direview.”
+
+Do not display this empty state for the chosen prototype example that is supposed to demonstrate video preview functionality.
+
+### Super Admin feedback permission
+
+Super Admin is allowed to provide monitoring feedback where supported by the PRD.
+
+Provide a clearly separated “Masukan Super Admin” or equivalent feedback area if the interaction can be represented in the existing prototype.
+
+Super Admin feedback must not be confused with the formal Editor revision workflow.
+
+Do not display:
+- Approve.
+- Request Revision.
+- Change Workflow Status.
+- Assign Editor.
+- Cancel Content.
+- Schedule Publication.
+- Upload Publication Link.
+
+### Activity History
+
+Show a read-only content activity list, newest first.
+
+Each item may include:
+- Activity description.
+- User.
+- Timestamp.
+- Before/after values when appropriate.
+
+Use realistic, coherent sample activities.
+
+Do not add action buttons to edit the history.
+
+---
+
+## 16. PROTOTYPE DATA CONSISTENCY
+
+Create a small but coherent mock dataset that can support all the reporting views and navigation flows.
+
+The same content record must retain consistent values when it appears in:
+- KPI-driven record lists.
+- Status charts.
+- Campus breakdowns.
+- Source and pillar breakdowns.
+- Publication monitoring.
+- Deadline monitoring.
+- The Content Detail page.
+
+For example, clicking a record titled “Kampanye Edukasi Digital” should open a detail page for that same content record, with its campus, pillar, status, deadline, and available video-preview state matching the table.
+
+Do not randomly change content details between different pages.
+
+The prototype should demonstrate records from multiple campuses and the permitted sources DIGIMA, Task Force, and Marcom.
+
+Make sure some records can demonstrate:
+- Content awaiting review.
+- Content with an approaching production deadline.
+- Overdue content.
+- Scheduled content.
+- Uploaded content.
+- At least one record with a video preview.
+
+Use coherent dates and statuses. Do not use invented engagement or reach metrics.
+
+---
+
+## 17. DATA AND WORKFLOW RULES
+
+Use the established workflow:
+
+To Do → Filmed → On Progress → For Review → Revision → For Review → Approved → Done → Scheduled → Uploaded
+
+Canceled is a special status outside the normal sequence.
+
+Rules:
+- Done occurs automatically after Approved.
+- Approved does not transition back to Revision.
+- Only Content Planner performs operational approval.
+- Super Admin can monitor details and leave permitted feedback but cannot operate the workflow.
+- Overdue is an indicator, not a status.
+- Priority is an indicator, not a status.
+- Content records are not deleted merely because their status is Canceled.
+
+Do not expose unauthorized controls simply to make the prototype appear interactive.
+
+---
+
+## 18. VISUAL HIERARCHY AND LAYOUT
+
+The dashboard should feel like a genuine reporting workspace.
+
+Recommended order:
+
+1. Page heading.
+2. Filter panel with action buttons.
+3. Six KPI cards.
+4. Content volume trend.
+5. Workflow status distribution.
+6. Campus comparison.
+7. Content source and pillar analysis.
+8. Publication monitoring.
+9. Deadline monitoring.
+10. Content monitoring table.
+
+Adapt this structure into a balanced page using the existing design system.
+
+Use two columns for compatible report sections when space permits. Allow the content monitoring table to span the available width.
+
+Do not force all reports into identical small cards.
+
+Prioritize the main analytical charts and the filter experience above the fold, with detailed reports available by scrolling.
+
+Use consistent chart titles, labels, units, and descriptions.
+
+Avoid visual overload, redundant charts, and decorative dashboard filler.
+
+---
+
+## 19. REQUIRED CLICKABLE PROTOTYPE FLOWS
+
+Make the following flows usable in the prototype:
+
+**Flow A — Filter and report**
+1. Select a period.
+2. Select a campus and other relevant filters.
+3. Click “Terapkan Filter”.
+4. Observe updated report values and records.
+5. Click “Reset Filter”.
+6. Return to the default reporting state.
+
+**Flow B — Report drill-down**
+1. Select a status or campus chart segment.
+2. View supporting content records.
+3. Open an individual record.
+4. Return to the dashboard.
+
+**Flow C — Content preview**
+1. Locate a record in Monitoring Konten.
+2. Click its title or “Lihat Detail”.
+3. Open Content Detail.
+4. Open the Review tab.
+5. View the video-player preview.
+6. Interact with the player controls or demonstrated preview state.
+7. Navigate back to the dashboard.
+
+**Flow D — Detail tabs**
+1. Open Informasi Utama.
+2. Open Review.
+3. Open Activity History.
+4. Return to Informasi Utama.
+
+Use real page navigation and component interactions supported by Figma Make. Do not leave the important interactions as decorative elements.
+
+---
+
+## 20. FINAL VALIDATION
+
+Before completing the refinement, verify:
+
+- The existing Design System remains intact.
+- Royal Blue remains the primary color.
+- The official logo is unchanged.
+- Super Admin sidebar contains exactly the four required menu items.
+- The filter panel has both “Terapkan Filter” and “Reset Filter”.
+- Report components use coherent mock data.
+- Dashboard reporting covers workflow, campus, content source, pillar, publication, and production deadlines.
+- Platform is not a dashboard filter.
+- Recent Users and Recent Activities panels are not present.
+- The monitoring table has a working “Lihat Detail” path.
+- Content Detail uses exactly three tabs.
+- The selected demo record has a visible video-preview interface in Review.
+- Super Admin remains read-only for operational workflow.
+- No unauthorized approval, revision, assignment, cancellation, scheduling, or upload controls are visible.
+- Back navigation and the important prototype flows work.
+- No mock metric is presented as verified real-world performance data.
+
+### EXPECTED RESULT
+
+Refine the existing Super Admin Dashboard into a more useful reporting and monitoring experience, and create the connected read-only Content Detail destination with a visual video preview.
+
+The result must be a coherent, navigable DIGIMA prototype, not merely a collection of static screens.

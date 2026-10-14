@@ -1,0 +1,111 @@
+# DIGIMA — LOGIN PAGE UI
+
+Design the Login page for DIGIMA Content Planning & Management System.
+
+## Reference and priority
+
+Use the existing DIGIMA Master Design System already created in this project.
+
+Use the attached DIGIMA PRD as the source of truth for functionality and authentication requirements. Use the official DIGIMA logo provided in the project.
+
+Do not create a new design system. Do not redesign the logo. Do not start a separate visual direction.
+
+## 1. Objective
+
+Create a polished, professional login page that allows authorized DIGIMA users to access the application.
+
+The interface must look like part of the existing DIGIMA application and consistently follow its established Royal Blue visual identity.
+
+## 2. Visual requirements
+
+- Follow the established Royal Blue primary color, typography, spacing, borders, component styles, and light theme.
+- Use the official DIGIMA logo without altering its artwork, colors, or proportions.
+- Use a clean white surface with subtle pale-blue accents.
+- Maintain a professional campus-oriented SaaS appearance.
+- Avoid excessive gradients, decorative illustrations, glassmorphism, and unnecessary animations.
+- Do not introduce new brand colors or create a different visual identity for the login page.
+
+Use the existing reusable form controls, buttons, typography, and design tokens wherever possible.
+
+## 3. Page layout
+
+Design for a desktop viewport of 1440 × 900 px, with responsive behavior for tablet and mobile.
+
+Create a balanced, uncluttered layout with:
+
+- The official DIGIMA logo.
+- A clear welcome heading.
+- A short description explaining that the user is signing in to DIGIMA.
+- The authentication form.
+- A prominent primary “Masuk” button.
+- A clearly visible space for validation or authentication error messages.
+
+A subtle two-column layout is acceptable if it fits the existing design language. Do not add decorative illustrations solely to fill empty space.
+
+On smaller screens, simplify the layout into a single-column form while preserving readability and spacing.
+
+## 4. Login form
+
+Implement only authentication fields and options supported by the PRD and the existing project requirements.
+
+Use the appropriate credential field defined by the PRD, such as email or username, and a password field.
+
+Requirements:
+
+- Clearly labeled input fields.
+- Reusable input components from the existing design system.
+- Password visibility toggle if supported by the existing component library.
+- Royal Blue primary “Masuk” button.
+- Loading state when the login action is being processed.
+- Clear validation messages for missing or invalid input.
+- Clear authentication error message when credentials are rejected.
+- Keyboard-accessible focus states.
+
+Do not add Google login, social login, registration, role selection, or other authentication options unless they are explicitly supported by the PRD.
+
+Do not invent a “Forgot Password” workflow if it is not defined in the requirements.
+
+## 5. Interaction states
+
+Prepare the design for:
+
+1. Default login form.
+2. Focused input fields.
+3. Validation error state.
+4. Incorrect credentials or failed authentication.
+5. Loading state after pressing “Masuk”.
+6. Successful login handoff to the authenticated application.
+
+The successful login state should lead to the appropriate authorized application experience according to the authenticated user's role and existing application behavior. Do not make the user manually choose a role on the login page unless the PRD explicitly requires it.
+
+Do not simulate successful authentication using arbitrary hardcoded credentials.
+
+## 6. Content and language
+
+Use Indonesian interface text.
+
+Suggested copy:
+
+- Heading: “Selamat Datang di DIGIMA”
+- Supporting text: “Masuk untuk melanjutkan ke sistem pengelolaan konten.”
+- Credential label: Follow the authentication field defined by the PRD.
+- Password label: “Kata Sandi”
+- Primary button: “Masuk”
+
+Keep messages concise, professional, and consistent with the rest of the application.
+
+## 7. Strict consistency rules
+
+- Reuse the existing DIGIMA Design System.
+- Preserve the Royal Blue primary theme.
+- Preserve the official logo.
+- Reuse established button and input styles.
+- Do not modify the global sidebar or header components as part of this task.
+- Do not design the Dashboard or other application pages yet.
+- Do not introduce new fields or authentication functionality beyond the PRD.
+
+## 8. Expected result
+
+Create the Login page as a high-fidelity UI within the existing DIGIMA project.
+
+Ensure the result feels visually consistent with the existing Master Design System and is ready for subsequent page design and interaction refinement.

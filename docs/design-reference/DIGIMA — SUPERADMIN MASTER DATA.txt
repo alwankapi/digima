@@ -1,0 +1,817 @@
+# DIGIMA — MASTER DATA
+## Interactive Configuration & Data Management Prototype
+
+### 1. TASK OBJECTIVE
+
+Create and refine the **Master Data** page for DIGIMA Content Planning & Management System.
+
+Continue working inside the existing DIGIMA Figma Make project. The following components already exist and must be preserved:
+
+- DIGIMA Master Design System.
+- Official DIGIMA logo.
+- Royal Blue visual identity.
+- Login page.
+- Interactive Super Admin Dashboard.
+- Interactive User Management page.
+- Existing application shell and reusable components.
+
+This is an extension of the existing prototype, not a new application or a redesign from scratch.
+
+The goal is to create a fully interactive Master Data experience in which Super Admin can manage the configurable data used throughout DIGIMA.
+
+The page must feel like a real administrative feature: controls must work, forms must respond, data must be consistent, and related prototype views must reflect changes wherever shared state is supported.
+
+### 2. SOURCE OF TRUTH
+
+Use the following reference priority:
+
+1. DIGIMA Final PRD for master data requirements, field definitions, role permissions, and business rules.
+2. Existing DIGIMA Master Design System for visual tokens, components, typography, spacing, and layout.
+3. Official DIGIMA logo, used without modification.
+4. Existing Super Admin Dashboard and User Management pages as references for interaction quality.
+5. Existing project mock data and configured master data, where available.
+
+Do not invent new modules, unsupported fields, or new user roles.
+
+If this prompt or an older design contradicts the PRD, follow the PRD.
+
+---
+
+## 3. DESIGN DIRECTION
+
+Use the established DIGIMA design system without changing its foundation.
+
+Requirements:
+- Royal Blue as the primary interactive color.
+- Light theme.
+- White surfaces.
+- Soft neutral backgrounds.
+- Dark navy primary text.
+- Pale-blue selected states.
+- Existing Open Sans typography or the established project typeface.
+- Consistent spacing, borders, corner radii, buttons, badges, modals, and forms.
+- Clean, professional administrative UI.
+- Desktop/laptop-first responsive behavior.
+
+Do not introduce a purple primary palette, modify the official logo, redesign the sidebar, or create a different application shell.
+
+Reuse existing components rather than creating new versions of elements that already exist.
+
+---
+
+## 4. APPLICATION SHELL AND SIDEBAR
+
+Reuse the existing DIGIMA application shell.
+
+### Super Admin sidebar
+
+Display exactly:
+
+1. Dashboard
+2. User Management
+3. Master Data
+4. Activity History
+
+Highlight **Master Data** as the active menu.
+
+Do not add:
+- Content Planning.
+- Generic Content.
+- Publish Calendar.
+- Asset Library.
+- Review Konten.
+- Notification.
+- My Profile.
+
+### Top header
+
+Keep the established header:
+- Notification bell.
+- User avatar.
+- User account dropdown.
+- Edit Profile.
+- Logout.
+
+Notification and Profile access remain in the header, not the sidebar.
+
+The Master Data page and its add/edit interfaces must retain a consistent application shell.
+
+---
+
+## 5. PAGE HEADER
+
+At the top of the main content area, show:
+
+**Page title:** Master Data
+
+**Description:** “Kelola data referensi yang digunakan dalam perencanaan, produksi, dan publikasi konten DIGIMA.”
+
+Provide a clear and compact page layout. Do not add a decorative hero banner.
+
+The page should immediately communicate that Master Data manages reusable configuration values, not individual content records.
+
+---
+
+## 6. MASTER DATA CATEGORIES
+
+The Master Data page must manage exactly these four categories:
+
+1. Jenis Konten
+2. Content Pillar
+3. Talent
+4. Platform
+
+Use a consistent tab or segmented-navigation pattern from the existing Design System.
+
+Do not create four new sidebar items. These categories are sections within the single Master Data page.
+
+### Interaction
+
+Clicking a category tab must switch the page's active data category without navigating to an unrelated destination.
+
+The active category must be visually clear using the existing Royal Blue tab style.
+
+When the active tab changes:
+- Update the category heading.
+- Update the table and its column definitions.
+- Update the search context.
+- Update the primary action label.
+- Show data for the selected category.
+- Preserve existing search/filter values where appropriate, or reset them consistently when switching categories.
+
+Example:
+
+Active tab: Jenis Konten
+
+Page action: “+ Tambah Jenis Konten”
+
+Active tab: Content Pillar
+
+Page action: “+ Tambah Content Pillar”
+
+Active tab: Talent
+
+Page action: “+ Tambah Talent”
+
+Active tab: Platform
+
+Page action: “+ Tambah Platform”
+
+All four categories must use the same established page structure and component styles.
+
+---
+
+## 7. CATEGORY SUMMARY
+
+Optionally provide a compact summary strip displaying:
+- Jumlah Jenis Konten.
+- Jumlah Content Pillar.
+- Jumlah Talent.
+- Jumlah Platform.
+
+Only include these summary cards if they improve information scanning without crowding the page.
+
+Counts must be calculated from the prototype's actual mock master-data collections.
+
+When a summary item is clickable, it should switch to the relevant category tab.
+
+Do not invent percentages, growth figures, performance metrics, or business analytics for these configuration values.
+
+The main focus remains data management.
+
+---
+
+## 8. CATEGORY A — JENIS KONTEN
+
+Create the management interface for configurable content formats.
+
+Example values may include:
+- Reels
+- Story
+- Carousel
+- Feed
+- Flyer
+
+Use existing configured project data if it already exists. Treat the examples above as sample master data, not a mandatory fixed list.
+
+### Table columns
+
+Display:
+1. Nama Jenis Konten.
+2. Jumlah Konten Menggunakan Data, where derivable from the mock dataset.
+3. Aksi.
+
+The usage count is derived information for administrative context. It is not an independently editable field.
+
+Do not introduce unsupported fields such as arbitrary descriptions, target audiences, durations, or production settings.
+
+### Add Jenis Konten
+
+Clicking “+ Tambah Jenis Konten” must open a functioning form.
+
+Required field:
+- Nama Jenis Konten.
+
+Buttons:
+- Simpan.
+- Batal.
+
+Validate that the name is not empty and does not duplicate an existing value under the project's applicable uniqueness rules.
+
+On a valid simulated save:
+- Add the new value to the master-data collection.
+- Display success feedback.
+- Refresh the table and summary counts.
+- Make the new value available in the Content Planning form and relevant filters where shared prototype state supports it.
+
+Example success message:
+
+“Jenis Konten berhasil ditambahkan.”
+
+### Edit Jenis Konten
+
+Clicking Edit must open a form populated with the selected record's existing name.
+
+After saving:
+- Update that record.
+- Refresh the current list.
+- Reflect the renamed value in connected forms, filters, and mock content records wherever shared state is supported.
+
+Do not accidentally create a duplicate record when the intention is to edit an existing value.
+
+---
+
+## 9. CATEGORY B — CONTENT PILLAR
+
+Create the management interface for configurable Content Pillar values.
+
+Example values may include:
+- Lifestyle.
+- Education.
+- Promotion.
+- Inspiration.
+
+Use the actual configured project values where available.
+
+### Table columns
+
+Display:
+1. Nama Content Pillar.
+2. Jumlah Konten Menggunakan Data, where derivable from the mock dataset.
+3. Aksi.
+
+Do not invent additional fields such as keywords, targets, pillar descriptions, or campaign objectives unless they are defined by the PRD.
+
+### Add Content Pillar
+
+Clicking “+ Tambah Content Pillar” opens a functional form containing:
+
+- Nama Content Pillar.
+
+Buttons:
+- Simpan.
+- Batal.
+
+Validate required input and duplicate names.
+
+After a successful prototype submission:
+- Add the new pillar to the collection.
+- Show success feedback.
+- Update the table.
+- Update any applicable summary count.
+- Make the new option available in Content Planning, dashboard filters, and content forms wherever shared state supports it.
+
+Example success message:
+
+“Content Pillar berhasil ditambahkan.”
+
+### Edit Content Pillar
+
+Allow Super Admin to update an existing pillar's name through a prepopulated form.
+
+Reflect the saved value consistently across related prototype screens when shared state is available.
+
+Do not silently create another pillar instead of editing the selected record.
+
+---
+
+## 10. CATEGORY C — TALENT
+
+Create the management interface for content talent references.
+
+**Talent is a content-related entity, not a DIGIMA user account.**
+
+Talent must not be treated as an Editor, Content Planner, or another user role.
+
+Do not give Talent:
+- A login account.
+- User Management permissions.
+- An email or password field unless explicitly supported by the PRD.
+- A user avatar or profile-account interface.
+- User-role badges.
+
+Talent is optional in content planning and is associated with a particular campus.
+
+### Table columns
+
+Display:
+1. Nama Talent.
+2. Kampus.
+3. Jumlah Konten Menggunakan Data, where derivable from the mock dataset.
+4. Aksi.
+
+Use a visual label or badge for the Talent name where appropriate, following the existing design system.
+
+The label may use the established badge treatment associated with Talent display, but do not introduce a new color system or require the user to upload an avatar.
+
+### Add Talent
+
+Clicking “+ Tambah Talent” opens a functioning form containing the fields supported by the PRD:
+
+- Nama Talent.
+- Kampus.
+
+The Campus field must use the project's existing configured campus options. Do not invent new campuses if campus data already exists.
+
+Buttons:
+- Simpan.
+- Batal.
+
+Validation rules:
+- Talent name is required.
+- Campus selection is required when defined by the current data model.
+- Validate duplicate values according to the existing campus-specific naming rules.
+- Do not treat a Talent name as a user-account identity.
+
+On save:
+- Add the new Talent record.
+- Show success feedback.
+- Refresh the table and counts.
+- Make that Talent available in content planning where the applicable campus matches and shared mock state supports the relationship.
+
+Example success message:
+
+“Talent berhasil ditambahkan.”
+
+### Edit Talent
+
+Clicking Edit opens a prepopulated form for the selected Talent.
+
+Allow Super Admin to edit the name and campus assignment, consistent with the current project model.
+
+Changes should be reflected in relevant connected prototype views when shared state is supported.
+
+If the Talent is already referenced by content, do not silently make existing content point to a different entity without clearly reflecting the selected change.
+
+### Campus-specific selection
+
+When a Talent is selected in a content form, only Talents associated with the applicable campus should be available, following the product's campus-specific rules.
+
+Do not treat all Talent records as globally interchangeable across campuses.
+
+---
+
+## 11. CATEGORY D — PLATFORM
+
+Create the management interface for configurable publishing platforms.
+
+Use the existing project's platform values where available. Sample values may include IG and TikTok, but do not replace an already configured list with arbitrary alternatives.
+
+### Table columns
+
+Display:
+1. Nama Platform.
+2. Jumlah Konten Menggunakan Data, where derivable from the mock dataset.
+3. Aksi.
+
+Do not add unsupported platform analytics, campaign data, account credentials, or social-media connections.
+
+### Add Platform
+
+Clicking “+ Tambah Platform” opens a functioning form containing:
+
+- Nama Platform.
+
+Buttons:
+- Simpan.
+- Batal.
+
+Validate required input and duplicates according to the existing data model.
+
+After successful prototype submission:
+- Add the new platform to the collection.
+- Show success feedback.
+- Refresh the table.
+- Update summary counts.
+- Make the new platform selectable in the relevant content forms wherever shared state supports it.
+
+Example success message:
+
+“Platform berhasil ditambahkan.”
+
+### Edit Platform
+
+Allow Super Admin to update an existing platform name.
+
+Open the form with the existing value populated.
+
+After saving, reflect the updated value in the table and connected content forms where shared state supports it.
+
+Remember that **Platform is multi-select in content planning**. One content record can use more than one platform.
+
+Do not convert Platform into a single-select field in content planning merely because the Master Data list is managed individually.
+
+---
+
+## 12. SEARCH AND FILTER INTERACTION
+
+Every category must have its own relevant search behavior.
+
+Use a shared search input with a context-sensitive placeholder:
+
+- Jenis Konten: “Cari jenis konten...”
+- Content Pillar: “Cari Content Pillar...”
+- Talent: “Cari talent...”
+- Platform: “Cari platform...”
+
+Typing and submitting the search must filter the visible records in the active category.
+
+For Talent, search may match the talent name and applicable campus field.
+
+Provide a clear way to clear the search.
+
+If a filter is useful for a category, implement it using existing Design System components. For Talent, a Kampus filter is appropriate because Talent is campus-specific.
+
+For category-level filter controls:
+- Provide “Terapkan Filter” where explicit application is used.
+- Provide “Reset Filter” when filter criteria exist.
+- Ensure combined search and filter behavior is consistent.
+- Display a clear empty state when no record matches.
+
+Do not add unnecessary filters to categories that only need a simple list and search.
+
+---
+
+## 13. ADD AND EDIT INTERACTION PATTERN
+
+All category forms must reuse the same interaction pattern.
+
+When Add is clicked:
+1. Open the correct form for the active category.
+2. Display the appropriate title.
+3. Show only relevant fields.
+4. Validate required data.
+5. Allow the user to cancel.
+6. Provide success or error feedback.
+7. Refresh the relevant master-data list after simulated success.
+
+When Edit is clicked:
+1. Identify the selected record.
+2. Open its edit form.
+3. Populate the current data.
+4. Save only the selected record.
+5. Display success feedback.
+6. Refresh connected views where supported.
+
+Use the existing modal, drawer, or dedicated form pattern where it fits the content. Do not create four visually unrelated form designs.
+
+If a user closes a form containing unsaved changes, show an appropriate discard confirmation when practical.
+
+Do not claim that prototype changes were saved to a real database.
+
+---
+
+## 14. OPTIONAL DELETE FEATURE AND DATA SAFEGUARDS
+
+Provide an optional **Hapus Data** action in each category's row action menu.
+
+Keep Delete as a secondary destructive action, separate from Edit.
+
+Do not make Delete the primary page button.
+
+### Delete unused master data
+
+If the selected master-data value is not referenced by any content record, clicking Delete should open a confirmation dialog.
+
+Example title:
+
+“Hapus Data Master?”
+
+Show the selected item's actual name and category.
+
+Example message:
+
+“Apakah Anda yakin ingin menghapus data ini? Data yang dihapus tidak akan tersedia untuk pilihan konten baru.”
+
+Buttons:
+- Batal.
+- Ya, Hapus Data.
+
+After confirmation:
+- Remove that value from the mock master-data collection.
+- Update the table and relevant summary count.
+- Show an appropriate success message.
+- Remove the value from connected selection lists where shared state is supported.
+
+Canceling the confirmation must leave the dataset unchanged.
+
+### Protect data referenced by existing content
+
+If a master-data record is already being used by existing content, do not silently delete it and leave broken references.
+
+Use the derived usage count to determine whether the record is referenced by the prototype's content dataset.
+
+If the value is in use:
+- Display a warning explaining that it is referenced by existing content.
+- Prevent deletion by default.
+- Explain that the administrator must first resolve the existing references, or use another permitted maintenance action if the current product model supports it.
+- Preserve existing content records and their historical information.
+
+Do not invent an archive or deactivation workflow if the PRD does not define it.
+
+Do not automatically replace an existing Content Pillar, Jenis Konten, Talent, or Platform with a different value without an explicit, authorized action.
+
+### Prototype interaction
+
+The deletion behavior must demonstrate:
+1. Selecting a master-data record.
+2. Opening its action menu.
+3. Clicking Hapus Data.
+4. Displaying the correct confirmation or reference warning.
+5. Canceling without changes, or confirming when permitted.
+6. Updating relevant connected views.
+
+Do not introduce bulk deletion unless the PRD explicitly requires it.
+
+---
+
+## 15. MASTER DATA DETAIL BEHAVIOR
+
+Master Data mainly requires list-based configuration, not a separate detail page for every value.
+
+Do not create unnecessary detailed pages for single master-data items when a form or contextual action is sufficient.
+
+Use:
+- Inline row actions for quick administration.
+- A modal or side panel for Add/Edit forms.
+- A confirmation dialog for deletion.
+- A dedicated page only if the existing application architecture requires it.
+
+The page must still provide meaningful, coherent interactions rather than relying on decorative buttons.
+
+---
+
+## 16. CROSS-PAGE DATA CONSISTENCY
+
+Master Data values are used by other DIGIMA features.
+
+When supported by the prototype's shared state, changes must propagate into applicable connected views.
+
+### Jenis Konten
+
+Used by:
+- Content Planning forms.
+- Content filters.
+- Relevant content summaries and monitoring views.
+
+Each content record must have one Jenis Konten, consistent with the product requirements.
+
+### Content Pillar
+
+Used by:
+- Content Planning forms.
+- Content filters.
+- Dashboard breakdowns.
+- Content Detail.
+- Relevant monitoring reports.
+
+### Talent
+
+Used by:
+- Content planning and detail.
+- Campus-specific Talent selection.
+- Relevant content monitoring views.
+
+Talent remains optional on the content record where the PRD defines it as optional.
+
+### Platform
+
+Used by:
+- Content Planning forms.
+- Content Detail.
+- Publication-related views where applicable.
+
+Platform remains multi-select on each content record.
+
+### Example expected result
+
+If Super Admin adds a new Content Pillar called “Kampus Kreatif”:
+1. The Content Pillar table displays the new value.
+2. The summary count updates.
+3. The new option becomes available in the Content Planning form where shared state supports it.
+4. Dashboard filters can include the new value.
+5. Newly created or edited content can select it.
+
+Do not create a disconnected duplicate copy of the same master-data value for each screen if the prototype can use a shared collection.
+
+If Figma Make cannot maintain shared state across a particular page boundary, keep the interaction coherent within the implemented flow and do not claim global persistence that has not been achieved.
+
+---
+
+## 17. MOCK DATA CONSISTENCY
+
+Use a coherent sample dataset for all four master-data categories.
+
+Use realistic Indonesian terminology.
+
+Example categories:
+- Jenis Konten: Reels, Story, Carousel, Feed, Flyer.
+- Content Pillar: Lifestyle, Education, Promotion, Inspiration.
+- Platform: use configured existing project values, with examples such as IG and TikTok only when appropriate.
+- Talent: realistic sample talent names associated with configured campuses.
+
+These examples are illustrative. Prefer the existing configured project data when available.
+
+Usage counts must correspond to the prototype's actual content records where derivable.
+
+Do not fabricate large counts or percentages merely to fill the interface.
+
+Every reference must remain coherent when used by content records and connected pages.
+
+---
+
+## 18. LOADING, EMPTY, SUCCESS, AND ERROR STATES
+
+Create reusable states using the existing DIGIMA Design System.
+
+### Empty category
+
+If a category contains no records, display a concise message such as:
+
+“Belum ada data Jenis Konten.”
+
+Use the appropriate category name.
+
+Provide a clear Add action when applicable.
+
+### No search results
+
+Display:
+
+“Tidak ada data yang sesuai dengan pencarian.”
+
+Provide a way to clear the search.
+
+### Validation error
+
+Display concise field-level messages for missing or invalid input.
+
+### Successful save
+
+Show an appropriate message, close or update the form, and refresh the list.
+
+### Delete warning
+
+Explain why a referenced master-data value cannot currently be deleted.
+
+Do not leave a blank section or report success when an operation did not happen.
+
+---
+
+## 19. REQUIRED INTERACTIVE PROTOTYPE FLOWS
+
+### Flow A — Switch categories
+
+1. Open Master Data.
+2. Click Jenis Konten.
+3. View the corresponding records.
+4. Click Content Pillar.
+5. View the corresponding records.
+6. Click Talent.
+7. Filter by Kampus.
+8. Click Platform.
+9. Verify that the page structure remains consistent while the dataset changes.
+
+### Flow B — Add data
+
+1. Select a category.
+2. Click the appropriate Tambah button.
+3. Enter valid data.
+4. Submit.
+5. View the success notification.
+6. Verify that the new record appears in the list.
+7. Verify that applicable counts update.
+
+Repeat this behavior for the supported categories.
+
+### Flow C — Edit data
+
+1. Find a record.
+2. Open its action menu.
+3. Click Edit.
+4. Confirm that its current values are populated.
+5. Change a value.
+6. Save the change.
+7. Verify that the table reflects the update.
+
+### Flow D — Delete unused data
+
+1. Find a master-data value that is not referenced by content.
+2. Click Hapus Data.
+3. Review the confirmation dialog.
+4. Cancel and verify no change.
+5. Repeat and confirm deletion.
+6. Verify that the selected record is removed from the list.
+
+### Flow E — Protect referenced data
+
+1. Find a master-data value used by one or more content records.
+2. Attempt to delete it.
+3. Display a clear warning or blocked-delete state.
+4. Preserve the existing references and content records.
+5. Do not claim deletion succeeded.
+
+### Flow F — Cross-page consistency
+
+1. Add a new Jenis Konten, Content Pillar, or Platform.
+2. Open a connected content form where shared state is supported.
+3. Verify that the new value can be selected.
+4. Add or update a Talent for a specific campus.
+5. Verify that the Talent becomes available only where the campus rules permit.
+
+All important visible controls must have meaningful behavior supported by the prototype.
+
+---
+
+## 20. RESPONSIVE DESIGN
+
+Desktop:
+- Use the existing persistent sidebar.
+- Display category tabs clearly.
+- Align the page title and primary action.
+- Use an adequately wide data table.
+- Keep actions consistent across rows.
+
+Tablet:
+- Allow category navigation, forms, and table controls to wrap appropriately.
+- Maintain legible data columns.
+
+Mobile:
+- Follow the established responsive navigation pattern.
+- Keep the active category clear.
+- Stack Add/Edit form fields.
+- Preserve destructive-action confirmation.
+- Use a readable table or compact record-list representation.
+
+Do not reduce elements until their labels become illegible.
+
+---
+
+## 21. STRICT CONSISTENCY RULES
+
+- Preserve the existing DIGIMA Master Design System.
+- Preserve the official DIGIMA logo.
+- Use Royal Blue as the primary UI color.
+- Maintain the Super Admin sidebar and header.
+- Use the Global Interactive Prototype Standard.
+- Manage only Jenis Konten, Content Pillar, Talent, and Platform.
+- Keep Talent separate from user accounts.
+- Keep Rankpillar as a user/content affiliation label, not a master-data category or role.
+- Keep Platform multi-select in content planning.
+- Keep Talent optional and campus-specific.
+- Do not invent fields, categories, or workflows outside the PRD.
+- Do not silently break existing content references.
+- Do not present simulated prototype changes as real database operations.
+- Reuse established components and consistent Indonesian terminology.
+
+If a requirement conflicts with the PRD, follow the PRD.
+
+---
+
+## 22. FINAL ACCEPTANCE CHECK
+
+Before completing this page, verify:
+
+- The sidebar contains exactly the Super Admin menu items.
+- Master Data has exactly four categories: Jenis Konten, Content Pillar, Talent, and Platform.
+- Category tabs switch the displayed dataset.
+- Search works within the active category.
+- Talent can be filtered by Campus where applicable.
+- Add forms open, validate, and simulate saving.
+- Edit forms are prepopulated with the selected record's data.
+- Delete requires confirmation.
+- Referenced values are protected from silent deletion.
+- Summary counts reflect the current mock dataset.
+- Appropriate changes appear in connected prototype views where shared state supports them.
+- Platform is still multi-select in content planning.
+- Talent remains optional and campus-specific.
+- No unrelated modules or unsupported business rules have been introduced.
+- All major interactions are functional rather than decorative.
+
+### EXPECTED RESULT
+
+Deliver a high-fidelity, interactive Master Data page inside the existing DIGIMA prototype.
+
+The result must provide coherent master-data management, functional category navigation, searchable tables, add/edit/delete interactions, proper reference safeguards, and consistent integration with the rest of the DIGIMA prototype.
+
+It must feel like part of the same connected application as the Super Admin Dashboard and User Management pages.

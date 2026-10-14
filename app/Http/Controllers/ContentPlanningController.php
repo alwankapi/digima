@@ -1,0 +1,366 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\ContentStatus;
+use App\Http\Requests\ReviewContentRequest;
+use App\Http\Requests\StoreContentRequest;
+use App\Http\Requests\UpdateContentRequest;
+use App\Models\ActivityLog;
+use App\Models\Campus;
+use App\Models\Content;
+use App\Models\ContentPillar;
+use App\Models\ContentType;
+use App\Models\Platform;
+use App\Models\Talent;
+use App\Models\User;
+use App\Notifications\ContentApproved;
+use App\Notifications\ContentRevisionRequested;
+use App\Notifications\EditorAssigned;
+use App\PublicationSchedule;
+use App\UserRole;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class ContentPlanningController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $query = Content::query()->with(['campus', 'pillar', 'type', 'planner', 'editor', 'platforms'])->where('planner_id', $request->user()->id)->latest();
+        if ($search = trim($request->string('search')->toString())) {
+            $query->where('title', 'like', "%{$search}%");
+        }
+        if ($request->integer('campus') > 0) {
+            $query->where('campus_id', $request->integer('campus'));
+        }
+        if ($request->integer('pillar') > 0) {
+            $query->where('content_pillar_id', $request->integer('pillar'));
+        }
+        if ($request->integer('type') > 0) {
+            $query->where('content_type_id', $request->integer('type'));
+        }
+        if ($status = ContentStatus::tryFrom($request->string('status')->toString())) {
+            $query->where('status', $status);
+        }
+
+        return view('content-planning.index', ['title' => 'Content Planning', 'page' => 'content-planning', 'contents' => $query->paginate(12)->withQueryString(), 'campuses' => Campus::orderBy('code')->get(), 'pillars' => ContentPillar::orderBy('name')->get(), 'types' => ContentType::orderBy('name')->get(), 'counts' => Content::query()->where('planner_id', $request->user()->id)->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status')]);
+    }
+
+    public function create(): View
+    {
+        $editors = User::query()
+            ->where('role', UserRole::Editor)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('content-planning.form', [
+            'title' => 'Buat Konten',
+            'page' => 'content-planning',
+            'content' => new Content(['draft_date' => now(), 'production_deadline' => now()->addWeek(), 'status' => ContentStatus::ToDo]),
+            'campuses' => Campus::orderBy('code')->get(),
+            'pillars' => ContentPillar::orderBy('name')->get(),
+            'types' => ContentType::orderBy('name')->get(),
+            'platforms' => Platform::orderBy('name')->get(),
+            'talents' => Talent::with('campus')->orderBy('name')->get(),
+            'editors' => $editors,
+        ]);
+    }
+
+    public function store(StoreContentRequest $request): RedirectResponse
+    {
+        $content = new Content;
+        $editorId = $request->input('editor_id');
+        $section = $request->input('section');
+
+        // Marcom cannot have editor
+        if ($section === 'Marcom' && $editorId) {
+            abort(422, 'Konten Marcom tidak memerlukan Editor.');
+        }
+
+        // Validate editor if provided for non-Marcom
+        if ($editorId && $section !== 'Marcom') {
+            $editor = User::find($editorId);
+            abort_unless(
+                $editor && $editor->role === UserRole::Editor && $editor->is_active,
+                422,
+                'Editor yang dipilih tidak valid atau tidak aktif.'
+            );
+        }
+
+        $this->saveContent($content, $request);
+
+        // Marcom workflow: set status based on publication_date
+        if ($section === 'Marcom') {
+            $content->status = $content->publication_date ? ContentStatus::Scheduled : ContentStatus::Done;
+            $content->save();
+
+            $this->log($request, 'marcom_created', $content);
+            $this->log($request, 'marcom_forwarded_to_admin_social_media', $content);
+
+            return redirect()->route('content-planning.index')->with('success', 'Konten Marcom berhasil dibuat.');
+        }
+
+        // If editor assigned during creation, set status to OnProgress
+        if ($editorId) {
+            $content->status = ContentStatus::OnProgress;
+            $content->save();
+
+            $this->log($request, 'assigned_editor', $content);
+            $content->editor->notify(new EditorAssigned($content, $request->user()->name));
+        }
+
+        $this->log($request, 'created', $content);
+
+        return redirect()->route('content-planning.index')->with('success', 'Konten berhasil dibuat.');
+    }
+
+    public function show(Content $content): View
+    {
+        $this->owns($content);
+        $content->load(['campus', 'pillar', 'type', 'planner', 'editor', 'talent', 'platforms', 'reviewHistory.actor']);
+        $editors = User::query()
+            ->where('role', UserRole::Editor)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('content-planning.show', ['title' => 'Detail Konten', 'page' => 'content-planning', 'content' => $content, 'editors' => $editors]);
+    }
+
+    public function edit(Content $content): View
+    {
+        $this->owns($content);
+        $content->load('platforms');
+
+        $editors = User::query()
+            ->where('role', UserRole::Editor)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('content-planning.form', [
+            'title' => 'Edit Konten',
+            'page' => 'content-planning',
+            'content' => $content,
+            'campuses' => Campus::orderBy('code')->get(),
+            'pillars' => ContentPillar::orderBy('name')->get(),
+            'types' => ContentType::orderBy('name')->get(),
+            'platforms' => Platform::orderBy('name')->get(),
+            'talents' => Talent::with('campus')->orderBy('name')->get(),
+            'editors' => $editors,
+        ]);
+    }
+
+    public function update(UpdateContentRequest $request, Content $content): RedirectResponse
+    {
+        $this->owns($content);
+        DB::transaction(function () use ($content, $request): void {
+            $this->saveContent($content, $request);
+            $this->log($request, 'updated', $content);
+        });
+
+        return redirect()->route('content-planning.show', $content)->with('success', 'Konten berhasil diperbarui.');
+    }
+
+    public function assign(Request $request, Content $content): RedirectResponse
+    {
+        $this->owns($content);
+        abort_if($content->section === 'Marcom', 422, 'Konten Marcom tidak boleh masuk assignment Editor atau review internal.');
+
+        abort_unless(
+            in_array($content->status, [ContentStatus::Filmed, ContentStatus::OnProgress]),
+            422,
+            'Hanya konten dengan status Filmed atau On Progress yang dapat di-assign Editor.'
+        );
+
+        $validated = $request->validate([
+            'editor_id' => ['required', 'exists:users,id'],
+        ]);
+
+        $editor = User::findOrFail($validated['editor_id']);
+
+        abort_unless(
+            $editor->role === UserRole::Editor && $editor->is_active,
+            422,
+            'Hanya akun Editor aktif yang dapat ditugaskan.'
+        );
+
+        $wasFilmed = $content->status === ContentStatus::Filmed;
+        $oldEditorId = $content->editor_id;
+
+        $content->editor_id = $editor->id;
+
+        if ($wasFilmed) {
+            $content->status = ContentStatus::OnProgress;
+        }
+
+        $content->save();
+
+        $action = $oldEditorId === null ? 'assigned_editor' : 'reassigned_editor';
+        $this->log($request, $action, $content);
+
+        $editor->notify(new EditorAssigned($content, $request->user()->name));
+
+        return redirect()->route('content-planning.show', $content)
+            ->with('success', 'Editor berhasil ditugaskan.');
+    }
+
+    public function review(Request $request): View
+    {
+        $query = Content::query()
+            ->with(['campus', 'pillar', 'type', 'planner', 'editor', 'platforms'])
+            ->where('planner_id', $request->user()->id)
+            ->where('section', '!=', 'Marcom')
+            ->whereIn('status', [ContentStatus::ForReview, ContentStatus::Revision])
+            ->latest();
+
+        if ($search = trim($request->string('search')->toString())) {
+            $query->where('title', 'like', "%{$search}%");
+        }
+
+        return view('content-planning.review', [
+            'title' => 'Review Konten',
+            'page' => 'review',
+            'contents' => $query->paginate(12)->withQueryString(),
+        ]);
+    }
+
+    public function reviewShow(Content $content): View
+    {
+        $this->owns($content);
+        abort_if($content->section === 'Marcom', 422, 'Konten Marcom tidak boleh masuk assignment Editor atau review internal.');
+        abort_unless(
+            in_array($content->status, [ContentStatus::ForReview, ContentStatus::Revision]),
+            403,
+            'Hanya konten dengan status For Review atau Revision yang dapat direview.'
+        );
+
+        $content->load(['campus', 'pillar', 'type', 'planner', 'editor', 'talent', 'platforms', 'reviewHistory.actor']);
+
+        return view('content-planning.review-detail', [
+            'title' => 'Review Konten',
+            'page' => 'review',
+            'content' => $content,
+        ]);
+    }
+
+    public function reviewDecision(ReviewContentRequest $request, Content $content): RedirectResponse
+    {
+        $this->owns($content);
+        abort_if($content->section === 'Marcom', 422, 'Konten Marcom tidak boleh masuk assignment Editor atau review internal.');
+        abort_unless(
+            $content->status === ContentStatus::ForReview,
+            422,
+            'Hanya konten dengan status For Review yang dapat direview.'
+        );
+
+        $decision = $request->validated('decision');
+        $action = $decision === 'approve' ? 'approved_content' : 'requested_revision';
+        $message = $decision === 'approve' ? 'Konten berhasil disetujui.' : 'Revisi berhasil diminta.';
+
+        DB::transaction(function () use ($request, $content, $decision, $action): void {
+            $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
+            $this->owns($locked);
+            abort_if($locked->section === 'Marcom', 422);
+            abort_unless($locked->status === ContentStatus::ForReview, 422);
+            if ($locked->revision_notes && ! $locked->reviewHistory()->where('properties->comment', $locked->revision_notes)->exists()) {
+                ActivityLog::create([
+                    'actor_id' => $locked->planner_id,
+                    'action' => 'requested_revision',
+                    'subject_type' => 'content',
+                    'subject_id' => $locked->id,
+                    'properties' => [
+                        'content_code' => $locked->content_code,
+                        'decision' => 'revise',
+                        'comment' => $locked->revision_notes,
+                        'legacy' => true,
+                    ],
+                ]);
+            }
+            $locked->status = $decision === 'approve' ? ContentStatus::Approved : ContentStatus::Revision;
+            $locked->revision_notes = $decision === 'revise' ? $request->validated('revision_notes') : null;
+            if ($decision === 'revise') {
+                $locked->production_uploaded = false;
+            }
+            $locked->save();
+            ActivityLog::create([
+                'actor_id' => $request->user()->id,
+                'action' => $action,
+                'subject_type' => 'content',
+                'subject_id' => $locked->id,
+                'properties' => [
+                    'content_code' => $locked->content_code,
+                    'decision' => $decision,
+                    'comment' => $request->validated('revision_notes'),
+                    'timestamp' => $request->validated('review_timestamp'),
+                    'production_location' => $locked->production_location,
+                ],
+            ]);
+        });
+        $content->refresh();
+
+        if ($content->editor) {
+            if ($decision === 'approve') {
+                $content->editor->notify(
+                    new ContentApproved($content, $request->user()->name)
+                );
+            } else {
+                $content->editor->notify(
+                    new ContentRevisionRequested($content, $request->user()->name, $content->revision_notes)
+                );
+            }
+        }
+
+        return redirect()->route('content-planning.review')
+            ->with('success', $message);
+    }
+
+    private function form(Content $content, string $title): View
+    {
+        return view('content-planning.form', ['title' => $title, 'page' => 'content-planning', 'content' => $content, 'campuses' => Campus::orderBy('code')->get(), 'pillars' => ContentPillar::orderBy('name')->get(), 'types' => ContentType::orderBy('name')->get(), 'platforms' => Platform::orderBy('name')->get(), 'talents' => Talent::with('campus')->orderBy('name')->get()]);
+    }
+
+    private function owns(Content $content): void
+    {
+        abort_unless($content->planner_id === auth()->id(), 403);
+    }
+
+    private function saveContent(Content $content, Request $request): void
+    {
+        $data = $request->validated();
+        $references = collect(preg_split('/\R/', $data['reference_links'] ?? ''))->map(fn (string $link): string => trim($link))->filter()->values()->all();
+        $existing = $content->exists;
+        $oldSection = $content->section;
+        $content->fill(collect($data)->except(['platforms', 'reference_links', 'is_priority', 'editor_id', 'status', ...($existing ? ['publication_date'] : [])])->all());
+        if ($existing && $oldSection !== 'Marcom' && $content->section === 'Marcom') {
+            $content->status = $content->publication_date ? ContentStatus::Scheduled : ContentStatus::Done;
+            $this->log($request, 'marcom_converted', $content);
+        }
+        if ($existing && array_key_exists('publication_date', $data)) {
+            app(PublicationSchedule::class)->change($content, $request->user(), $data['publication_date'], true);
+        }
+        $content->planner_id ??= $request->user()->id;
+        $content->status ??= ContentStatus::ToDo;
+        $content->content_code ??= 'CNT-'.now()->format('Ymd').'-'.str_pad((string) (Content::query()->count() + 1), 4, '0', STR_PAD_LEFT);
+        $content->reference_links = $references;
+        $content->is_priority = $content->status === ContentStatus::ToDo && $request->boolean('is_priority');
+
+        // Handle editor_id separately for new content
+        if (! $content->exists && $request->filled('editor_id')) {
+            $content->editor_id = $request->input('editor_id');
+        }
+
+        $content->draft_date ??= now();
+        $content->production_deadline ??= $content->draft_date;
+        $content->save();
+        $content->platforms()->sync($data['platforms']);
+    }
+
+    private function log(Request $request, string $action, Content $content): void
+    {
+        ActivityLog::create(['actor_id' => $request->user()->id, 'action' => $action, 'subject_type' => 'content', 'subject_id' => $content->id, 'properties' => ['content_code' => $content->content_code]]);
+    }
+}

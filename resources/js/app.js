@@ -1,0 +1,18 @@
+const form = document.getElementById('loginForm');
+const password = document.getElementById('password');
+const toggle = document.getElementById('togglePassword');
+toggle?.addEventListener('click', () => { const visible = password.type === 'password'; password.type = visible ? 'text' : 'password'; toggle.setAttribute('aria-pressed', String(visible)); toggle.setAttribute('aria-label', visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'); });
+form?.addEventListener('submit', () => { const button = document.getElementById('submitButton'); button.disabled = true; button.classList.add('is-loading'); document.getElementById('buttonText').textContent = 'Memeriksa akun…'; });
+window.addEventListener('pageshow', () => { const b = document.getElementById('submitButton'); if (b) { b.disabled = false; b.classList.remove('is-loading'); document.getElementById('buttonText').textContent = 'Masuk'; } });
+const sidebar = document.getElementById('sidebar'); const shade = document.getElementById('sidebarShade'); const menu = document.getElementById('mobileMenu');
+function setSidebar(open) { sidebar?.classList.toggle('open', open); if(shade) shade.hidden = !open; menu?.setAttribute('aria-expanded', String(open)); }
+menu?.addEventListener('click', () => setSidebar(!sidebar.classList.contains('open'))); shade?.addEventListener('click', () => setSidebar(false));
+const dialog = document.getElementById('logoutDialog');
+document.querySelectorAll('[data-open-logout]').forEach(b => b.addEventListener('click', () => { b.closest('details').open = false; dialog.showModal(); }));
+document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
+document.addEventListener('click', event => { document.querySelectorAll('details.dropdown[open]').forEach(d => { if(!d.contains(event.target)) d.open=false; }); });
+document.addEventListener('keydown', event => { if(event.key === 'Escape') {setSidebar(false); document.querySelectorAll('details.dropdown').forEach(d=>d.open=false);} });
+document.querySelectorAll('[data-notification-filter]').forEach(button => button.addEventListener('click', () => { const mode=button.dataset.notificationFilter; document.querySelectorAll('[data-notification-filter]').forEach(b=>b.setAttribute('aria-selected',String(b===button))); let visible=0; document.querySelectorAll('[data-read]').forEach(item=>{item.hidden=mode!=='all' && mode!==item.dataset.read; if(!item.hidden) visible++;});document.getElementById('notificationEmpty').hidden=visible>0; }));
+document.querySelectorAll('[data-saving]').forEach(button=>button.form.addEventListener('submit',()=>{button.disabled=true;button.textContent='Menyimpan…';}));
+const roleSelect=document.querySelector('[data-role-select]');const campusField=document.querySelector('[data-campus-field]');const affiliationField=document.querySelector('[data-affiliation-field]');const syncRoleFields=()=>{if(!roleSelect)return;const eligible=['content-planner','editor'].includes(roleSelect.value);campusField.hidden=roleSelect.value!=='admin-social-media';affiliationField.closest('.field').hidden=!eligible;if(!eligible)affiliationField.value='';};roleSelect?.addEventListener('change',syncRoleFields);syncRoleFields();const deleteDialog=document.querySelector('#deleteDialog');let deleteForm;document.querySelectorAll('[data-confirm-delete]').forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();deleteForm=form;deleteDialog?.showModal();}));document.querySelector('#confirmDelete')?.addEventListener('click',()=>deleteForm?.submit());
+window.addEventListener('resize', () => { if (window.innerWidth <= 820) { setSidebar(false); } });
