@@ -19,6 +19,7 @@ use App\Notifications\ContentRevisionRequested;
 use App\Notifications\EditorAssigned;
 use App\PublicationSchedule;
 use App\UserRole;
+use App\UserStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -84,9 +85,9 @@ class ContentPlanningController extends Controller
         if ($editorId && $section !== 'Marcom') {
             $editor = User::find($editorId);
             abort_unless(
-                $editor && $editor->role === UserRole::Editor && $editor->is_active,
+                $editor && $editor->role === UserRole::Editor && $editor->is_active && $editor->status === UserStatus::Idle,
                 422,
-                'Editor yang dipilih tidak valid atau tidak aktif.'
+                'Editor yang dipilih tidak valid, tidak aktif, atau sedang dalam status working.'
             );
         }
 

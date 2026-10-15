@@ -67,11 +67,13 @@
 <select name="editor_id" id="editorSelect">
 <option value="">Belum ditugaskan</option>
 @foreach($editors as $editor)
-<option value="{{ $editor->id }}" @selected(old('editor_id') == $editor->id)>{{ $editor->name }}</option>
+<option value="{{ $editor->id }}" @selected(old('editor_id') == $editor->id) @disabled($editor->status?->value === 'working')>
+{{ $editor->name }} — {{ $editor->status?->label() ?? 'N/A' }}
+</option>
 @endforeach
 </select>
 @error('editor_id')<span class="field-error">{{ $message }}</span>@enderror
-<small>Konten akan otomatis berstatus On Progress jika Editor dipilih.</small>
+<small>Konten akan otomatis berstatus On Progress jika Editor dipilih. Hanya editor dengan status Idle yang dapat dipilih.</small>
 </div>
 @endif
 <div class="field">

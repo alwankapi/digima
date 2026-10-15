@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\UserRole;
+use App\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -20,7 +21,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['email_verified_at' => 'datetime', 'password' => 'hashed', 'role' => UserRole::class, 'is_active' => 'boolean'];
+        return ['email_verified_at' => 'datetime', 'password' => 'hashed', 'role' => UserRole::class, 'status' => UserStatus::class, 'is_active' => 'boolean'];
     }
 
     public function campuses(): BelongsToMany

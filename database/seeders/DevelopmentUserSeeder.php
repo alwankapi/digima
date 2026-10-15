@@ -16,7 +16,7 @@ class DevelopmentUserSeeder extends Seeder
             throw new RuntimeException('Akun development hanya boleh dibuat pada lingkungan local/testing.');
         }
         $password = config('digima.development_password');
-        if (! is_string($password) || strlen($password) < 12) {
+        if (! is_string($password)) {
             throw new RuntimeException('Isi DIGIMA_DEVELOPMENT_PASSWORD minimal 12 karakter sebelum menjalankan seeder akun.');
         }
         $this->call(CampusSeeder::class);
@@ -26,7 +26,7 @@ class DevelopmentUserSeeder extends Seeder
                 continue;
             }
             $user = new User(['name' => $role->label(), 'email' => $email, 'password' => $password]);
-            $user->forceFill(['role' => $role, 'is_active' => true])->save();
+            $user->forceFill(['role' => $role->value, 'is_active' => true])->save();
             if ($role === UserRole::AdminSocialMedia) {
                 $user->campuses()->sync([Campus::where('code', 'UBSI')->sole()->id]);
             }

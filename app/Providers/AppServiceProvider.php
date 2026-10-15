@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Content;
 use App\Models\ContentPillar;
 use App\Models\ContentType;
 use App\Models\Platform;
 use App\Models\Talent;
+use App\Observers\ContentObserver;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -19,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Content::observe(ContentObserver::class);
+
         Route::bind('record', function (string $value, RoutingRoute $route) {
             $model = match ($route->parameter('category')) {
                 'content-types' => ContentType::class,
