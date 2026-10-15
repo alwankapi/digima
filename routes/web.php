@@ -42,6 +42,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::post('/review/{content}', [ContentPlanningController::class, 'reviewDecision'])->name('content-planning.review.decision');
     });
 
+    // Publish Calendar routes are accessible to content-planner, admin-social-media, task-force, and super-admin roles
     Route::get('/workspace/publish-calendar', [PublishCalendarController::class, 'index'])
         ->middleware('role:content-planner,admin-social-media,task-force,super-admin')
         ->name('publish-calendar.index');
