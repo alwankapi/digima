@@ -19,6 +19,42 @@ class ContentReviewTest extends TestCase
         $this->withoutVite();
     }
 
+    public function test_review_controls_are_visible_on_both_planner_pages(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create([
+            'planner_id' => $planner->id,
+            'section' => 'Campus',
+            'status' => ContentStatus::ForReview,
+        ]);
+
+        foreach (['content-planning.show', 'content-planning.review.show'] as $route) {
+            $this->actingAs($planner)->get(route($route, $content))
+                ->assertOk()
+                ->assertSee('name="revision_notes"', false)
+                ->assertSee('name="review_timestamp"', false)
+                ->assertSee('value="revise"', false)
+                ->assertSee('value="approve"', false);
+        }
+    }
+
+    public function test_revision_pages_explain_why_review_controls_are_hidden(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create([
+            'planner_id' => $planner->id,
+            'section' => 'Campus',
+            'status' => ContentStatus::Revision,
+        ]);
+
+        foreach (['content-planning.show', 'content-planning.review.show'] as $route) {
+            $this->actingAs($planner)->get(route($route, $content))
+                ->assertOk()
+                ->assertSee('Menunggu Hasil Revisi')
+                ->assertDontSee('id="reviewForm"', false);
+        }
+    }
+
     public function test_content_planner_can_approve_content(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);

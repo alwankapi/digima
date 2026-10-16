@@ -2,8 +2,14 @@
     <h3>Riwayat Review</h3>
     @forelse($content->reviewHistory as $review)
         <div class="alert" style="margin-bottom:12px">
-            <p><b>{{ $review->action === 'approved_content' ? 'Approve' : 'Minta Revisi' }}</b> · {{ $review->actor?->name ?? 'Pengguna tidak tersedia' }} · {{ $review->created_at->format('d/m/Y H:i') }}</p>
+            <p><b>{{ $review->action === 'submitted_for_review' ? 'Dikirim untuk Review' : ($review->action === 'approved_content' ? 'Approve' : 'Minta Revisi') }}</b> · {{ $review->actor?->name ?? 'Pengguna tidak tersedia' }} · {{ $review->created_at->format('d/m/Y H:i') }}</p>
             @if($review->properties['legacy'] ?? false)<p class="field-hint">Catatan legacy milik Planner; waktu di atas adalah waktu arsip, bukan waktu keputusan asli. Penulis dan waktu keputusan asli tidak tersedia pada data lama.</p>@endif
+            @if($historicalUrl = $review->properties['production_result_url'] ?? null)
+                <p style="overflow-wrap:anywhere"><b>File hasil saat itu:</b> {{ $historicalUrl }}</p>
+                @if(\App\GoogleDriveFile::safeUrl($historicalUrl))
+                    <a class="btn" href="{{ $historicalUrl }}" target="_blank" rel="noopener noreferrer">Buka File Hasil Sebelumnya</a>
+                @endif
+            @endif
             @if($review->properties['timestamp'] ?? null)
                 <p><b>Timestamp video:</b> {{ $review->properties['timestamp'] }}</p>
             @endif

@@ -30,6 +30,7 @@ class EditorProductionTest extends TestCase
 
         $this->actingAs($editor)->patch(route('my-tasks.update', $content), [
             'production_location' => 'Hasil Produksi/video-final.mp4',
+            'production_result_url' => 'https://drive.google.com/file/d/final/view',
             'production_uploaded' => true,
             'shooting_date' => '2026-10-15',
             'production_notes' => 'Shooting completed successfully.',
@@ -53,6 +54,7 @@ class EditorProductionTest extends TestCase
 
         $this->actingAs($editor2)->patch(route('my-tasks.update', $content), [
             'production_location' => 'Hasil Produksi/video-final.mp4',
+            'production_result_url' => 'https://drive.google.com/file/d/final/view',
             'production_uploaded' => true,
         ])->assertForbidden();
     }
@@ -67,6 +69,7 @@ class EditorProductionTest extends TestCase
 
         $this->actingAs($editor)->patch(route('my-tasks.update', $content), [
             'production_location' => 'Hasil Produksi/video-final.mp4',
+            'production_result_url' => 'https://drive.google.com/file/d/final/view',
             'production_uploaded' => true,
         ])->assertForbidden();
     }
@@ -81,6 +84,7 @@ class EditorProductionTest extends TestCase
             'status' => ContentStatus::OnProgress,
             'asset_link' => 'https://drive.google.com/drive/folders/test123',
             'production_location' => 'Hasil Produksi/video-final.mp4',
+            'production_result_url' => 'https://drive.google.com/file/d/final/view',
             'production_uploaded' => true,
         ]);
 
@@ -120,6 +124,7 @@ class EditorProductionTest extends TestCase
             'status' => ContentStatus::Revision,
             'asset_link' => 'https://drive.google.com/drive/folders/test123',
             'production_location' => 'Hasil Produksi/video-final.mp4',
+            'production_result_url' => 'https://drive.google.com/file/d/final/view',
             'production_uploaded' => true,
             'revision_notes' => 'Please fix the audio.',
         ]);

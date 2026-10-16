@@ -37,11 +37,12 @@ class ProductionReviewWorkflowTest extends TestCase
             'production_location' => 'Hasil Produksi/video-final.mp4',
             'production_uploaded' => '1',
             'production_notes' => 'Audio sudah dibersihkan.',
+            'production_result_url' => 'https://drive.google.com/file/d/final/view',
         ])->assertSessionHasNoErrors()->assertRedirect();
         $this->post(route('my-tasks.submit-review', $content))->assertSessionHasNoErrors()->assertRedirect();
         $this->actingAs($content->planner)->get(route('content-planning.review.show', $content))
             ->assertOk()->assertSee($content->asset_link)->assertSee('Hasil Produksi/video-final.mp4')
-            ->assertSee('Audio sudah dibersihkan.')->assertSee($content->editor->name)->assertSee('Buka Folder Asset')->assertDontSee('<iframe', false);
+            ->assertSee('Audio sudah dibersihkan.')->assertSee($content->editor->name)->assertSee('Buka Folder Asset')->assertSee('src="https://drive.google.com/file/d/final/preview"', false);
         $this->post(route('content-planning.review.decision', $content), [
             'decision' => 'revise', 'revision_notes' => 'Perbaiki audio dan logo kanan bawah.', 'review_timestamp' => '00:01:25',
         ])->assertSessionHasNoErrors()->assertRedirect();
@@ -51,13 +52,21 @@ class ProductionReviewWorkflowTest extends TestCase
         $this->get(route('my-tasks.edit', $content))->assertOk()->assertSee('Perbaiki audio dan logo kanan bawah.');
         $this->postJson(route('my-tasks.submit-review', $content))->assertUnprocessable();
         $this->patch(route('my-tasks.update', $content), ['production_uploaded' => true])->assertRedirect();
-        $this->post(route('my-tasks.submit-review', $content))->assertRedirect();
+        $this->get(route('my-tasks.show', $content))
+            ->assertOk()
+            ->assertSee('id="submit-review-form"', false)
+            ->assertDontSee('onsubmit=', false);
+        $this->post(route('my-tasks.submit-review', $content))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Konten berhasil dikirim ke review.')
+            ->assertRedirect(route('my-tasks.show', $content));
+        $this->assertSame(ContentStatus::ForReview, $content->fresh()->status);
         $this->actingAs($content->planner)->post(route('content-planning.review.decision', $content), [
             'decision' => 'approve', 'revision_notes' => '', 'review_timestamp' => '',
         ])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame(ContentStatus::Approved, $content->fresh()->status);
         $this->assertSame($content->asset_link, $content->fresh()->asset_link);
-        $history = $content->reviewHistory()->get();
+        $history = $content->reviewHistory()->whereIn('action', ['approved_content', 'requested_revision'])->get();
         $this->assertCount(2, $history);
         $this->assertSame('Perbaiki audio dan logo kanan bawah.', $history[0]->properties['comment']);
         $this->assertSame('00:01:25', $history[0]->properties['timestamp']);

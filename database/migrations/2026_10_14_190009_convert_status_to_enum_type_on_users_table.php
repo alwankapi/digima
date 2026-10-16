@@ -10,10 +10,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement("CREATE TYPE user_status_enum AS ENUM ('idle', 'working')");
-        DB::statement("ALTER TABLE users ALTER COLUMN status DROP DEFAULT");
-        DB::statement("ALTER TABLE users ALTER COLUMN status TYPE user_status_enum USING status::user_status_enum");
-        DB::statement("ALTER TABLE users ALTER COLUMN status SET DEFAULT 'idle'::user_status_enum");
+        $driver = DB::connection()->getDriverName();
+
+        if ($driver === 'pgsql') {
+            DB::statement("CREATE TYPE user_status_enum AS ENUM ('idle', 'working')");
+            DB::statement('ALTER TABLE users ALTER COLUMN status DROP DEFAULT');
+            DB::statement('ALTER TABLE users ALTER COLUMN status TYPE user_status_enum USING status::user_status_enum');
+            DB::statement("ALTER TABLE users ALTER COLUMN status SET DEFAULT 'idle'::user_status_enum");
+        }
     }
 
     /**
@@ -21,9 +25,13 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("ALTER TABLE users ALTER COLUMN status DROP DEFAULT");
-        DB::statement("ALTER TABLE users ALTER COLUMN status TYPE varchar(255)");
-        DB::statement("ALTER TABLE users ALTER COLUMN status SET DEFAULT 'idle'");
-        DB::statement("DROP TYPE user_status_enum");
+        $driver = DB::connection()->getDriverName();
+
+        if ($driver === 'pgsql') {
+            DB::statement('ALTER TABLE users ALTER COLUMN status DROP DEFAULT');
+            DB::statement('ALTER TABLE users ALTER COLUMN status TYPE varchar(255)');
+            DB::statement("ALTER TABLE users ALTER COLUMN status SET DEFAULT 'idle'");
+            DB::statement('DROP TYPE user_status_enum');
+        }
     }
 };

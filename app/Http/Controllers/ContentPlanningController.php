@@ -298,6 +298,7 @@ class ContentPlanningController extends Controller
                     'comment' => $request->validated('revision_notes'),
                     'timestamp' => $request->validated('review_timestamp'),
                     'production_location' => $locked->production_location,
+                    'production_result_url' => $locked->production_result_url,
                 ],
             ]);
         });

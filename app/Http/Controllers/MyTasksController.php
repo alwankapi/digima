@@ -106,9 +106,15 @@ class MyTasksController extends Controller
             abort_unless(in_array($locked->status, [ContentStatus::OnProgress, ContentStatus::Revision]), 422,
                 'Hanya konten dengan status On Progress atau Revision yang dapat dikirim ke review.');
             if (! $locked->productionReady()) {
-                throw ValidationException::withMessages([
-                    'production_location' => 'Simpan lokasi hasil dan konfirmasi unggahan terlebih dahulu. Link Asset harus berupa folder Google Drive yang valid dari Planner.',
-                ]);
+                $errors = [];
+                if ($locked->productionPreviewUrl() === null) {
+                    $errors['production_result_url'] = 'Simpan Link File Hasil Produksi Google Drive yang valid sebelum mengirim review.';
+                }
+                if ($locked->assetFolderUrl() === null || ! $locked->production_uploaded
+                    || ! is_string($locked->production_location) || trim($locked->production_location) === '') {
+                    $errors['production_location'] = 'Simpan lokasi hasil dan konfirmasi unggahan terlebih dahulu. Link Asset harus berupa folder Google Drive yang valid dari Planner.';
+                }
+                throw ValidationException::withMessages($errors);
             }
             $locked->status = ContentStatus::ForReview;
             $locked->save();
@@ -137,7 +143,7 @@ class MyTasksController extends Controller
             'action' => $action,
             'subject_type' => 'content',
             'subject_id' => $content->id,
-            'properties' => ['content_code' => $content->content_code],
+            'properties' => ['content_code' => $content->content_code, 'production_result_url' => $content->production_result_url, 'production_location' => $content->production_location],
         ]);
     }
 }

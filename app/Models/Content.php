@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\ContentStatus;
+use App\GoogleDriveFile;
 use Database\Factories\ContentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['content_code', 'title', 'campus_id', 'section', 'content_pillar_id', 'content_type_id', 'planner_id', 'editor_id', 'task_force_id', 'talent_id', 'draft_date', 'production_deadline', 'shooting_date', 'publication_date', 'brief', 'reference_links', 'asset_link', 'production_location', 'production_uploaded', 'production_notes', 'revision_notes', 'status', 'is_priority'])]
+#[Fillable(['content_code', 'title', 'campus_id', 'section', 'content_pillar_id', 'content_type_id', 'planner_id', 'editor_id', 'task_force_id', 'talent_id', 'draft_date', 'production_deadline', 'shooting_date', 'publication_date', 'brief', 'reference_links', 'asset_link', 'production_location', 'production_preview_link', 'production_result_url', 'production_uploaded', 'production_notes', 'revision_notes', 'status', 'is_priority'])]
 class Content extends Model
 {
     /** @use HasFactory<ContentFactory> */
@@ -66,7 +67,7 @@ class Content extends Model
     {
         return $this->hasMany(ActivityLog::class, 'subject_id')
             ->where('subject_type', 'content')
-            ->whereIn('action', ['approved_content', 'requested_revision'])
+            ->whereIn('action', ['submitted_for_review', 'approved_content', 'requested_revision'])
             ->orderBy('id');
     }
 
@@ -83,9 +84,16 @@ class Content extends Model
         return $this->asset_link;
     }
 
+    public function productionPreviewUrl(): ?string
+    {
+        $id = GoogleDriveFile::id($this->production_result_url);
+
+        return $id === null ? null : 'https://drive.google.com/file/d/'.$id.'/preview';
+    }
+
     public function productionReady(): bool
     {
-        return $this->assetFolderUrl() !== null && $this->production_uploaded
+        return $this->assetFolderUrl() !== null && $this->productionPreviewUrl() !== null && $this->production_uploaded
             && is_string($this->production_location) && trim($this->production_location) !== '';
     }
 

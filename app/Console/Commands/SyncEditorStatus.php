@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\ContentStatus;
 use App\Models\Content;
 use App\Models\User;
 use App\UserStatus;
@@ -11,14 +10,15 @@ use Illuminate\Console\Command;
 class SyncEditorStatus extends Command
 {
     protected $signature = 'sync:editor-status';
+
     protected $description = 'Sync editor status based on assigned content status';
 
     public function handle(): int
     {
         $workingStatuses = ['on-progress', 'revision', 'filmed'];
-        
+
         $this->info('Scanning content...');
-        
+
         // Get all editors with active content
         $editorsWithActiveContent = Content::query()
             ->whereIn('status', $workingStatuses)
@@ -29,6 +29,7 @@ class SyncEditorStatus extends Command
 
         if (empty($editorsWithActiveContent)) {
             $this->info('No active content found.');
+
             return 0;
         }
 
@@ -48,6 +49,7 @@ class SyncEditorStatus extends Command
 
         if (empty($editorsToIdle)) {
             $this->info('No editors to set to idle.');
+
             return 0;
         }
 

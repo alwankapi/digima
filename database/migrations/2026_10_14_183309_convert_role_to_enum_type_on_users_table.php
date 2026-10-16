@@ -10,8 +10,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement("CREATE TYPE user_role_enum AS ENUM ('super-admin', 'content-planner', 'editor', 'admin-social-media', 'task-force')");
-        DB::statement("ALTER TABLE users ALTER COLUMN role TYPE user_role_enum USING role::user_role_enum");
+        $driver = DB::connection()->getDriverName();
+
+        if ($driver === 'pgsql') {
+            DB::statement("CREATE TYPE user_role_enum AS ENUM ('super-admin', 'content-planner', 'editor', 'admin-social-media', 'task-force')");
+            DB::statement('ALTER TABLE users ALTER COLUMN role TYPE user_role_enum USING role::user_role_enum');
+        }
     }
 
     /**
@@ -19,7 +23,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("ALTER TABLE users ALTER COLUMN role TYPE varchar(255)");
-        DB::statement("DROP TYPE user_role_enum");
+        $driver = DB::connection()->getDriverName();
+
+        if ($driver === 'pgsql') {
+            DB::statement('ALTER TABLE users ALTER COLUMN role TYPE varchar(255)');
+            DB::statement('DROP TYPE user_role_enum');
+        }
     }
 };

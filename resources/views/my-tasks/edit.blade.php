@@ -21,6 +21,13 @@
                 @error('production_uploaded')<span class="field-error">{{ $message }}</span>@enderror
             </div>
 
+            <div class="field full-width">
+                <label for="production_result_url">Link File Hasil Produksi (wajib sebelum kirim review)</label>
+                <input id="production_result_url" type="url" name="production_result_url" value="{{ old('production_result_url', $content->production_result_url) }}" placeholder="https://drive.google.com/file/d/FILE_ID/preview">
+                @error('production_result_url')<span class="field-error">{{ $message }}</span>@enderror
+                <p class="field-hint">Unggah hasil akhir ke folder Hasil Produksi di Google Drive, lalu tempel link file video, foto, atau poster di sini.</p>
+            </div>
+
             <div class="field">
                 <label>Tanggal Syuting</label>
                 <input type="date" name="shooting_date" value="{{ old('shooting_date', $content->shooting_date?->format('Y-m-d')) }}">

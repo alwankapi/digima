@@ -14,6 +14,7 @@
     <div class="panel-body">@include('content-planning.production-delivery') @include('content-planning.review-history')</div>
 </section>
 @endif
+@include('content-planning.review-decision')
 <dialog id="rescheduleDialog" style="border-radius:8px;border:1px solid #cbd5e1;padding:0;max-width:400px">
 <div style="padding:20px;border-bottom:1px solid #e2e8f0">
 <h2 style="margin:0;font-size:1.25rem">Ubah Tanggal Publikasi</h2>

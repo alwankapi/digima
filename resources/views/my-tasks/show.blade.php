@@ -74,10 +74,10 @@
     </div>
     <div class="panel-body">
         @if(!$content->productionReady())
-        <p class="alert alert-warning">Buka Edit Produksi, simpan lokasi hasil dan konfirmasi unggahan. Link Asset harus berupa folder Google Drive yang valid dari Planner.</p>
+        <p class="alert alert-warning">Buka Edit Produksi, simpan Link File Hasil Produksi yang valid, lokasi hasil, dan konfirmasi unggahan. Link Asset harus berupa folder Google Drive yang valid dari Planner.</p>
         @else
         <p>Konten sudah siap direview? Klik tombol di bawah untuk mengirim ke Content Planner.</p>
-        <form method="POST" action="{{ route('my-tasks.submit-review', $content) }}" onsubmit="return confirm('Yakin ingin mengirim konten ini ke review?')">
+        <form method="POST" action="{{ route('my-tasks.submit-review', $content) }}" id="submit-review-form">
             @csrf
             <button type="submit" class="btn btn-primary">Kirim untuk Review</button>
         </form>
