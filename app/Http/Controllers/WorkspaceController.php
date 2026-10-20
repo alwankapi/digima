@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\ContentStatus;
+use App\Models\ActivityLog;
 use App\Models\Content;
 use App\Models\LoginActivity;
 use App\UserRole;
@@ -17,6 +18,7 @@ class WorkspaceController extends Controller
         abort_unless(array_key_exists($page, $menu), 403);
         $activities = null;
         $dashboardData = null;
+        $recentActivities = null;
 
         if ($page === 'activity-history') {
             abort_unless($request->user()->role === UserRole::SuperAdmin, 403);
@@ -25,7 +27,43 @@ class WorkspaceController extends Controller
             $dashboardData = $this->getDashboardData($request->user()->id);
         }
 
-        return view('workspace', ['user' => $request->user(), 'title' => $menu[$page], 'page' => $page, 'activities' => $activities, 'dashboardData' => $dashboardData]);
+        if ($page === 'dashboard') {
+            $recentActivities = $this->getRecentActivities($request->user());
+        }
+
+        return view('workspace', [
+            'user' => $request->user(),
+            'title' => $menu[$page],
+            'page' => $page,
+            'activities' => $activities,
+            'dashboardData' => $dashboardData,
+            'recentActivities' => $recentActivities,
+        ]);
+    }
+
+    private function getRecentActivities($user): \Illuminate\Database\Eloquent\Collection
+    {
+        $query = ActivityLog::query()->with('actor');
+
+        if ($user->role === UserRole::SuperAdmin) {
+            $query->latest()->limit(10);
+        } elseif ($user->role === UserRole::ContentPlanner) {
+            $query->where('actor_id', $user->id)
+                ->orWhereHas('actor', fn ($q) => $q->whereIn('id',
+                    Content::where('planner_id', $user->id)->pluck('editor_id')->filter()
+                ))
+                ->latest()->limit(10);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('actor_id', $user->id)->latest()->limit(10);
+        } elseif ($user->role === UserRole::AdminSocialMedia) {
+            $campusIds = $user->campuses()->pluck('campuses.id');
+            $query->whereIn('subject_type', ['content', 'link_uploads'])
+                ->latest()->limit(10);
+        } elseif ($user->role === UserRole::TaskForce) {
+            $query->where('actor_id', $user->id)->latest()->limit(10);
+        }
+
+        return $query->get();
     }
 
     private function getDashboardData(int $plannerId): array

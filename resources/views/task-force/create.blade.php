@@ -36,9 +36,9 @@
 <p class="field-help">Bagian otomatis diatur sebagai Task Force.</p>
 </div>
 <div class="field">
-<label>Content Pillar <span class="required">*</span></label>
-<select name="content_pillar_id" required>
-<option value="">Pilih Content Pillar</option>
+<label>Content Pillar (opsional)</label>
+<select name="content_pillar_id">
+<option value="">Tidak dipilih</option>
 @foreach($pillars as $pillar)
 <option value="{{ $pillar->id }}" @selected(old('content_pillar_id') == $pillar->id)>{{ $pillar->name }}</option>
 @endforeach
@@ -46,9 +46,9 @@
 @error('content_pillar_id')<span class="field-error">{{ $message }}</span>@enderror
 </div>
 <div class="field">
-<label>Jenis Konten <span class="required">*</span></label>
-<select name="content_type_id" required>
-<option value="">Pilih Jenis Konten</option>
+<label>Jenis Konten (opsional)</label>
+<select name="content_type_id">
+<option value="">Tidak dipilih</option>
 @foreach($types as $type)
 <option value="{{ $type->id }}" @selected(old('content_type_id') == $type->id)>{{ $type->name }}</option>
 @endforeach
@@ -56,7 +56,7 @@
 @error('content_type_id')<span class="field-error">{{ $message }}</span>@enderror
 </div>
 <div class="field">
-<label>Platform <span class="required">*</span></label>
+<label>Platform (opsional)</label>
 <div class="checkbox-list">
 @foreach($platforms as $platform)
 <label class="form-check" for="task-force-platform-{{ $platform->id }}">
@@ -65,7 +65,7 @@
 </label>
 @endforeach
 </div>
-<p class="field-help">Pilih satu atau lebih platform publikasi.</p>
+<p class="field-help">Boleh dikosongkan. Admin Social Media dapat menentukan platform saat menambahkan link publikasi.</p>
 @error('platforms')<span class="field-error">{{ $message }}</span>@enderror
 @error('platforms.*')<span class="field-error">{{ $message }}</span>@enderror
 </div>
@@ -75,9 +75,9 @@
 @error('publication_date')<span class="field-error">{{ $message }}</span>@enderror
 </div>
 <div class="field" style="grid-column: span 2;">
-<label>Brief/Deskripsi</label>
-<textarea name="brief" rows="4" placeholder="Deskripsi konten (opsional)">{{ old('brief') }}</textarea>
-@error('brief')<span class="field-error">{{ $message }}</span>@enderror
+<label>Catatan (opsional)</label>
+<textarea name="task_force_notes" rows="4" maxlength="5000" placeholder="Catatan untuk publikasi konten">{{ old('task_force_notes') }}</textarea>
+@error('task_force_notes')<span class="field-error">{{ $message }}</span>@enderror
 </div>
 </div>
 <div class="form-actions">

@@ -111,11 +111,9 @@ class GoogleDriveProductionTest extends TestCase
         $second = 'https://drive.google.com/open?id=final-two';
         foreach ([$first, $second] as $index => $url) {
             $this->actingAs($content->editor)->patch(route('my-tasks.update', $content), [
-                'production_result_url' => $url, 'production_uploaded' => true,
+                'production_result_url' => $url,
             ])->assertSessionHasNoErrors()->assertRedirect();
             $this->assertSame($url, $content->fresh()->production_result_url);
-            $this->assertSame($index === 0 ? ContentStatus::OnProgress : ContentStatus::Revision, $content->fresh()->status);
-            $this->post(route('my-tasks.submit-review', $content))->assertSessionHasNoErrors()->assertRedirect();
             $this->assertSame(ContentStatus::ForReview, $content->fresh()->status);
             $preview = $index === 0 ? 'final-one' : 'final-two';
             $this->actingAs($content->planner)->get(route('content-planning.review.show', $content))

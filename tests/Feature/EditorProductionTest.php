@@ -19,27 +19,46 @@ class EditorProductionTest extends TestCase
         $this->withoutVite();
     }
 
-    public function test_editor_can_update_production_data_on_own_content(): void
+    public function test_editor_can_send_only_a_result_link_directly_to_planner_review(): void
     {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
         $editor = User::factory()->create(['role' => UserRole::Editor, 'is_active' => true]);
         $content = Content::factory()->create([
+            'planner_id' => $planner->id,
             'editor_id' => $editor->id,
             'status' => ContentStatus::OnProgress,
-            'asset_link' => 'https://drive.google.com/drive/folders/test123',
+            'asset_link' => null,
         ]);
 
+        $this->actingAs($editor)->get(route('my-tasks.edit', $content))
+            ->assertOk()->assertSee('name="production_result_url"', false)
+            ->assertDontSee('name="production_location"', false)
+            ->assertDontSee('name="production_uploaded"', false)
+            ->assertDontSee('name="shooting_date"', false)
+            ->assertDontSee('name="production_notes"', false);
+
         $this->actingAs($editor)->patch(route('my-tasks.update', $content), [
-            'production_location' => 'Hasil Produksi/video-final.mp4',
             'production_result_url' => 'https://drive.google.com/file/d/final/view',
-            'production_uploaded' => true,
-            'shooting_date' => '2026-10-15',
-            'production_notes' => 'Shooting completed successfully.',
-        ])->assertRedirect(route('my-tasks.show', $content));
+        ])->assertRedirect(route('my-tasks.show', $content))->assertSessionHasNoErrors();
 
         $content->refresh();
-        $this->assertSame('Hasil Produksi/video-final.mp4', $content->production_location);
-        $this->assertSame('2026-10-15', $content->shooting_date->format('Y-m-d'));
-        $this->assertSame('Shooting completed successfully.', $content->production_notes);
+        $this->assertSame(ContentStatus::ForReview, $content->status);
+        $this->assertSame('https://drive.google.com/file/d/final/view', $content->production_result_url);
+        $this->assertNull($content->production_location);
+        $this->assertNull($content->asset_link);
+        $this->assertDatabaseHas('notifications', ['notifiable_id' => $planner->id]);
+        $this->assertSame(1, $content->reviewHistory()->where('action', 'submitted_for_review')->count());
+
+        $this->patch(route('my-tasks.update', $content), [
+            'production_result_url' => 'https://drive.google.com/file/d/duplicate/view',
+        ])->assertForbidden();
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertSame('https://drive.google.com/file/d/final/view', $content->fresh()->production_result_url);
+
+        $this->actingAs($planner)->get(route('content-planning.review'))
+            ->assertOk()->assertViewHas('contents', fn ($contents) => $contents->contains('id', $content->id));
+        $this->get(route('content-planning.review.show', $content))
+            ->assertOk()->assertSee('src="https://drive.google.com/file/d/final/preview"', false);
     }
 
     public function test_editor_cannot_update_other_editor_content(): void
@@ -98,7 +117,7 @@ class EditorProductionTest extends TestCase
         ]);
     }
 
-    public function test_editor_cannot_submit_without_valid_asset_link(): void
+    public function test_editor_cannot_submit_without_result_link(): void
     {
         $editor = User::factory()->create(['role' => UserRole::Editor, 'is_active' => true]);
         $content = Content::factory()->create([
@@ -108,7 +127,7 @@ class EditorProductionTest extends TestCase
         ]);
 
         $this->actingAs($editor)->post(route('my-tasks.submit-review', $content))
-            ->assertSessionHasErrors('production_location');
+            ->assertSessionHasErrors('production_result_url');
 
         $content->refresh();
         $this->assertSame(ContentStatus::OnProgress, $content->status);

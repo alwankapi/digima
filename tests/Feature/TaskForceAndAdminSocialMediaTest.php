@@ -10,8 +10,10 @@ use App\Models\ContentType;
 use App\Models\LinkUpload;
 use App\Models\Platform;
 use App\Models\User;
+use App\Notifications\ContentUploaded;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class TaskForceAndAdminSocialMediaTest extends TestCase
@@ -40,7 +42,7 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
             'asset_link' => 'https://drive.google.com/test',
             'publication_date' => now()->addDays(7)->toDateString(),
             'platforms' => [$platform->id],
-            'brief' => 'Brief konten jadi',
+            'task_force_notes' => 'Catatan konten jadi',
         ])->assertRedirect(route('task-force.index'));
 
         $content = Content::where('title', 'Konten Jadi TF')->sole();
@@ -49,6 +51,99 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
         $this->assertSame('Task Force', $content->section);
         $this->assertSame(ContentStatus::Done, $content->status);
         $this->assertStringStartsWith('TF-', $content->content_code);
+        $this->assertSame('Catatan konten jadi', $content->task_force_notes);
+        $this->assertNull($content->brief);
+        $this->assertSame($pillar->id, $content->content_pillar_id);
+        $this->assertSame($type->id, $content->content_type_id);
+        $this->assertSame($platform->id, $content->platforms()->sole()->id);
+    }
+
+    public static function optionalTaskForceMetadata(): array
+    {
+        return [
+            'omitted' => [[]],
+            'empty fields' => [['content_pillar_id' => '', 'content_type_id' => '', 'platforms' => []]],
+            'null fields' => [['content_pillar_id' => null, 'content_type_id' => null, 'platforms' => null]],
+        ];
+    }
+
+    #[DataProvider('optionalTaskForceMetadata')]
+    public function test_task_force_without_metadata_can_be_viewed_and_published(array $metadata): void
+    {
+        $taskForce = User::factory()->create(['role' => UserRole::TaskForce]);
+        $campus = Campus::factory()->create();
+        $platform = Platform::factory()->create();
+
+        $this->actingAs($taskForce)->get(route('task-force.create'))
+            ->assertOk()->assertSee('name="task_force_notes"', false)
+            ->assertDontSee('name="brief"', false)
+            ->assertDontSee('name="content_pillar_id" required', false)
+            ->assertDontSee('name="content_type_id" required', false);
+
+        $this->post(route('task-force.store'), array_merge([
+            'title' => 'Konten tanpa klasifikasi',
+            'campus_id' => $campus->id,
+            'asset_link' => 'https://drive.google.com/file/d/final/view',
+            'publication_date' => now()->toDateString(),
+            'task_force_notes' => 'Tolong publikasikan sore hari.',
+            'brief' => 'Brief tidak boleh disimpan.',
+        ], $metadata))->assertRedirect(route('task-force.index'))->assertSessionHasNoErrors();
+
+        $content = Content::where('title', 'Konten tanpa klasifikasi')->sole();
+        $this->assertNull($content->content_pillar_id);
+        $this->assertNull($content->content_type_id);
+        $this->assertNull($content->brief);
+        $this->assertSame(0, $content->platforms()->count());
+        $this->assertSame(ContentStatus::Done, $content->status);
+        $this->get(route('task-force.index'))->assertOk()->assertSee($content->title);
+        $this->get(route('task-force.show', $content))->assertOk()->assertSee($content->task_force_notes);
+        $this->get(route('publish-calendar.index'))->assertOk()->assertSee($content->title);
+
+        $admin = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $admin->campuses()->attach($campus);
+        $this->actingAs($admin)->get(route('admin-social-media.index'))->assertOk()->assertSee($content->title);
+        $this->get(route('admin-social-media.show', $content))->assertOk()
+            ->assertSee($content->task_force_notes)->assertSee($platform->name);
+        $this->post(route('link-upload.store', $content), [
+            'platform_id' => $platform->id,
+            'link' => 'https://instagram.com/p/finished',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame(ContentStatus::Uploaded, $content->fresh()->status);
+        $this->get(route('admin-social-media.show', $content))->assertOk()->assertSee('https://instagram.com/p/finished');
+    }
+
+    public function test_task_force_optional_values_are_still_validated(): void
+    {
+        $taskForce = User::factory()->create(['role' => UserRole::TaskForce]);
+        $campus = Campus::factory()->create();
+        $this->actingAs($taskForce)->post(route('task-force.store'), [
+            'title' => 'Konten tidak valid',
+            'campus_id' => $campus->id,
+            'asset_link' => 'https://drive.google.com/file/d/final/view',
+            'publication_date' => now()->toDateString(),
+            'content_pillar_id' => -1,
+            'content_type_id' => -1,
+            'platforms' => [-1],
+            'task_force_notes' => str_repeat('x', 5001),
+        ])->assertSessionHasErrors(['content_pillar_id', 'content_type_id', 'platforms.0', 'task_force_notes']);
+        $this->assertDatabaseCount('contents', 0);
+    }
+
+    public function test_task_force_can_omit_notes_and_legacy_brief_remains_visible_as_notes(): void
+    {
+        $taskForce = User::factory()->create(['role' => UserRole::TaskForce]);
+        $campus = Campus::factory()->create();
+        $this->actingAs($taskForce)->post(route('task-force.store'), [
+            'title' => 'Tanpa catatan',
+            'campus_id' => $campus->id,
+            'asset_link' => 'https://drive.google.com/file/d/final/view',
+            'publication_date' => now()->toDateString(),
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $content = Content::where('title', 'Tanpa catatan')->sole();
+        $this->assertNull($content->task_force_notes);
+        $content->update(['brief' => 'Deskripsi lama tetap tersedia.']);
+        $this->get(route('task-force.show', $content))->assertOk()
+            ->assertSee('Catatan')->assertSee('Deskripsi lama tetap tersedia.')->assertDontSee('Brief/Deskripsi');
     }
 
     public function test_task_force_only_sees_own_content(): void
@@ -128,7 +223,7 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_link_upload_unique_per_content_platform(): void
+    public function test_multiple_links_per_platform_can_be_added_viewed_edited_and_deleted(): void
     {
         $adminSM = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
         $campus = Campus::factory()->create();
@@ -153,7 +248,43 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
             'link' => 'https://instagram.com/p/test2',
         ])->assertRedirect();
 
-        $this->assertSame(1, LinkUpload::where('content_id', $content->id)->where('platform_id', $platform->id)->count());
+        $links = $content->linkUploads()->orderBy('id')->get();
+        $this->assertCount(2, $links);
+        $this->assertSame('https://instagram.com/p/test1', $links->first()->link);
+        $this->assertSame('https://instagram.com/p/test2', $links->last()->link);
+        $this->assertSame(ContentStatus::Uploaded, $content->fresh()->status);
+
+        $notification = new ContentUploaded($content);
+        $this->assertSame(1, $notification->toArray($adminSM)['platform_count']);
+
+        $this->post(route('link-upload.store', $content), [
+            'platform_id' => $platform->id,
+            'link' => 'not-a-url',
+        ])->assertSessionHasErrors('link');
+        $this->assertSame(2, $content->linkUploads()->count());
+
+        $this->get(route('admin-social-media.show', $content))
+            ->assertOk()
+            ->assertSee('https://instagram.com/p/test1')
+            ->assertSee('https://instagram.com/p/test2')
+            ->assertSee('Tambah Link Publikasi');
+
+        $this->patch(route('link-upload.update', [$content, $links->first()]), [
+            'link' => 'https://instagram.com/p/edited',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame('https://instagram.com/p/edited', $links->first()->fresh()->link);
+        $this->assertSame('https://instagram.com/p/test2', $links->last()->fresh()->link);
+
+        $this->delete(route('link-upload.destroy', [$content, $links->first()]))
+            ->assertRedirect();
+        $this->assertSame($links->last()->id, $content->linkUploads()->sole()->id);
+        $this->assertSame(ContentStatus::Uploaded, $content->fresh()->status);
+
+        $this->delete(route('link-upload.destroy', [$content, $links->last()]))
+            ->assertRedirect();
+        $this->assertSame(0, $content->linkUploads()->count());
+        $this->assertSame(ContentStatus::Scheduled, $content->fresh()->status);
     }
 
     public function test_status_transition_done_to_uploaded(): void

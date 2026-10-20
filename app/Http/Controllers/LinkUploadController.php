@@ -24,17 +24,12 @@ class LinkUploadController extends Controller
         ]);
 
         DB::transaction(function () use ($content, $validated, $request): void {
-            // Create or update link upload
-            $linkUpload = LinkUpload::updateOrCreate(
-                [
-                    'content_id' => $content->id,
-                    'platform_id' => $validated['platform_id'],
-                ],
-                [
-                    'link' => $validated['link'],
-                    'uploaded_by' => $request->user()->id,
-                ]
-            );
+            $linkUpload = LinkUpload::create([
+                'content_id' => $content->id,
+                'platform_id' => $validated['platform_id'],
+                'link' => $validated['link'],
+                'uploaded_by' => $request->user()->id,
+            ]);
 
             // Transition status: Done -> Scheduled (if has publication_date) -> Uploaded (on first link)
             if ($content->status === ContentStatus::Done && $content->publication_date) {

@@ -256,7 +256,7 @@ class ContentPlanningController extends Controller
 
         return view('content-planning.review', [
             'title' => 'Review Konten',
-            'page' => 'review',
+            'page' => 'content-planning',
             'contents' => $query->paginate(12)->withQueryString(),
         ]);
     }
@@ -275,7 +275,7 @@ class ContentPlanningController extends Controller
 
         return view('content-planning.review-detail', [
             'title' => 'Review Konten',
-            'page' => 'review',
+            'page' => 'content-planning',
             'content' => $content,
         ]);
     }

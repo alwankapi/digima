@@ -24,11 +24,11 @@
 </div>
 <div class="data-row">
 <dt>Content Pillar & Jenis</dt>
-<dd>{{ $content->pillar->name }} · {{ $content->type->name }}</dd>
+<dd>{{ $content->pillar?->name ?? 'Belum dipilih' }} · {{ $content->type?->name ?? 'Belum dipilih' }}</dd>
 </div>
 <div class="data-row">
 <dt>Platform</dt>
-<dd>{{ $content->platforms->pluck('name')->join(', ') }}</dd>
+<dd>{{ $content->platforms->pluck('name')->join(', ') ?: 'Belum dipilih' }}</dd>
 </div>
 <div class="data-row">
 <dt>Tanggal Publikasi</dt>
@@ -44,7 +44,12 @@
 @endif
 </dd>
 </div>
-@if($content->brief)
+@if($content->section === 'Task Force' && ($content->task_force_notes ?? $content->brief))
+<div class="data-row">
+<dt>Catatan</dt>
+<dd style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ $content->task_force_notes ?? $content->brief }}</dd>
+</div>
+@elseif($content->section !== 'Task Force' && $content->brief)
 <div class="data-row">
 <dt>Brief/Deskripsi</dt>
 <dd>{{ $content->brief }}</dd>
@@ -73,19 +78,19 @@
 <h2>Link Upload</h2>
 </div>
 <div class="panel-body">
-<p style="font-size: 0.875rem; color: #6c757d; margin-bottom: 1rem;">Minimal satu link publikasi wajib diisi agar status menjadi Uploaded. Link platform lainnya opsional. Satu link per platform.</p>
-@foreach($content->platforms as $platform)
-@php($linkUpload = $content->linkUploads->firstWhere('platform_id', $platform->id))
+<p style="font-size: 0.875rem; color: #6c757d; margin-bottom: 1rem;">Minimal satu link publikasi wajib diisi agar status menjadi Uploaded. Setiap platform bisa memiliki lebih dari satu link. Tambahkan dan simpan link satu per satu.</p>
+@foreach($publicationPlatforms as $platform)
+@php($platformLinks = $content->linkUploads->where('platform_id', $platform->id))
 <div style="padding: 1rem; background: #f8f9fa; border-radius: 0.375rem; margin-bottom: 1rem;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
 <strong style="font-size: 0.9375rem;">{{ $platform->name }}</strong>
-@if($linkUpload)
+@if($platformLinks->isNotEmpty())
 <span class="badge" style="background: #28a745; color: white; font-size: 0.75rem;">Sudah Upload</span>
 @else
 <span class="badge" style="background: #ffc107; color: #000; font-size: 0.75rem;">Belum Upload</span>
 @endif
 </div>
-@if($linkUpload)
+@foreach($platformLinks as $linkUpload)
 <div style="margin-bottom: 0.75rem; padding: 0.75rem; background: white; border-radius: 0.25rem;">
 <a href="{{ $linkUpload->link }}" target="_blank" rel="noopener" style="font-size: 0.875rem; color: #4169E1; word-break: break-all;">{{ $linkUpload->link }}</a>
 <p style="font-size: 0.75rem; color: #6c757d; margin-top: 0.5rem;">Diupload oleh {{ $linkUpload->uploader->name }} pada {{ $linkUpload->created_at->translatedFormat('d M Y H:i') }}</p>
@@ -110,18 +115,17 @@
 @method('DELETE')
 <button type="submit" class="btn btn-sm" style="background: #dc3545; color: white;">Hapus Link</button>
 </form>
-@else
+@endforeach
 <form method="POST" action="{{ route('link-upload.store', $content) }}">
 @csrf
 <input type="hidden" name="platform_id" value="{{ $platform->id }}">
 <div class="field">
-<label style="font-size: 0.875rem;">Link Publikasi <span class="required">*</span></label>
+<label style="font-size: 0.875rem;">{{ $platformLinks->isNotEmpty() ? 'Tambah Link Publikasi' : 'Link Publikasi' }} <span class="required">*</span></label>
 <input name="link" type="url" value="{{ old('link') }}" required placeholder="https://">
 @error('link')<span class="field-error">{{ $message }}</span>@enderror
 </div>
 <button type="submit" class="btn btn-primary btn-sm" style="margin-top: 0.5rem;">Simpan Link Upload</button>
 </form>
-@endif
 </div>
 @endforeach
 </div>

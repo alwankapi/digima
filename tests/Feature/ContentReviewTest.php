@@ -19,6 +19,30 @@ class ContentReviewTest extends TestCase
         $this->withoutVite();
     }
 
+    public function test_review_remains_accessible_from_content_planning_without_sidebar_menu(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create([
+            'planner_id' => $planner->id,
+            'status' => ContentStatus::ForReview,
+        ]);
+
+        $this->assertArrayNotHasKey('review', UserRole::ContentPlanner->menu());
+        $this->actingAs($planner)->get(route('content-planning.index', ['status' => ContentStatus::ForReview->value]))
+            ->assertOk()
+            ->assertSee($content->title)
+            ->assertSee('href="'.route('content-planning.show', $content).'"', false)
+            ->assertDontSee('href="'.route('content-planning.review').'"', false);
+        $this->get(route('content-planning.show', $content))
+            ->assertOk()
+            ->assertSee('href="'.route('content-planning.review.show', $content).'"', false)
+            ->assertSee('id="reviewForm"', false);
+        $this->get(route('content-planning.review.show', $content))
+            ->assertOk()->assertViewHas('page', 'content-planning');
+        $this->get(route('content-planning.review'))
+            ->assertOk()->assertSee($content->title)->assertViewHas('page', 'content-planning');
+    }
+
     public function test_review_controls_are_visible_on_both_planner_pages(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);

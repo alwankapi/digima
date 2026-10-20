@@ -31,7 +31,7 @@ class ContentUploaded extends Notification
             'content_code' => $this->content->content_code,
             'title' => $this->content->title,
             'campus' => $this->content->campus->name,
-            'platform_count' => $this->content->linkUploads()->count(),
+            'platform_count' => $this->content->linkUploads()->distinct()->count('platform_id'),
         ];
     }
 }

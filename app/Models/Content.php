@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['content_code', 'title', 'campus_id', 'section', 'content_pillar_id', 'content_type_id', 'planner_id', 'editor_id', 'task_force_id', 'talent_id', 'draft_date', 'production_deadline', 'shooting_date', 'publication_date', 'brief', 'reference_links', 'asset_link', 'production_location', 'production_preview_link', 'production_result_url', 'production_uploaded', 'production_notes', 'revision_notes', 'status', 'is_priority'])]
+#[Fillable(['content_code', 'title', 'campus_id', 'section', 'content_pillar_id', 'content_type_id', 'planner_id', 'editor_id', 'task_force_id', 'talent_id', 'draft_date', 'production_deadline', 'shooting_date', 'publication_date', 'brief', 'task_force_notes', 'reference_links', 'asset_link', 'production_location', 'production_preview_link', 'production_result_url', 'production_uploaded', 'production_notes', 'revision_notes', 'status', 'is_priority'])]
 class Content extends Model
 {
     /** @use HasFactory<ContentFactory> */
@@ -93,8 +93,7 @@ class Content extends Model
 
     public function productionReady(): bool
     {
-        return $this->assetFolderUrl() !== null && $this->productionPreviewUrl() !== null && $this->production_uploaded
-            && is_string($this->production_location) && trim($this->production_location) !== '';
+        return $this->productionPreviewUrl() !== null;
     }
 
     public function linkUploads(): HasMany

@@ -4,7 +4,7 @@
 <div class="page-actions">
     <a class="btn" href="{{ route('my-tasks.index') }}"><x-icon name="back"/> Kembali</a>
     @if(in_array($content->status, [App\ContentStatus::OnProgress, App\ContentStatus::Revision]))
-    <a class="btn btn-primary" href="{{ route('my-tasks.edit', $content) }}">Edit Produksi</a>
+    <a class="btn btn-primary" href="{{ route('my-tasks.edit', $content) }}">Kirim Hasil Konten</a>
     @endif
     <a class="btn" href="{{ route('my-tasks.brief-pdf', $content) }}"><x-icon name="content-planning"/> Unduh Brief PDF</a>
 </div>
@@ -73,15 +73,8 @@
         <h2>Kirim untuk Review</h2>
     </div>
     <div class="panel-body">
-        @if(!$content->productionReady())
-        <p class="alert alert-warning">Buka Edit Produksi, simpan Link File Hasil Produksi yang valid, lokasi hasil, dan konfirmasi unggahan. Link Asset harus berupa folder Google Drive yang valid dari Planner.</p>
-        @else
-        <p>Konten sudah siap direview? Klik tombol di bawah untuk mengirim ke Content Planner.</p>
-        <form method="POST" action="{{ route('my-tasks.submit-review', $content) }}" id="submit-review-form">
-            @csrf
-            <button type="submit" class="btn btn-primary">Kirim untuk Review</button>
-        </form>
-        @endif
+        <p>Cukup masukkan link file hasil konten. Saat dikirim, status otomatis menjadi For Review.</p>
+        <a class="btn btn-primary" href="{{ route('my-tasks.edit', $content) }}">Kirim Hasil Konten</a>
     </div>
 </section>
 @endif

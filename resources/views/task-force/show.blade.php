@@ -21,11 +21,11 @@
 </div>
 <div class="data-row">
 <dt>Content Pillar & Jenis</dt>
-<dd>{{ $content->pillar->name }} · {{ $content->type->name }}</dd>
+<dd>{{ $content->pillar?->name ?? 'Belum dipilih' }} · {{ $content->type?->name ?? 'Belum dipilih' }}</dd>
 </div>
 <div class="data-row">
 <dt>Platform</dt>
-<dd>{{ $content->platforms->pluck('name')->join(', ') }}</dd>
+<dd>{{ $content->platforms->pluck('name')->join(', ') ?: 'Belum dipilih' }}</dd>
 </div>
 <div class="data-row">
 <dt>Tanggal Publikasi</dt>
@@ -41,10 +41,10 @@
 @endif
 </dd>
 </div>
-@if($content->brief)
+@if($content->task_force_notes ?? $content->brief)
 <div class="data-row">
-<dt>Brief/Deskripsi</dt>
-<dd>{{ $content->brief }}</dd>
+<dt>Catatan</dt>
+<dd style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ $content->task_force_notes ?? $content->brief }}</dd>
 </div>
 @endif
 </dl>

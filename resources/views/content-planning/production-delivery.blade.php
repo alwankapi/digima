@@ -5,10 +5,11 @@
         <p style="overflow-wrap:anywhere"><a href="{{ $content->assetFolderUrl() }}" target="_blank" rel="noopener noreferrer">{{ $content->asset_link }}</a></p>
         <p><a class="btn" href="{{ $content->assetFolderUrl() }}" target="_blank" rel="noopener noreferrer">Buka Folder Asset</a></p>
     @else
-        <p class="field-hint">Link Asset belum berupa folder Google Drive yang valid. Hubungi Content Planner.</p>
+        <p class="field-hint">Folder Asset belum tersedia. Pengiriman hasil cukup menggunakan link file hasil konten.</p>
     @endif
-    <p><b>Lokasi Hasil dalam Folder:</b> <span style="overflow-wrap:anywhere">{{ $content->production_location ?: 'Belum disimpan.' }}</span></p>
-    <p><b>Konfirmasi Editor:</b> {{ $content->production_uploaded ? 'Hasil produksi sudah diunggah.' : 'Unggahan belum dikonfirmasi untuk review ini.' }}</p>
+    @if($content->production_location)
+    <p><b>Lokasi Hasil dalam Folder:</b> <span style="overflow-wrap:anywhere">{{ $content->production_location }}</span></p>
+    @endif
 
     <p><b>Link File Hasil Produksi:</b> {{ $content->production_result_url ?: 'Belum disimpan.' }}</p>
     @if($resultUrl = \App\GoogleDriveFile::safeUrl($content->production_result_url))
@@ -31,6 +32,8 @@
     <p class="field-hint" style="margin-top: 1rem;">Preview tidak tersedia untuk URL hasil ini. Buka file asli jika tautan tersedia, atau minta Editor memperbarui link file.</p>
     @endif
 
-    <p style="white-space:pre-wrap;overflow-wrap:anywhere"><b>Catatan Produksi:</b><br>{{ $content->production_notes ?: 'Belum ada catatan produksi.' }}</p>
+    @if($content->production_notes)
+    <p style="white-space:pre-wrap;overflow-wrap:anywhere"><b>Catatan Produksi:</b><br>{{ $content->production_notes }}</p>
+    @endif
     <p class="field-hint">Preview tersedia jika file Google Drive dibagikan kepada reviewer.</p>
 </div>

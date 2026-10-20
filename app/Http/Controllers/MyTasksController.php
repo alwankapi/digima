@@ -68,7 +68,7 @@ class MyTasksController extends Controller
         $content->load(['campus', 'pillar', 'type', 'planner', 'editor', 'talent', 'platforms', 'reviewHistory.actor']);
 
         return view('my-tasks.edit', [
-            'title' => 'Edit Produksi',
+            'title' => 'Kirim Hasil Konten',
             'page' => 'my-tasks',
             'content' => $content,
         ]);
@@ -87,13 +87,14 @@ class MyTasksController extends Controller
             $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
             $this->owns($locked);
             abort_unless(in_array($locked->status, [ContentStatus::OnProgress, ContentStatus::Revision]), 403);
-            $locked->fill($request->safe()->except('asset_link'));
+            $locked->production_result_url = $request->validated('production_result_url');
             $locked->save();
             $this->log($request, 'updated_production', $locked);
+            $this->sendForReview($request, $locked);
         });
 
         return redirect()->route('my-tasks.show', $content)
-            ->with('success', 'Data produksi berhasil diperbarui.');
+            ->with('success', 'Konten berhasil dikirim ke review.');
     }
 
     public function submitReview(Request $request, Content $content): RedirectResponse
@@ -105,29 +106,26 @@ class MyTasksController extends Controller
             $this->owns($locked);
             abort_unless(in_array($locked->status, [ContentStatus::OnProgress, ContentStatus::Revision]), 422,
                 'Hanya konten dengan status On Progress atau Revision yang dapat dikirim ke review.');
-            if (! $locked->productionReady()) {
-                $errors = [];
-                if ($locked->productionPreviewUrl() === null) {
-                    $errors['production_result_url'] = 'Simpan Link File Hasil Produksi Google Drive yang valid sebelum mengirim review.';
-                }
-                if ($locked->assetFolderUrl() === null || ! $locked->production_uploaded
-                    || ! is_string($locked->production_location) || trim($locked->production_location) === '') {
-                    $errors['production_location'] = 'Simpan lokasi hasil dan konfirmasi unggahan terlebih dahulu. Link Asset harus berupa folder Google Drive yang valid dari Planner.';
-                }
-                throw ValidationException::withMessages($errors);
-            }
-            $locked->status = ContentStatus::ForReview;
-            $locked->save();
-            $this->log($request, 'submitted_for_review', $locked);
+            $this->sendForReview($request, $locked);
         });
-        $content->refresh();
-
-        $content->planner->notify(
-            new ContentSubmittedForReview($content, $request->user()->name)
-        );
 
         return redirect()->route('my-tasks.show', $content)
             ->with('success', 'Konten berhasil dikirim ke review.');
+    }
+
+    private function sendForReview(Request $request, Content $content): void
+    {
+        if (! $content->productionReady()) {
+            throw ValidationException::withMessages([
+                'production_result_url' => 'Masukkan Link File Hasil Produksi Google Drive yang valid sebelum mengirim review.',
+            ]);
+        }
+
+        $content->status = ContentStatus::ForReview;
+        $content->production_uploaded = true;
+        $content->save();
+        $this->log($request, 'submitted_for_review', $content);
+        $content->planner->notify(new ContentSubmittedForReview($content, $request->user()->name));
     }
 
     private function owns(Content $content): void

@@ -61,7 +61,7 @@
                                     <td>{{ $content->content_code }}</td>
                                     <td><strong>{{ $content->title }}</strong></td>
                                     <td>{{ $content->campus->code }}</td>
-                                    <td>{{ $content->platforms->pluck('name')->join(', ') }}</td>
+                                    <td>{{ $content->platforms->pluck('name')->join(', ') ?: 'Belum dipilih' }}</td>
                                     <td>{{ $content->publication_date->translatedFormat('d M Y') }}</td>
                                     <td><x-status-badge :status="$content->status"/></td>
                                     <td><a href="{{ route('task-force.show', $content) }}" class="btn btn-sm">Detail</a>

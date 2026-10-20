@@ -7,6 +7,7 @@ use App\Models\Campus;
 use App\Models\Content;
 use App\Models\ContentPillar;
 use App\Models\ContentType;
+use App\Models\Platform;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -94,6 +95,9 @@ class AdminSocialMediaController extends Controller
             'title' => $content->title,
             'page' => 'publication',
             'content' => $content,
+            'publicationPlatforms' => $content->section === 'Task Force' && $content->platforms->isEmpty()
+                ? Platform::orderBy('name')->get()
+                : $content->platforms,
         ]);
     }
 }

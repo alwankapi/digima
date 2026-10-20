@@ -81,8 +81,8 @@
 <td><strong>{{ $content->title }}</strong></td>
 <td>{{ $content->campus->code }}</td>
 <td>{{ $content->section }}</td>
-<td>{{ $content->pillar->name }}</td>
-<td>{{ $content->type->name }}</td>
+<td>{{ $content->pillar?->name ?? 'Belum dipilih' }}</td>
+<td>{{ $content->type?->name ?? 'Belum dipilih' }}</td>
 <td>{{ $content->platforms->pluck('name')->join(', ') }}</td>
 <td>{{ $content->publication_date?->translatedFormat('d M Y') ?? 'Belum dijadwalkan' }}</td>
 <td>

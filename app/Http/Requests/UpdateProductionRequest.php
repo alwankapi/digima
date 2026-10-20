@@ -26,16 +26,11 @@ class UpdateProductionRequest extends FormRequest
     {
         return [
             'asset_link' => ['prohibited'],
-            'production_result_url' => ['bail', 'nullable', 'string', 'max:4096', function (string $attribute, mixed $value, \Closure $fail): void {
+            'production_result_url' => ['bail', 'required', 'string', 'max:4096', function (string $attribute, mixed $value, \Closure $fail): void {
                 if (GoogleDriveFile::id($value) === null) {
                     $fail('Link File Hasil Produksi harus berupa URL file Google Drive yang valid, bukan link folder.');
                 }
             }],
-
-            'production_location' => ['nullable', 'string', 'max:500', 'not_regex:/[\r\n]/'],
-            'production_uploaded' => ['sometimes', 'boolean'],
-            'shooting_date' => ['nullable', 'date'],
-            'production_notes' => ['nullable', 'string', 'max:5000'],
         ];
     }
 
@@ -46,16 +41,9 @@ class UpdateProductionRequest extends FormRequest
     {
         return [
             'asset_link.prohibited' => 'Link Asset milik Planner tidak boleh diubah oleh Editor.',
-            'production_location.string' => 'Lokasi hasil harus berupa teks.',
-            'production_location.max' => 'Lokasi hasil maksimal 500 karakter.',
-            'production_location.not_regex' => 'Lokasi hasil harus ditulis dalam satu baris.',
-            'production_uploaded.boolean' => 'Konfirmasi unggahan tidak valid.',
+            'production_result_url.required' => 'Masukkan Link File Hasil Produksi untuk dikirim ke Content Planner.',
             'production_result_url.string' => 'Link File Hasil Produksi harus berupa teks URL.',
             'production_result_url.max' => 'Link File Hasil Produksi maksimal 4096 karakter.',
-
-            'production_notes.string' => 'Catatan produksi harus berupa teks.',
-            'shooting_date.date' => 'Tanggal syuting tidak valid.',
-            'production_notes.max' => 'Catatan produksi terlalu panjang.',
         ];
     }
 }

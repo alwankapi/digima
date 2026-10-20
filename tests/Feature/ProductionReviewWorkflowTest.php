@@ -32,14 +32,13 @@ class ProductionReviewWorkflowTest extends TestCase
 
     public function test_saved_results_revision_resubmission_and_empty_approve_preserve_history(): void
     {
-        $content = $this->content();
-        $this->actingAs($content->editor)->patch(route('my-tasks.update', $content), [
+        $content = $this->content([
             'production_location' => 'Hasil Produksi/video-final.mp4',
-            'production_uploaded' => '1',
             'production_notes' => 'Audio sudah dibersihkan.',
+        ]);
+        $this->actingAs($content->editor)->patch(route('my-tasks.update', $content), [
             'production_result_url' => 'https://drive.google.com/file/d/final/view',
         ])->assertSessionHasNoErrors()->assertRedirect();
-        $this->post(route('my-tasks.submit-review', $content))->assertSessionHasNoErrors()->assertRedirect();
         $this->actingAs($content->planner)->get(route('content-planning.review.show', $content))
             ->assertOk()->assertSee($content->asset_link)->assertSee('Hasil Produksi/video-final.mp4')
             ->assertSee('Audio sudah dibersihkan.')->assertSee($content->editor->name)->assertSee('Buka Folder Asset')->assertSee('src="https://drive.google.com/file/d/final/preview"', false);
@@ -50,13 +49,14 @@ class ProductionReviewWorkflowTest extends TestCase
         $this->actingAs($content->editor)->get(route('my-tasks.show', $content))
             ->assertOk()->assertSee('Perbaiki audio dan logo kanan bawah.')->assertSee('00:01:25');
         $this->get(route('my-tasks.edit', $content))->assertOk()->assertSee('Perbaiki audio dan logo kanan bawah.');
-        $this->postJson(route('my-tasks.submit-review', $content))->assertUnprocessable();
-        $this->patch(route('my-tasks.update', $content), ['production_uploaded' => true])->assertRedirect();
         $this->get(route('my-tasks.show', $content))
             ->assertOk()
-            ->assertSee('id="submit-review-form"', false)
+            ->assertSee('Kirim Hasil Konten')
+            ->assertDontSee('id="submit-review-form"', false)
             ->assertDontSee('onsubmit=', false);
-        $this->post(route('my-tasks.submit-review', $content))
+        $this->patch(route('my-tasks.update', $content), [
+            'production_result_url' => 'https://drive.google.com/file/d/revised/view',
+        ])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('success', 'Konten berhasil dikirim ke review.')
             ->assertRedirect(route('my-tasks.show', $content));
@@ -96,20 +96,20 @@ class ProductionReviewWorkflowTest extends TestCase
     public static function incompleteResults(): array
     {
         return [
-            'no upload' => [['production_location' => 'Hasil Produksi/final.mp4']],
-            'no location' => [['production_uploaded' => true]],
-            'blank location' => [['production_uploaded' => true, 'production_location' => '  ']],
-            'wrong host' => [['production_uploaded' => true, 'production_location' => 'final.mp4', 'asset_link' => 'https://drive.google.com.evil.test/drive/folders/abc']],
-            'file not folder' => [['production_uploaded' => true, 'production_location' => 'final.mp4', 'asset_link' => 'https://drive.google.com/file/d/abc/view']],
+            'missing link' => [[]],
+            'null link' => [['production_result_url' => null]],
+            'blank link' => [['production_result_url' => '  ']],
+            'array link' => [['production_result_url' => ['https://drive.google.com/file/d/final/view']]],
+            'folder link' => [['production_result_url' => 'https://drive.google.com/drive/folders/final']],
         ];
     }
 
     #[DataProvider('incompleteResults')]
-    public function test_incomplete_results_do_not_transition_or_notify(array $attributes): void
+    public function test_incomplete_results_do_not_transition_or_notify(array $payload): void
     {
-        $content = $this->content($attributes);
-        $this->actingAs($content->editor)->postJson(route('my-tasks.submit-review', $content))
-            ->assertUnprocessable()->assertJsonValidationErrors('production_location');
+        $content = $this->content();
+        $this->actingAs($content->editor)->patchJson(route('my-tasks.update', $content), $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('production_result_url');
         $this->assertSame(ContentStatus::OnProgress, $content->fresh()->status);
         $this->assertDatabaseCount('notifications', 0);
         $this->assertDatabaseCount('activity_logs', 0);
@@ -145,7 +145,10 @@ class ProductionReviewWorkflowTest extends TestCase
             'asset_link' => 'https://drive.google.com/drive/folders/other-folder',
         ])->assertUnprocessable()->assertJsonValidationErrors('asset_link');
         $this->assertSame($content->asset_link, $content->fresh()->asset_link);
-        $this->patchJson(route('my-tasks.update', $content), ['asset_link' => null, 'production_notes' => 'Catatan baru'])
+        $this->patchJson(route('my-tasks.update', $content), [
+            'asset_link' => null,
+            'production_result_url' => 'https://drive.google.com/file/d/final/view',
+        ])
             ->assertRedirect();
         $this->assertSame($content->asset_link, $content->fresh()->asset_link);
     }

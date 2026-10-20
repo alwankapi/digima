@@ -67,13 +67,13 @@ class TaskForceController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'campus_id' => 'required|exists:campuses,id',
-            'content_pillar_id' => 'required|exists:content_pillars,id',
-            'content_type_id' => 'required|exists:content_types,id',
+            'content_pillar_id' => 'nullable|integer|exists:content_pillars,id',
+            'content_type_id' => 'nullable|integer|exists:content_types,id',
             'asset_link' => 'required|url',
             'publication_date' => 'required|date',
-            'platforms' => 'required|array|min:1',
-            'platforms.*' => 'exists:platforms,id',
-            'brief' => 'nullable|string',
+            'platforms' => 'nullable|array',
+            'platforms.*' => 'integer|distinct|exists:platforms,id',
+            'task_force_notes' => 'nullable|string|max:5000',
         ]);
 
         DB::transaction(function () use ($validated, $request): void {
@@ -82,19 +82,19 @@ class TaskForceController extends Controller
                 'title' => $validated['title'],
                 'campus_id' => $validated['campus_id'],
                 'section' => 'Task Force',
-                'content_pillar_id' => $validated['content_pillar_id'],
-                'content_type_id' => $validated['content_type_id'],
+                'content_pillar_id' => $validated['content_pillar_id'] ?? null,
+                'content_type_id' => $validated['content_type_id'] ?? null,
                 'planner_id' => $request->user()->id, // Task Force acts as planner for their content
                 'task_force_id' => $request->user()->id,
                 'draft_date' => now(),
                 'production_deadline' => now(),
                 'asset_link' => $validated['asset_link'],
                 'publication_date' => $validated['publication_date'],
-                'brief' => $validated['brief'] ?? null,
+                'task_force_notes' => $validated['task_force_notes'] ?? null,
                 'status' => ContentStatus::Done,
             ]);
 
-            $content->platforms()->attach($validated['platforms']);
+            $content->platforms()->attach($validated['platforms'] ?? []);
 
             ActivityLog::create([
                 'actor_id' => $request->user()->id,
