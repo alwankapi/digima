@@ -9,7 +9,7 @@
         @foreach ([\App\ContentStatus::Done, \App\ContentStatus::Scheduled, \App\ContentStatus::Uploaded] as $status)
             <a class="summary-card {{ request('status') === $status->value ? 'active' : '' }}"
                 href="{{ route('task-force.index', ['status' => $status->value]) }}">
-                <span>{{ $status->label() }}</span><strong>{{ $counts[$status->value] ?? 0 }}</strong>
+                <x-status-badge :status="$status"/><strong>{{ $counts[$status->value] ?? 0 }}</strong>
             </a>
         @endforeach
     </section>
@@ -63,7 +63,7 @@
                                     <td>{{ $content->campus->code }}</td>
                                     <td>{{ $content->platforms->pluck('name')->join(', ') }}</td>
                                     <td>{{ $content->publication_date->translatedFormat('d M Y') }}</td>
-                                    <td><span class="badge primary">{{ $content->status->label() }}</span></td>
+                                    <td><x-status-badge :status="$content->status"/></td>
                                     <td><a href="{{ route('task-force.show', $content) }}" class="btn btn-sm">Detail</a>
                                     </td>
                                 </tr>

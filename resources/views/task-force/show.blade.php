@@ -2,8 +2,8 @@
 @section('description', 'Detail konten jadi dan status publikasi.')
 @section('content')
 <div class="page-actions">
-<a class="btn" href="{{ route('task-force.index') }}">← Kembali</a>
-<button type="button" class="btn" onclick="document.getElementById('rescheduleDialog').showModal()">📅 Ubah Tanggal Publikasi</button>
+<a class="btn" href="{{ route('task-force.index') }}"><x-icon name="back"/> Kembali</a>
+<button type="button" class="btn" onclick="document.getElementById('rescheduleDialog').showModal()"><x-icon name="publish-calendar"/> Ubah Tanggal Publikasi</button>
 </div>
 <section class="profile-grid">
 <article class="panel">
@@ -12,7 +12,7 @@
 <h2>{{ $content->title }}</h2>
 <p class="small">{{ $content->content_code }}</p>
 </div>
-<span class="badge primary">{{ $content->status->label() }}</span>
+<x-status-badge :status="$content->status"/>
 </div>
 <dl class="panel-body">
 <div class="data-row">

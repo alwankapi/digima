@@ -20,7 +20,6 @@ class StoreContentRequest extends FormRequest
             'asset_link.required_if' => 'Link Content/Asset wajib untuk Marcom.',
             'asset_link.url' => 'Link Content/Asset harus berupa URL HTTP atau HTTPS yang valid.',
             'status.prohibited' => 'Status ditentukan workflow, bukan input form.',
-            'brief.required_if' => 'Brief wajib untuk Marcom.',
             'publication_date.date_format' => 'Tanggal publikasi harus valid dengan format YYYY-MM-DD.',
         ];
     }
@@ -41,7 +40,7 @@ class StoreContentRequest extends FormRequest
             'draft_date' => [$this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date'],
             'production_deadline' => [$this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date', 'after_or_equal:draft_date'],
             'publication_date' => ['nullable', 'date_format:Y-m-d'],
-            'brief' => ['required_if:section,Marcom', 'nullable', 'string'],
+            'brief' => ['exclude_if:section,Marcom', 'nullable', 'string'],
             'reference_links' => ['nullable', 'string'],
             'asset_link' => ['required_if:section,Marcom', 'nullable', 'url:http,https', 'max:2048'],
             'production_notes' => ['nullable', 'string'],

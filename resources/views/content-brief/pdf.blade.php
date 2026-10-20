@@ -132,7 +132,7 @@
                 <div class="info-label">Status</div>
                 <div class="info-value"><span class="badge">{{ $content->status->label() }}</span></div>
             </div>
-            @if($content->is_priority)
+            @if($content->status === \App\ContentStatus::ToDo && $content->is_priority)
             <div class="info-row">
                 <div class="info-label">Priority</div>
                 <div class="info-value"><span class="badge priority">To Do</span></div>

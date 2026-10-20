@@ -132,7 +132,7 @@ class GoogleDriveProductionTest extends TestCase
         $this->assertSame([$first, $first, $second, $second], $history->pluck('properties.production_result_url')->all());
         $this->assertSame('Perbaiki audio', $history[1]->properties['comment']);
         $this->assertSame('01:25', $history[1]->properties['timestamp']);
-        $this->assertSame(ContentStatus::Approved, $content->fresh()->status);
+        $this->assertSame(ContentStatus::Done, $content->fresh()->status);
         $this->assertSame('https://drive.google.com/drive/folders/assets', $content->fresh()->asset_link);
         $this->actingAs($content->editor)->get(route('my-tasks.show', $content))->assertOk()->assertSee($first)->assertSee($second);
     }

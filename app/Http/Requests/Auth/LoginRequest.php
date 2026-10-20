@@ -40,7 +40,7 @@ class LoginRequest extends FormRequest
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages(['email' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.']);
         }
-        $credentials = [...$this->only('email', 'password'), 'is_active' => true];
+        $credentials = [...$this->only('email', 'password'), 'is_active' => true, 'archived_at' => null];
         $success = Auth::attemptWhen($credentials, fn (User $user): bool => $user->role !== null);
         $user = $success ? $this->user() : User::query()->where('email', $this->string('email')->toString())->first();
         LoginActivity::create(['user_id' => $user?->id, 'user_name' => $user?->name ?? 'Pengguna tidak dikenal', 'role' => $user?->role?->value, 'campuses' => $user?->campuses()->pluck('code')->all() ?? [], 'successful' => $success, 'logged_in_at' => now()]);

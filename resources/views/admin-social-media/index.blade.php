@@ -7,7 +7,7 @@
 </a>
 @foreach([\App\ContentStatus::Done, \App\ContentStatus::Scheduled, \App\ContentStatus::Uploaded] as $status)
 <a class="summary-card {{ request('status') === $status->value ? 'active' : '' }}" href="{{ route('admin-social-media.index', ['status' => $status->value]) }}">
-<span>{{ $status->label() }}</span><strong>{{ $counts[$status->value] ?? 0 }}</strong>
+<x-status-badge :status="$status"/><strong>{{ $counts[$status->value] ?? 0 }}</strong>
 </a>
 @endforeach
 @if($missingUploadCount > 0)
@@ -86,7 +86,7 @@
 <td>{{ $content->platforms->pluck('name')->join(', ') }}</td>
 <td>{{ $content->publication_date?->translatedFormat('d M Y') ?? 'Belum dijadwalkan' }}</td>
 <td>
-<span class="badge primary">{{ $content->status->label() }}</span>
+<x-status-badge :status="$content->status"/>
 @if($content->status === \App\ContentStatus::Scheduled && $content->linkUploads->isEmpty())
 <span class="badge" style="background: #ffc107; color: #000;">Perlu Upload</span>
 @endif

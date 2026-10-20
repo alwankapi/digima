@@ -144,7 +144,7 @@ class PublishCalendarController extends Controller
             UserRole::ContentPlanner => $content->planner_id === $user->id,
             UserRole::AdminSocialMedia => $user->campuses()->pluck('campuses.id')->contains($content->campus_id),
             UserRole::TaskForce => $content->task_force_id === $user->id && $content->section === 'Task Force',
-            UserRole::SuperAdmin => true,
+            UserRole::SuperAdmin => false,
             default => false,
         };
 

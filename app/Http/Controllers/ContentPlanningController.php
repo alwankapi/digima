@@ -159,11 +159,43 @@ class ContentPlanningController extends Controller
     {
         $this->owns($content);
         DB::transaction(function () use ($content, $request): void {
+            $content = Content::query()->lockForUpdate()->findOrFail($content->id);
             $this->saveContent($content, $request);
+            if ($request->filled('editor_id') && (int) $request->input('editor_id') !== $content->editor_id) {
+                abort_unless($content->section === 'DIGIMA', 422);
+                $this->assign($request, $content);
+            }
             $this->log($request, 'updated', $content);
         });
 
         return redirect()->route('content-planning.show', $content)->with('success', 'Konten berhasil diperbarui.');
+    }
+
+    public function filmed(Request $request, Content $content): RedirectResponse
+    {
+        $this->owns($content);
+        DB::transaction(function () use ($request, $content): void {
+            $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
+            abort_unless($locked->section === 'DIGIMA' && $locked->status === ContentStatus::ToDo, 422);
+            $locked->update(['status' => ContentStatus::Filmed, 'is_priority' => false]);
+            $this->log($request, 'filmed', $locked);
+        });
+
+        return back()->with('success', 'Konten ditandai sudah syuting.');
+    }
+
+    public function cancel(Request $request, Content $content): RedirectResponse
+    {
+        $this->owns($content);
+        DB::transaction(function () use ($request, $content): void {
+            $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
+            if ($locked->status !== ContentStatus::Canceled) {
+                $locked->update(['status' => ContentStatus::Canceled, 'is_priority' => false]);
+                $this->log($request, 'canceled', $locked);
+            }
+        });
+
+        return back()->with('success', 'Konten dibatalkan.');
     }
 
     public function assign(Request $request, Content $content): RedirectResponse
@@ -281,7 +313,7 @@ class ContentPlanningController extends Controller
                     ],
                 ]);
             }
-            $locked->status = $decision === 'approve' ? ContentStatus::Approved : ContentStatus::Revision;
+            $locked->status = $decision === 'approve' ? ContentStatus::Done : ContentStatus::Revision;
             $locked->revision_notes = $decision === 'revise' ? $request->validated('revision_notes') : null;
             if ($decision === 'revise') {
                 $locked->production_uploaded = false;

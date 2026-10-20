@@ -17,7 +17,9 @@ class PublicationSchedule
         return DB::transaction(function () use ($content, $actor, $date, $initialMarcomSchedule): bool {
             $oldDate = $content->publication_date;
             $newDate = $date ? Carbon::parse($date) : null;
-            if ($oldDate?->format('Y-m-d') === $newDate?->format('Y-m-d')) {
+            $shouldSchedule = $newDate && $content->status === ContentStatus::Done
+                && ($actor->role === UserRole::AdminSocialMedia || ($initialMarcomSchedule && $content->section === 'Marcom'));
+            if ($oldDate?->format('Y-m-d') === $newDate?->format('Y-m-d') && ! $shouldSchedule) {
                 return false;
             }
             if ($oldDate && ! $newDate) {
@@ -26,7 +28,7 @@ class PublicationSchedule
 
             $oldStatus = $content->status;
             $content->publication_date = $newDate;
-            if ($initialMarcomSchedule && ! $oldDate && $newDate && $content->section === 'Marcom' && $oldStatus === ContentStatus::Done) {
+            if ($shouldSchedule) {
                 $content->status = ContentStatus::Scheduled;
             }
             $content->save();

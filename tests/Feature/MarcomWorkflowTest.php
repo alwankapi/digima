@@ -9,8 +9,10 @@ use App\Models\ContentPillar;
 use App\Models\ContentType;
 use App\Models\Platform;
 use App\Models\User;
+use App\Notifications\EditorAssigned;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class MarcomWorkflowTest extends TestCase
@@ -42,6 +44,32 @@ class MarcomWorkflowTest extends TestCase
             'draft_date' => now()->format('Y-m-d'),
             'production_deadline' => now()->addWeek()->format('Y-m-d'),
         ], $overrides);
+    }
+
+    public function test_marcom_can_be_created_without_brief(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $data = $this->createContentData();
+        unset($data['brief']);
+        $this->actingAs($planner)->post(route('content-planning.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertDatabaseHas('contents', ['title' => 'Test Marcom', 'section' => 'Marcom', 'editor_id' => null, 'brief' => null]);
+    }
+
+    public function test_digima_edit_assigns_active_editor_and_rejects_inactive_editor(): void
+    {
+        Notification::fake();
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $editor = User::factory()->create(['role' => UserRole::Editor]);
+        $content = Content::factory()->create(['planner_id' => $planner->id, 'section' => 'DIGIMA', 'status' => ContentStatus::Filmed, 'editor_id' => null]);
+        $data = $this->createContentData(['section' => 'DIGIMA', 'editor_id' => $editor->id]);
+        $this->actingAs($planner)->patch(route('content-planning.update', $content), $data)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($editor->id, $content->fresh()->editor_id);
+        $this->assertSame(ContentStatus::OnProgress, $content->fresh()->status);
+        Notification::assertSentTo($editor, EditorAssigned::class);
+        $inactive = User::factory()->create(['role' => UserRole::Editor, 'is_active' => false]);
+        $data['editor_id'] = $inactive->id;
+        $this->patch(route('content-planning.update', $content), $data)->assertStatus(422);
+        $this->assertSame($editor->id, $content->fresh()->editor_id);
     }
 
     public function test_marcom_asset_and_editor_validation_on_create_and_update(): void

@@ -11,7 +11,7 @@ class EnsureActiveUser
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->is_active || ! $request->user()?->role) {
+        if ($request->user()?->archived_at || ! $request->user()?->is_active || ! $request->user()?->role) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

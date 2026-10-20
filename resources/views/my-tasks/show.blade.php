@@ -2,11 +2,11 @@
 @section('description', 'Detail tugas produksi konten yang ditugaskan kepada Anda.')
 @section('content')
 <div class="page-actions">
-    <a class="btn" href="{{ route('my-tasks.index') }}">← Kembali</a>
+    <a class="btn" href="{{ route('my-tasks.index') }}"><x-icon name="back"/> Kembali</a>
     @if(in_array($content->status, [App\ContentStatus::OnProgress, App\ContentStatus::Revision]))
     <a class="btn btn-primary" href="{{ route('my-tasks.edit', $content) }}">Edit Produksi</a>
     @endif
-    <a class="btn" href="{{ route('my-tasks.brief-pdf', $content) }}">📄 Unduh Brief PDF</a>
+    <a class="btn" href="{{ route('my-tasks.brief-pdf', $content) }}"><x-icon name="content-planning"/> Unduh Brief PDF</a>
 </div>
 
 <section class="profile-grid">
@@ -16,7 +16,7 @@
                 <h2>{{ $content->title }}</h2>
                 <p class="small">{{ $content->content_code }}</p>
             </div>
-            <span class="badge primary">{{ $content->status->label() }}</span>
+            <x-status-badge :status="$content->status"/>
         </div>
         <dl class="panel-body">
             <div class="data-row">
@@ -48,7 +48,7 @@
             <h2>Informasi Produksi</h2>
         </div>
         <div class="panel-body">
-            <p><b>Content Planner:</b> {{ $content->planner->name }}</p>
+            <p><b>Content Planner:</b> <x-person :user="$content->planner"/></p>
             <p><b>Talent:</b> {{ $content->talent?->name ?? '—' }}</p>
             <p><b>Brief:</b><br>{{ $content->brief ?: 'Belum ada brief.' }}</p>
 

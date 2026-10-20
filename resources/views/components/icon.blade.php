@@ -9,6 +9,24 @@
 @case('activity-history')<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>@break
 @case('menu')<path d="M4 6h16M4 12h16M4 18h16"/>@break
 @case('chevron')<path d="m6 9 6 6 6-6"/>@break
+@case('priority')<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>@break
+@case('camera')<rect x="3" y="6" width="13" height="14" rx="2"/><path d="m16 10 5-3v12l-5-3M7 3h5"/>@break
+@case('progress')<path d="M20 12a8 8 0 1 1-8-8m4-1v5h5M12 8v4l3 2"/>@break
+@case('review')<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/>@break
+@case('revision')<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l3 2"/>@break
+@case('approved')<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/>@break
+@case('done')<circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>@break
+@case('publication')<path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/>@break
+@case('canceled')<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>@break
+@case('content-planning')<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4m8-4v4M8 11h8m-8 4h5"/>@break
+@case('my-tasks')<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 3h6v4H9zM8 14l2 2 6-6"/>@break
+@case('finished-content')<path d="M3 7h7l2 2h9v11H3zM8 14l3 3 5-5M3 7V4h7l2 3"/>@break
+@case('master-data')<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>@break
+@case('profile')<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>@break
+@case('plus')<path d="M12 5v14M5 12h14"/>@break
+@case('edit')<path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14z"/>@break
+@case('search')<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>@break
+@case('back')<path d="m10 5-7 7 7 7M3 12h18"/>@break
 @case('lock')<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>@break
 @default<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18M12 8h5m-5 4h5m-5 4h5"/>
 @endswitch

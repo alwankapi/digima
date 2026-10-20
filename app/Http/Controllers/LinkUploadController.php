@@ -20,7 +20,7 @@ class LinkUploadController extends Controller
 
         $validated = $request->validate([
             'platform_id' => 'required|exists:platforms,id',
-            'link' => 'required|url',
+            'link' => 'required|url:http,https|max:2048',
         ]);
 
         DB::transaction(function () use ($content, $validated, $request): void {
@@ -86,7 +86,7 @@ class LinkUploadController extends Controller
         abort_unless($linkUpload->content_id === $content->id, 404);
 
         $validated = $request->validate([
-            'link' => 'required|url',
+            'link' => 'required|url:http,https|max:2048',
         ]);
 
         DB::transaction(function () use ($linkUpload, $validated, $request, $content): void {

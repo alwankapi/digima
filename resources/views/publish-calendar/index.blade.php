@@ -9,20 +9,20 @@
         <div style="margin:20px">
             <form method="GET" class="filter-bar" style="display:flex;gap:12px;flex-wrap:wrap" id="filterForm">
                 <input type="search" name="search" placeholder="Cari konten atau kode..." value="{{ request('search') }}"
-                    style="flex:1;min-width:150px" oninput="document.getElementById('filterForm').submit()">
-                <select name="campus_id" style="min-width:150px" onchange="document.getElementById('filterForm').submit()">
+                    style="flex:1;min-width:150px">
+                <select name="campus_id" style="min-width:150px">
                     <option value="">Semua Kampus</option>
                     @foreach ($campuses as $campus)
                         <option value="{{ $campus->id }}" @selected(request('campus_id', request('campus')) == $campus->id)>{{ $campus->code }}</option>
                     @endforeach
                 </select>
-                <select name="status" style="min-width:150px" onchange="document.getElementById('filterForm').submit()">
+                <select name="status" style="min-width:150px">
                     <option value="">Semua Status</option>
                     <option value="done" @selected(request('status') === 'done')>Done</option>
                     <option value="scheduled" @selected(request('status') === 'scheduled')>Scheduled</option>
                     <option value="uploaded" @selected(request('status') === 'uploaded')>Uploaded</option>
                 </select>
-                <select name="section" style="min-width:150px" onchange="document.getElementById('filterForm').submit()">
+                <select name="section" style="min-width:150px">
                     <option value="">Semua Bagian</option>
                     <option value="DIGIMA" @selected(request('section') === 'DIGIMA')>DIGIMA</option>
                     <option value="Task Force" @selected(request('section') === 'Task Force')>Task Force</option>
@@ -50,9 +50,9 @@
                 aria-label="Legenda status publikasi">
                 <div>
                     <span>Status:</span>
-                    <span class="badge pc-status-badge pc-status-done">Done</span>
-                    <span class="badge pc-status-badge pc-status-scheduled">Scheduled</span>
-                    <span class="badge pc-status-badge pc-status-uploaded">Uploaded</span>
+                    <x-status-badge :status="\App\ContentStatus::Done"/>
+                    <x-status-badge :status="\App\ContentStatus::Scheduled"/>
+                    <x-status-badge :status="\App\ContentStatus::Uploaded"/>
                 </div>
                 <div class="actions" style="flex-wrap:wrap">
                     <a href="{{ route('publish-calendar.index', request()->except(['year', 'month'])) }}"

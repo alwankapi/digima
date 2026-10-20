@@ -1,9 +1,12 @@
 @extends('layouts.app')
 @section('description', 'Detail publikasi dan kelola link upload per platform.')
 @section('content')
+@if($content->status === \App\ContentStatus::Scheduled && $content->linkUploads->isEmpty())
+<div class="alert" role="alert"><strong>Penting: link publikasi belum diisi.</strong> Masukkan minimal satu link publikasi agar status konten menjadi Uploaded. Link platform lainnya opsional.</div>
+@endif
 <div class="page-actions">
-<a class="btn" href="{{ route('admin-social-media.index') }}">← Kembali</a>
-<button type="button" class="btn" onclick="document.getElementById('rescheduleDialog').showModal()">📅 Ubah Tanggal Publikasi</button>
+<a class="btn" href="{{ route('admin-social-media.index') }}"><x-icon name="back"/> Kembali</a>
+<button type="button" class="btn" onclick="document.getElementById('rescheduleDialog').showModal()"><x-icon name="publish-calendar"/> Ubah Tanggal Publikasi</button>
 </div>
 <section class="profile-grid">
 <article class="panel">
@@ -12,7 +15,7 @@
 <h2>{{ $content->title }}</h2>
 <p class="small">{{ $content->content_code }}</p>
 </div>
-<span class="badge primary">{{ $content->status->label() }}</span>
+<x-status-badge :status="$content->status"/>
 </div>
 <dl class="panel-body">
 <div class="data-row">
@@ -49,18 +52,18 @@
 @endif
 <div class="data-row">
 <dt>Content Planner</dt>
-<dd>{{ $content->planner->name }}</dd>
+<dd><x-person :user="$content->planner"/></dd>
 </div>
 @if($content->editor)
 <div class="data-row">
 <dt>Editor</dt>
-<dd>{{ $content->editor->name }}</dd>
+<dd><x-person :user="$content->editor"/></dd>
 </div>
 @endif
 @if($content->taskForce)
 <div class="data-row">
 <dt>Task Force</dt>
-<dd>{{ $content->taskForce->name }}</dd>
+<dd><x-person :user="$content->taskForce"/></dd>
 </div>
 @endif
 </dl>
@@ -70,7 +73,7 @@
 <h2>Link Upload</h2>
 </div>
 <div class="panel-body">
-<p style="font-size: 0.875rem; color: #6c757d; margin-bottom: 1rem;">Kelola link publikasi untuk setiap platform. Satu link per platform.</p>
+<p style="font-size: 0.875rem; color: #6c757d; margin-bottom: 1rem;">Minimal satu link publikasi wajib diisi agar status menjadi Uploaded. Link platform lainnya opsional. Satu link per platform.</p>
 @foreach($content->platforms as $platform)
 @php($linkUpload = $content->linkUploads->firstWhere('platform_id', $platform->id))
 <div style="padding: 1rem; background: #f8f9fa; border-radius: 0.375rem; margin-bottom: 1rem;">

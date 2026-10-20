@@ -1,3 +1,18 @@
+
+document.querySelectorAll('form[method="GET"].filter-grid, form[method="GET"].filter-bar').forEach(filterForm => {
+    let timer;
+    const submitFilters = () => {
+        clearTimeout(timer);
+        filterForm.requestSubmit();
+    };
+    filterForm.querySelectorAll('select, input[type="date"]').forEach(input => input.addEventListener('change', submitFilters));
+    filterForm.querySelectorAll('input[name="search"]').forEach(input => input.addEventListener('input', event => {
+        clearTimeout(timer);
+        if (!event.isComposing) timer = setTimeout(submitFilters, 500);
+    }));
+    filterForm.addEventListener('submit', () => clearTimeout(timer));
+});
+
 const form = document.getElementById('loginForm');
 const password = document.getElementById('password');
 const toggle = document.getElementById('togglePassword');

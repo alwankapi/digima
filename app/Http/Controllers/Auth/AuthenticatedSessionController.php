@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\LoginActivity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,8 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        LoginActivity::create(['user_id' => $user->id, 'user_name' => $user->name, 'role' => $user->role?->value, 'campuses' => $user->campuses()->pluck('code')->all(), 'successful' => true, 'logged_in_at' => now(), 'event' => 'logout']);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

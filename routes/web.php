@@ -32,6 +32,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('/content-planning', [ContentPlanningController::class, 'index'])->name('content-planning.index');
         Route::get('/content-planning/create', [ContentPlanningController::class, 'create'])->name('content-planning.create');
         Route::post('/content-planning', [ContentPlanningController::class, 'store'])->name('content-planning.store');
+        Route::post('/content-planning/{content}/filmed', [ContentPlanningController::class, 'filmed'])->name('content-planning.filmed');
+        Route::post('/content-planning/{content}/cancel', [ContentPlanningController::class, 'cancel'])->name('content-planning.cancel');
         Route::get('/content-planning/{content}', [ContentPlanningController::class, 'show'])->name('content-planning.show');
         Route::get('/content-planning/{content}/edit', [ContentPlanningController::class, 'edit'])->name('content-planning.edit');
         Route::patch('/content-planning/{content}', [ContentPlanningController::class, 'update'])->name('content-planning.update');
@@ -82,6 +84,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
         Route::get('/users/{user}', [UserManagementController::class, 'show'])->name('users.show');
         Route::get('/users/{user}/edit', [UserManagementController::class, 'edit'])->name('users.edit');
+        Route::delete('/users/{user}', [UserManagementController::class, 'destroy'])->name('users.destroy');
         Route::patch('/users/{user}', [UserManagementController::class, 'update'])->name('users.update');
 
         Route::get('/master-data', [MasterDataController::class, 'index'])->name('master-data.index');

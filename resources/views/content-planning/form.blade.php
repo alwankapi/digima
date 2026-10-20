@@ -61,13 +61,13 @@
 @endforeach
 </select>
 </div>
-@if(!$content->exists)
+@if(!$content->exists || ($content->section === 'DIGIMA' && in_array($content->status, [\App\ContentStatus::Filmed, \App\ContentStatus::OnProgress], true)))
 <div class="field" id="editorField">
 <label>Tugaskan Editor (opsional)</label>
 <select name="editor_id" id="editorSelect">
 <option value="">Belum ditugaskan</option>
 @foreach($editors as $editor)
-<option value="{{ $editor->id }}" @selected(old('editor_id') == $editor->id) @disabled($editor->status?->value === 'working')>
+<option value="{{ $editor->id }}" @selected(old('editor_id', $content->editor_id) == $editor->id) @disabled(!$content->exists && $editor->status?->value === 'working')>
 {{ $editor->name }} — {{ $editor->status?->label() ?? 'N/A' }}
 </option>
 @endforeach
@@ -88,6 +88,7 @@
 <label>Tanggal Publikasi</label>
 <input type="date" name="publication_date" value="{{ old('publication_date', $content->publication_date?->format('Y-m-d')) }}">
 </div>
+@if($content->status === \App\ContentStatus::ToDo)
 <div class="field">
 <input type="hidden" name="is_priority" value="0">
 <label class="form-check" for="is_priority">
@@ -96,6 +97,7 @@
 <small id="priority-help" class="check-help">Hanya berlaku ketika status masih To Do.</small>
 </label>
 </div>
+@endif
 <div class="field full">
 <label>Platform</label>
 <div class="checkbox-grid">
@@ -142,7 +144,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (marcom) editorSelect.value = '';
         }
         document.querySelector('[name="asset_link"]').required = marcom;
-        document.querySelector('[name="brief"]').required = marcom;
+        ['brief', 'reference_links', 'production_notes', 'talent_id'].forEach(function(name) {
+            const input = document.querySelector('[name="' + name + '"]');
+            input.closest('.field').hidden = marcom;
+            input.disabled = marcom;
+        });
         ['draft_date', 'production_deadline'].forEach(function(name) {
             const input = document.querySelector('[name="' + name + '"]');
             input.required = !marcom;

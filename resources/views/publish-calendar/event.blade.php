@@ -7,5 +7,5 @@
 <span class="pc-code">{{ $content->content_code }}</span>
 <span class="pc-title">{{ $content->title }}</span>
 <span class="pc-campus">{{ $content->campus?->code ?? '—' }}</span>
-<span class="badge pc-status-badge">{{ $content->status->label() }}</span>
+<x-status-badge :status="$content->status"/>
 </a>

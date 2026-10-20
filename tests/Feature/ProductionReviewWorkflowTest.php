@@ -64,7 +64,7 @@ class ProductionReviewWorkflowTest extends TestCase
         $this->actingAs($content->planner)->post(route('content-planning.review.decision', $content), [
             'decision' => 'approve', 'revision_notes' => '', 'review_timestamp' => '',
         ])->assertSessionHasNoErrors()->assertRedirect();
-        $this->assertSame(ContentStatus::Approved, $content->fresh()->status);
+        $this->assertSame(ContentStatus::Done, $content->fresh()->status);
         $this->assertSame($content->asset_link, $content->fresh()->asset_link);
         $history = $content->reviewHistory()->whereIn('action', ['approved_content', 'requested_revision'])->get();
         $this->assertCount(2, $history);

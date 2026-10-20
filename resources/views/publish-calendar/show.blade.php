@@ -4,7 +4,7 @@
 <div class="page-actions"><a class="btn" href="{{ route('publish-calendar.index') }}">Kembali ke Calendar</a></div>
 <section class="profile-grid calendar-detail">
 <article class="panel">
-<div class="panel-head"><div><h2>{{ $content->title }}</h2><p class="small muted">{{ $content->content_code }}</p></div><span class="badge primary">{{ $content->status->label() }}</span></div>
+<div class="panel-head"><div><h2>{{ $content->title }}</h2><p class="small muted">{{ $content->content_code }}</p></div><x-status-badge :status="$content->status"/></div>
 <dl class="panel-body">
 @foreach(['Kampus' => $content->campus?->code, 'Bagian' => $content->section, 'Content Pillar' => $content->pillar?->name, 'Jenis Konten' => $content->type?->name, 'Platform' => $content->platforms->pluck('name')->join(', ')] as $label => $value)
 <div class="data-row"><dt>{{ $label }}</dt><dd>{{ $value ?: '—' }}</dd></div>
@@ -34,7 +34,7 @@
 <article class="activity-entry"><div class="activity-heading"><strong>{{ $activity->action }}</strong><time>{{ $activity->created_at->translatedFormat('d M Y H:i') }}</time></div>
 <p>{{ $activity->properties['description'] ?? '—' }}</p>
 @if(array_key_exists('new_date', $activity->properties ?? []))<p>{{ $activity->properties['old_date'] ?? '—' }} sampai {{ $activity->properties['new_date'] ?? '—' }}</p>@endif
-<p class="small muted">Oleh {{ $activity->actor?->name ?? '—' }}</p></article>
+<p class="small muted">Oleh {{ $activity->actor?->name ?? '—' }} <x-role-badge :role="$activity->actor?->role"/></p></article>
 @empty
 <p class="empty-state">Belum ada riwayat aktivitas.</p>
 @endforelse

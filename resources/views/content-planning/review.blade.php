@@ -45,11 +45,9 @@
                             <strong>{{ $content->title }}</strong>
                             <br><span class="small">{{ $content->campus->code }} · {{ $content->type->name }}</span>
                         </td>
-                        <td>{{ $content->editor?->name ?? '—' }}</td>
+                        <td><x-person :user="$content->editor" fallback="—"/></td>
                         <td>
-                            <span class="badge {{ $content->status === App\ContentStatus::ForReview ? 'primary' : 'warning' }}">
-                                {{ $content->status->label() }}
-                            </span>
+                            <x-status-badge :status="$content->status"/>
                         </td>
                         <td>
                             <a class="btn btn-sm" href="{{ route('content-planning.review.show', $content) }}">Review</a>

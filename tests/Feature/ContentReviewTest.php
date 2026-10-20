@@ -70,7 +70,7 @@ class ContentReviewTest extends TestCase
         ])->assertRedirect(route('content-planning.review'));
 
         $content->refresh();
-        $this->assertSame(ContentStatus::Approved, $content->status);
+        $this->assertSame(ContentStatus::Done, $content->status);
         $this->assertNull($content->revision_notes);
         $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $editor->id,
