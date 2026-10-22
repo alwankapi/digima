@@ -33,13 +33,13 @@
                 <div class="space-y-2">
                     <label class="block text-sm font-semibold text-slate-700">Kampus <span
                             class="text-red-500">*</span></label>
-                    <select name="campus_id" required
+                    <x-campus-select :campuses="$campuses"><select name="campus_id" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Pilih kampus</option>
                         @foreach ($campuses as $campus)
                             <option value="{{ $campus->id }}" @selected(old('campus_id') == $campus->id)>{{ $campus->code }}</option>
                         @endforeach
-                    </select>
+                    </select></x-campus-select>
                     @error('campus_id')
                         <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span>
                     @enderror

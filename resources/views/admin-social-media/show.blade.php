@@ -23,7 +23,7 @@
 <dl class="px-6 py-4 space-y-4">
 <div>
 <dt class="text-sm font-semibold text-slate-700">Kampus & Bagian</dt>
-<dd class="text-sm text-slate-600 mt-1">{{ $content->campus->code }} · {{ $content->section }}</dd>
+<dd class="text-sm text-slate-600 mt-1"><x-campus-label :campus="$content->campus" size="lg" /> · {{ $content->section }}</dd>
 </div>
 <div>
 <dt class="text-sm font-semibold text-slate-700">Content Pillar & Jenis</dt>

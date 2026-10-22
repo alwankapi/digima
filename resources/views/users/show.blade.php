@@ -46,7 +46,11 @@
                 <div class="flex justify-between py-2 border-b border-gray-100">
                     <dt class="text-sm font-semibold text-slate-700">Akses Kampus</dt>
                     <dd class="text-sm text-slate-900">
-                        {{ $managedUser->role === \App\UserRole::AdminSocialMedia ? ($managedUser->campuses->pluck('code')->join(', ') ?: 'Belum diatur') : 'Lintas kampus sesuai peran' }}
+                        @if ($managedUser->role === \App\UserRole::AdminSocialMedia)
+<x-campus-labels :campuses="$managedUser->campuses" />
+@else
+Lintas kampus sesuai peran
+@endif
                     </dd>
                 </div>
             </dl>

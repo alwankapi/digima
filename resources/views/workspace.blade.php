@@ -84,7 +84,7 @@
                                         <tr>
                                             <td><a href="{{ route('content-planning.show', $content->id) }}"
                                                     class="text-blue-600">{{ Str::limit($content->title, 35) }}</a></td>
-                                            <td>{{ $content->campus->code ?? '—' }}</td>
+                                            <td><x-campus-label :campus="$content->campus" size="sm" /></td>
                                             <td>{{ $content->pillar->name ?? '—' }}</td>
                                             <td><span class="badge-status">{{ $content->status->label() }}</span></td>
                                             <td>{{ $content->production_deadline?->format('d M Y') ?? '—' }}</td>
@@ -107,7 +107,10 @@
     @elseif($page === 'activity-history')
         <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
             <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h2 class="text-xl font-bold text-slate-900">Aktivitas Login / Logout</h2>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Aktivitas Login / Logout</h2>
+                    <p class="mt-1 text-sm text-slate-500">Riwayat akses pengguna, role, dan status login/logout.</p>
+                </div>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">{{ $activities->total() }} aktivitas</span>
             </div>
             <div class="overflow-x-auto">
@@ -125,11 +128,21 @@
                     <tbody class="divide-y divide-gray-200">
                         @forelse($activities as $activity)
                             <tr class="hover:bg-gray-50">
-                                <td class="px-6 py-4 text-slate-900">{{ $activity->user_name }}</td>
-                                <td class="px-6 py-4 text-slate-900">{{ \App\UserRole::tryFrom($activity->role ?? '')?->label() ?? '—' }}</td>
-                                <td class="px-6 py-4 text-slate-900">{{ implode(', ', $activity->campuses ?? []) ?: '—' }}</td>
-                                <td class="px-6 py-4 text-slate-900">{{ $activity->logged_in_at->format('d/m/Y H:i:s') }}</td>
-                                <td class="px-6 py-4 text-slate-900">{{ $activity->event === 'logout' ? 'Logout' : 'Login' }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700" aria-hidden="true">{{ collect(explode(' ', trim($activity->user_name ?? '')))->filter()->take(2)->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') ?: '?' }}</span>
+                                        <span class="text-sm font-semibold text-slate-900">{{ $activity->user_name ?: 'Pengguna tidak tersedia' }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4"><x-role-badge :role="\App\UserRole::tryFrom($activity->role ?? '')" /></td>
+                                <td class="px-6 py-4 text-sm text-slate-600">{{ implode(', ', $activity->campuses ?? []) ?: '—' }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $activity->logged_in_at->format('d/m/Y H:i:s') }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold {{ $activity->event === 'logout' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800' }}">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                                        {{ $activity->event === 'logout' ? 'Logout' : 'Login' }}
+                                    </span>
+                                </td>
                                 <td class="px-6 py-4">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $activity->successful ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">{{ $activity->successful ? 'Berhasil' : 'Gagal' }}</span>
                                 </td>

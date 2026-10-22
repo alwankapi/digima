@@ -31,7 +31,7 @@
                 @endforeach
             </nav>
 
-            <form method="GET" class="grid grid-cols-1 md:grid-cols-{{ $category === 'talents' ? '4' : '3' }} gap-3">
+            <form method="GET" data-auto-filter class="grid grid-cols-1 md:grid-cols-{{ $category === 'talents' ? '4' : '3' }} gap-3">
                 <input type="hidden" name="category" value="{{ $category }}">
                 <label class="sr-only" for="search">{{ $definition['placeholder'] }}</label>
                 <input id="search" name="search" value="{{ request('search') }}"
@@ -47,9 +47,6 @@
                     </select>
                 @endif
                 <div class="flex gap-2">
-                    <button
-                        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"><x-icon
-                            name="search" /> Terapkan Filter</button>
                     <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                         href="{{ route('master-data.index', ['category' => $category]) }}">Reset Filter</a>
                 </div>
@@ -75,7 +72,7 @@
                             <td class="px-6 py-4"><strong class="text-slate-900">{{ $record->name }}</strong></td>
                             @if ($category === 'talents')
                                 <td class="px-6 py-4"><span
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">{{ $record->campus->code }}</span>
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800"><x-campus-label :campus="$record->campus" size="sm" /></span>
                                 </td>
                             @endif
                             <td class="px-6 py-4"><span class="text-slate-500">0</span></td>

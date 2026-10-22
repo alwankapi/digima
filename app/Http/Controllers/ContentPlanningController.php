@@ -19,7 +19,6 @@ use App\Notifications\ContentRevisionRequested;
 use App\Notifications\EditorAssigned;
 use App\PublicationSchedule;
 use App\UserRole;
-use App\UserStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,8 +29,9 @@ class ContentPlanningController extends Controller
     public function index(Request $request): View
     {
         $query = Content::query()->with(['campus', 'pillar', 'type', 'planner', 'editor', 'platforms'])->where('planner_id', $request->user()->id)->latest();
-        if ($search = trim($request->string('search')->toString())) {
-            $query->where('title', 'like', "%{$search}%");
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
+            $query->whereLike('title', "%{$search}%");
         }
         if ($request->integer('campus') > 0) {
             $query->where('campus_id', $request->integer('campus'));
@@ -85,9 +85,9 @@ class ContentPlanningController extends Controller
         if ($editorId && $section !== 'Marcom') {
             $editor = User::find($editorId);
             abort_unless(
-                $editor && $editor->role === UserRole::Editor && $editor->is_active && $editor->status === UserStatus::Idle,
+                $editor && $editor->role === UserRole::Editor && $editor->is_active,
                 422,
-                'Editor yang dipilih tidak valid, tidak aktif, atau sedang dalam status working.'
+                'Hanya akun Editor aktif yang dapat ditugaskan.'
             );
         }
 
@@ -250,8 +250,9 @@ class ContentPlanningController extends Controller
             ->whereIn('status', [ContentStatus::ForReview, ContentStatus::Revision])
             ->latest();
 
-        if ($search = trim($request->string('search')->toString())) {
-            $query->where('title', 'like', "%{$search}%");
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
+            $query->whereLike('title', "%{$search}%");
         }
 
         return view('content-planning.review', [

@@ -14,7 +14,7 @@
     <div class="mb-6">
         <div class="bg-blue-50 text-blue-800 px-4 py-2 font-bold mb-3 border-l-4 border-blue-800">Informasi Konten</div>
         <div class="space-y-2">
-            <div class="flex"><div class="font-bold w-2/5 py-1">Kampus</div><div class="w-3/5 py-1">{{ $content->campus->name }} ({{ $content->campus->code }})</div></div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Kampus</div><div class="w-3/5 py-1"><x-campus-label :campus="$content->campus" :full-name="true" :pdf="true" /></div></div>
             <div class="flex"><div class="font-bold w-2/5 py-1">Bagian</div><div class="w-3/5 py-1">{{ $content->section }}</div></div>
             <div class="flex"><div class="font-bold w-2/5 py-1">Content Pillar</div><div class="w-3/5 py-1">{{ $content->pillar->name }}</div></div>
             <div class="flex"><div class="font-bold w-2/5 py-1">Jenis Konten</div><div class="w-3/5 py-1">{{ $content->type->name }}</div></div>

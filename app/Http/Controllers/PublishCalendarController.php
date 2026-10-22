@@ -96,10 +96,11 @@ class PublishCalendarController extends Controller
         }
 
         // Search
-        if ($search = trim($request->string('search')->toString())) {
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
             $query->where(function ($q) use ($search): void {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('content_code', 'like', "%{$search}%");
+                $q->whereLike('title', "%{$search}%")
+                    ->orWhereLike('content_code', "%{$search}%");
             });
         }
 

@@ -161,7 +161,7 @@
             </main>
         </div>
         <dialog
-            class="border border-gray-200 rounded-xl max-w-[430px] w-[calc(100%-32px)] p-6 text-slate-900 shadow-lg backdrop:bg-blue-950/40"
+            class="fixed inset-0 m-auto border border-gray-200 rounded-xl max-w-[430px] w-[calc(100%-32px)] p-6 text-slate-900 shadow-lg backdrop:bg-blue-950/40"
             id="logoutDialog" aria-labelledby="logoutTitle">
             <h2 class="text-[19px] mb-2.5" id="logoutTitle">Keluar dari DIGIMA?</h2>
             <p class="my-1 text-slate-600">Sesi Anda akan diakhiri. Masuk kembali untuk melanjutkan pekerjaan.</p>

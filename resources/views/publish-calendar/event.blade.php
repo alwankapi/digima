@@ -19,7 +19,7 @@
     <span class="text-xs font-mono text-slate-500 block mb-0.5">{{ $content->content_code }}</span>
     <span class="text-xs font-semibold text-slate-900 block mb-1 line-clamp-1">{{ $content->title }}</span>
     <div class="flex items-center justify-between gap-1">
-        <span class="text-xs text-slate-600 truncate">{{ $content->campus?->code ?? '—' }}</span>
+        <span class="text-xs text-slate-600 truncate"><x-campus-label :campus="$content->campus" size="xs" /></span>
         <x-status-badge :status="$content->status" />
     </div>
 </a>

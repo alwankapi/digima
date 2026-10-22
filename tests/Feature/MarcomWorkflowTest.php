@@ -11,6 +11,7 @@ use App\Models\Platform;
 use App\Models\User;
 use App\Notifications\EditorAssigned;
 use App\UserRole;
+use App\UserStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -44,6 +45,52 @@ class MarcomWorkflowTest extends TestCase
             'draft_date' => now()->format('Y-m-d'),
             'production_deadline' => now()->addWeek()->format('Y-m-d'),
         ], $overrides);
+    }
+
+    public function test_planner_can_create_multiple_tasks_for_an_editor_with_existing_work(): void
+    {
+        Notification::fake();
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $editor = User::factory()->create(['role' => UserRole::Editor, 'status' => UserStatus::Working]);
+        $existing = Content::factory()->create([
+            'planner_id' => $planner->id,
+            'editor_id' => $editor->id,
+            'section' => 'DIGIMA',
+            'status' => ContentStatus::OnProgress,
+        ]);
+        $data = $this->createContentData(['section' => 'DIGIMA', 'editor_id' => $editor->id]);
+
+        $this->actingAs($planner)->get(route('content-planning.create'))
+            ->assertOk()->assertSee($editor->name)->assertDontSee('Working')->assertDontSee('Idle');
+
+        foreach (['Tugas tambahan pertama', 'Tugas tambahan kedua'] as $title) {
+            $this->post(route('content-planning.store'), array_replace($data, ['title' => $title]))
+                ->assertSessionHasNoErrors()->assertRedirect(route('content-planning.index'));
+            $this->assertDatabaseHas('contents', [
+                'title' => $title,
+                'editor_id' => $editor->id,
+                'planner_id' => $planner->id,
+                'status' => ContentStatus::OnProgress->value,
+            ]);
+        }
+
+        $this->assertSame($editor->id, $existing->fresh()->editor_id);
+        $this->assertSame(3, Content::where('editor_id', $editor->id)->count());
+        Notification::assertSentToTimes($editor, EditorAssigned::class, 2);
+    }
+
+    public function test_creation_rejects_inactive_editors_and_non_editor_accounts(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $inactive = User::factory()->create(['role' => UserRole::Editor, 'is_active' => false]);
+        $data = $this->createContentData(['section' => 'DIGIMA']);
+
+        foreach ([$inactive, $planner] as $invalidEditor) {
+            $this->actingAs($planner)->post(route('content-planning.store'), array_replace($data, ['editor_id' => $invalidEditor->id]))
+                ->assertUnprocessable();
+        }
+
+        $this->assertDatabaseCount('contents', 0);
     }
 
     public function test_marcom_can_be_created_without_brief(): void

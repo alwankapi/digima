@@ -25,7 +25,7 @@
 <p class="text-sm text-slate-500 mt-1">{{ $contents->total() }} konten sesuai kriteria saat ini.</p>
 </div>
 <div class="p-6">
-<form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+<form method="GET" data-auto-filter class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
 <input name="search" value="{{ request('search') }}" placeholder="Cari tema konten..." aria-label="Cari tema konten" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
 <select name="campus" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
 <option value="">Semua kampus</option>
@@ -57,7 +57,6 @@
 <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
 @endforeach
 </select>
-<button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">Filter</button>
 </form>
 @if($contents->isEmpty())
 <p class="text-center py-12 text-slate-600">Belum ada konten publikasi untuk kampus yang ditugaskan kepada Anda.</p>
@@ -83,7 +82,7 @@
 <tr class="hover:bg-gray-50 transition-colors">
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->content_code }}</td>
 <td class="px-6 py-4"><strong class="text-slate-900">{{ $content->title }}</strong></td>
-<td class="px-6 py-4 text-sm text-slate-600">{{ $content->campus->code }}</td>
+<td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->section }}</td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? 'Belum dipilih' }}</td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? 'Belum dipilih' }}</td>

@@ -28,7 +28,7 @@
             <p class="text-sm text-slate-500 mt-1">{{ $contents->total() }} konten sesuai kriteria saat ini.</p>
         </div>
         <div class="p-6">
-            <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+            <form method="GET" data-auto-filter class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
                 <input name="search" value="{{ request('search') }}" placeholder="Cari tema konten..."
                     aria-label="Cari tema konten"
                     class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
@@ -61,10 +61,6 @@
                     @endforeach
                 </select>
                 <div class="flex gap-3 col-span-full">
-                    <button
-                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">
-                        <x-icon name="search" /> Terapkan Filter
-                    </button>
                     <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                         href="{{ route('content-planning.index') }}">Reset</a>
                 </div>
@@ -103,7 +99,7 @@
                                     <small class="block text-slate-500 mt-1">{{ $content->content_code }}</small>
                                 </a>
                             </td>
-                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->campus->code }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
                             <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar->name }}</td>
                             <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type->name }}</td>
                             <td class="px-6 py-4 text-sm text-slate-600">

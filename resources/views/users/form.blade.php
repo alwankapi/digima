@@ -76,14 +76,14 @@
                 <!-- Akses Kampus -->
                 <div class="space-y-2" data-campus-field>
                     <label for="campuses" class="block text-sm font-semibold text-slate-700">Akses Kampus</label>
-                    <select id="campuses" name="campuses[]" multiple size="3"
+                    <x-campus-select :campuses="$campuses"><select id="campuses" name="campuses[]" multiple size="3"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         @foreach ($campuses as $campus)
                             <option value="{{ $campus->id }}" @selected(in_array($campus->id, old('campuses', $managedUser->campuses->modelKeys())))>
                                 {{ $campus->code }} — {{ $campus->name }}
                             </option>
                         @endforeach
-                    </select>
+                    </select></x-campus-select>
                     <small class="text-xs text-slate-500">Wajib untuk Admin Social Media.</small>
                     @error('campuses')
                         <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span>

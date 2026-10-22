@@ -39,9 +39,9 @@ class MasterDataController extends Controller
         $search = trim($request->string('search')->toString());
         if ($search !== '') {
             $records->where(function ($query) use ($search, $category): void {
-                $query->where('name', 'like', "%{$search}%");
+                $query->whereLike('name', "%{$search}%");
                 if ($category === 'talents') {
-                    $query->orWhereHas('campus', fn ($campusQuery) => $campusQuery->where('code', 'like', "%{$search}%"));
+                    $query->orWhereHas('campus', fn ($campusQuery) => $campusQuery->whereLike('code', "%{$search}%"));
                 }
             });
         }

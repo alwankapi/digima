@@ -15,12 +15,10 @@
             <p class="text-sm text-slate-500 mt-1">Konten dengan status For Review dan Revision milik Anda.</p>
         </div>
         <div class="p-6">
-            <form method="GET" class="flex gap-3 mb-6">
+            <form method="GET" data-auto-filter class="flex gap-3 mb-6">
                 <input name="search" value="{{ request('search') }}" placeholder="Cari tema konten..."
                     aria-label="Cari tema konten"
                     class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                <button type="submit"
-                    class="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">Cari</button>
             </form>
 
             @if ($contents->isEmpty())
@@ -50,7 +48,7 @@
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->content_code }}</td>
                                     <td class="px-6 py-4">
                                         <strong class="text-slate-900">{{ $content->title }}</strong>
-                                        <br><span class="text-sm text-slate-500">{{ $content->campus->code }} ·
+                                        <br><span class="text-sm text-slate-500"><x-campus-label :campus="$content->campus" size="sm" /> ·
                                             {{ $content->type->name }}</span>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-slate-600"><x-person :user="$content->editor"

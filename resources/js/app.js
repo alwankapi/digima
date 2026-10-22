@@ -1,5 +1,5 @@
 
-document.querySelectorAll('form[method="GET"].filter-grid, form[method="GET"].filter-bar').forEach(filterForm => {
+document.querySelectorAll('form[data-auto-filter]').forEach(filterForm => {
     let timer;
     const submitFilters = () => {
         clearTimeout(timer);
@@ -11,6 +11,19 @@ document.querySelectorAll('form[method="GET"].filter-grid, form[method="GET"].fi
         if (!event.isComposing) timer = setTimeout(submitFilters, 500);
     }));
     filterForm.addEventListener('submit', () => clearTimeout(timer));
+});
+
+document.querySelectorAll('[data-campus-select]').forEach(container => {
+    const select = container.querySelector('select');
+    const updateCampusPreview = () => {
+        const selectedIds = Array.from(select.selectedOptions, option => option.value).filter(Boolean);
+        container.querySelectorAll('[data-campus-id]').forEach(label => {
+            label.hidden = selectedIds.length > 0 && !selectedIds.includes(label.dataset.campusId);
+        });
+    };
+    select.classList.add('w-full');
+    select.addEventListener('change', updateCampusPreview);
+    updateCampusPreview();
 });
 
 const form = document.getElementById('loginForm');

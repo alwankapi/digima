@@ -174,7 +174,7 @@
                                     <td class="px-6 py-4">
                                         <span
                                             class="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
-                                            {{ $content->campus->code ?? '—' }}
+                                            <x-campus-label :campus="$content->campus" size="sm" />
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar->name ?? '—' }}</td>

@@ -19,7 +19,13 @@
                 @foreach (['Kampus' => $content->campus?->code, 'Bagian' => $content->section, 'Content Pillar' => $content->pillar?->name, 'Jenis Konten' => $content->type?->name, 'Platform' => $content->platforms->pluck('name')->join(', ')] as $label => $value)
                     <div class="flex justify-between py-2 border-b border-gray-100">
                         <dt class="text-sm font-semibold text-slate-700">{{ $label }}</dt>
-                        <dd class="text-sm text-slate-900">{{ $value ?: '—' }}</dd>
+                        <dd class="text-sm text-slate-900">
+                            @if ($label === 'Kampus')
+                                <x-campus-label :campus="$content->campus" size="lg" />
+                            @else
+                                {{ $value ?: '—' }}
+                            @endif
+                        </dd>
                     </div>
                 @endforeach
                 <div class="flex justify-between py-2 border-b border-gray-100">

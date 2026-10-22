@@ -30,7 +30,7 @@
             </div>
         </div>
         <div class="p-6">
-            <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mb-6">
+            <form method="GET" data-auto-filter class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mb-6">
                 <label class="sr-only" for="search">Cari pengguna</label>
                 <input id="search" name="search" value="{{ request('search') }}"
                     placeholder="Cari nama atau email pengguna..."
@@ -55,10 +55,6 @@
                     <option value="Rankpillar" @selected(request('affiliation') === 'Rankpillar')>Rankpillar</option>
                 </select>
                 <div class="flex gap-2">
-                    <button
-                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 text-xs py-2 border border-blue-500 text-blue-500 rounded-lg font-semibold hover:bg-blue-100 transition-colors">
-                        Terapkan Filter
-                    </button>
                     <a class="px-4 text-xs py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                         href="{{ route('users.index') }}">Reset</a>
                 </div>
@@ -102,7 +98,11 @@
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-slate-600">
-                                    {{ $managedUser->role === \App\UserRole::AdminSocialMedia ? ($managedUser->campuses->pluck('code')->join(', ') ?: 'Belum diatur') : 'Lintas kampus' }}
+                                    @if ($managedUser->role === \App\UserRole::AdminSocialMedia)
+<x-campus-labels :campuses="$managedUser->campuses" />
+@else
+Lintas kampus
+@endif
                                 </td>
                                 <td class="px-6 py-4 text-sm text-slate-600">{{ $managedUser->affiliation ?? '—' }}</td>
                                 <td class="px-6 py-4">

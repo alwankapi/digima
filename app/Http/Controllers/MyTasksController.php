@@ -23,8 +23,9 @@ class MyTasksController extends Controller
             ->where('section', '!=', 'Marcom')
             ->latest();
 
-        if ($search = trim($request->string('search')->toString())) {
-            $query->where('title', 'like', "%{$search}%");
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
+            $query->whereLike('title', "%{$search}%");
         }
 
         if ($status = ContentStatus::tryFrom($request->string('status')->toString())) {

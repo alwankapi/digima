@@ -28,8 +28,9 @@ class AdminSocialMediaController extends Controller
             ])
             ->latest();
 
-        if ($search = trim($request->string('search')->toString())) {
-            $query->where('title', 'like', "%{$search}%");
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
+            $query->whereLike('title', "%{$search}%");
         }
 
         if ($request->integer('campus') > 0 && $authorizedCampusIds->contains($request->integer('campus'))) {

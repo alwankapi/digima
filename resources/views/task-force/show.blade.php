@@ -24,7 +24,7 @@
             <dl class="p-6 space-y-4">
                 <div class="flex justify-between py-2 border-b border-gray-100">
                     <dt class="text-sm font-semibold text-slate-700">Kampus & Bagian</dt>
-                    <dd class="text-sm text-slate-900">{{ $content->campus->code }} · {{ $content->section }}</dd>
+                    <dd class="text-sm text-slate-900"><x-campus-label :campus="$content->campus" size="lg" /> · {{ $content->section }}</dd>
                 </div>
                 <div class="flex justify-between py-2 border-b border-gray-100">
                     <dt class="text-sm font-semibold text-slate-700">Content Pillar & Jenis</dt>

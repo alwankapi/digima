@@ -23,7 +23,7 @@ class UserManagementController extends Controller
         $campusId = $request->integer('campus');
         $affiliation = $request->string('affiliation')->toString();
         if ($search !== '') {
-            $query->where(fn ($builder) => $builder->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+            $query->where(fn ($builder) => $builder->whereLike('name', "%{$search}%")->orWhereLike('email', "%{$search}%"));
         }
         if ($role !== null) {
             $query->where('role', $role);

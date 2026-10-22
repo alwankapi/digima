@@ -22,12 +22,12 @@
 @if($category === 'talents')
 <div class="space-y-2">
 <label for="campus_id" class="block text-sm font-semibold text-slate-700">Kampus</label>
-<select id="campus_id" name="campus_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 {{ $errors->has('campus_id') ? 'border-red-500' : '' }}">
+<x-campus-select :campuses="$campuses"><select id="campus_id" name="campus_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 {{ $errors->has('campus_id') ? 'border-red-500' : '' }}">
 <option value="">Pilih kampus</option>
 @foreach($campuses as $campus)
 <option value="{{ $campus->id }}" @selected((string) old('campus_id', $record->campus_id) === (string) $campus->id)>{{ $campus->code }} — {{ $campus->name }}</option>
 @endforeach
-</select>
+</select></x-campus-select>
 @error('campus_id')
 <span class="text-sm text-red-600">{{ $message }}</span>
 @enderror

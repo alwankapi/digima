@@ -24,8 +24,9 @@ class TaskForceController extends Controller
             ->where('section', 'Task Force')
             ->latest();
 
-        if ($search = trim($request->string('search')->toString())) {
-            $query->where('title', 'like', "%{$search}%");
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
+            $query->whereLike('title', "%{$search}%");
         }
 
         if ($request->integer('campus') > 0) {
