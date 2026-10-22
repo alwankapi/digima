@@ -1,115 +1,137 @@
 @extends('layouts.app')
 @section('description', 'Detail konten jadi dan status publikasi.')
 @section('content')
-<div class="page-actions">
-<a class="btn" href="{{ route('task-force.index') }}"><x-icon name="back"/> Kembali</a>
-<button type="button" class="btn" onclick="document.getElementById('rescheduleDialog').showModal()"><x-icon name="publish-calendar"/> Ubah Tanggal Publikasi</button>
-</div>
-<section class="profile-grid">
-<article class="panel">
-<div class="panel-head">
-<div>
-<h2>{{ $content->title }}</h2>
-<p class="small">{{ $content->content_code }}</p>
-</div>
-<x-status-badge :status="$content->status"/>
-</div>
-<dl class="panel-body">
-<div class="data-row">
-<dt>Kampus & Bagian</dt>
-<dd>{{ $content->campus->code }} · {{ $content->section }}</dd>
-</div>
-<div class="data-row">
-<dt>Content Pillar & Jenis</dt>
-<dd>{{ $content->pillar?->name ?? 'Belum dipilih' }} · {{ $content->type?->name ?? 'Belum dipilih' }}</dd>
-</div>
-<div class="data-row">
-<dt>Platform</dt>
-<dd>{{ $content->platforms->pluck('name')->join(', ') ?: 'Belum dipilih' }}</dd>
-</div>
-<div class="data-row">
-<dt>Tanggal Publikasi</dt>
-<dd>{{ $content->publication_date->translatedFormat('d F Y') }}</dd>
-</div>
-<div class="data-row">
-<dt>Link Asset</dt>
-<dd>
-@if($content->asset_link)
-<a href="{{ $content->asset_link }}" target="_blank" rel="noopener">{{ $content->asset_link }}</a>
-@else
-—
-@endif
-</dd>
-</div>
-@if($content->task_force_notes ?? $content->brief)
-<div class="data-row">
-<dt>Catatan</dt>
-<dd style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ $content->task_force_notes ?? $content->brief }}</dd>
-</div>
-@endif
-</dl>
-</article>
-<article class="panel">
-<div class="panel-head">
-<h2>Status Publikasi</h2>
-</div>
-<div class="panel-body">
-@if($content->linkUploads->isEmpty())
-<p class="empty-state">Belum ada link upload. Admin Social Media akan menambahkan link setelah konten dipublikasikan.</p>
-@else
-<h3 style="font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem;">Link Upload</h3>
-<div style="display: grid; gap: 0.75rem;">
-@foreach($content->linkUploads as $linkUpload)
-<div style="padding: 0.75rem; background: #f8f9fa; border-radius: 0.375rem;">
-<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
-<strong style="font-size: 0.875rem;">{{ $linkUpload->platform->name }}</strong>
-<span class="badge" style="font-size: 0.75rem;">{{ $linkUpload->created_at->translatedFormat('d M Y') }}</span>
-</div>
-<a href="{{ $linkUpload->link }}" target="_blank" rel="noopener" style="font-size: 0.875rem; color: #4169E1; word-break: break-all;">{{ $linkUpload->link }}</a>
-<p style="font-size: 0.75rem; color: #6c757d; margin-top: 0.5rem;">Diupload oleh {{ $linkUpload->uploader->name }}</p>
-</div>
-@endforeach
-</div>
-@endif
-</div>
-</article>
-</section>
-@if($activities->isNotEmpty())
-<section class="panel">
-<div class="panel-head">
-<h2>Riwayat Aktivitas</h2>
-</div>
-<div class="panel-body">
-<div style="display: grid; gap: 0.75rem;">
-@foreach($activities as $activity)
-<div style="padding: 0.75rem; border-left: 3px solid #4169E1; background: #f8f9fa;">
-<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.25rem;">
-<strong style="font-size: 0.875rem;">{{ $activity->action }}</strong>
-<time style="font-size: 0.75rem; color: #6c757d;">{{ $activity->created_at->translatedFormat('d M Y H:i') }}</time>
-</div>
-<p style="font-size: 0.875rem; color: #495057;">{{ $activity->properties['description'] ?? '' }}</p>
-<p style="font-size: 0.75rem; color: #6c757d; margin-top: 0.25rem;">Oleh {{ $activity->actor->name }}</p>
-</div>
-@endforeach
-</div>
-</div>
-</section>
-@endif
+    <div class="flex flex-wrap gap-3 mb-6">
+        <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
+            href="{{ route('task-force.index') }}">
+            <x-icon name="back" /> Kembali
+        </a>
+        <button type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
+            onclick="document.getElementById('rescheduleDialog').showModal()">
+            <x-icon name="publish-calendar" /> Ubah Tanggal Publikasi
+        </button>
+    </div>
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <article class="bg-white border border-gray-200 rounded-xl shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ $content->content_code }}</p>
+                </div>
+                <x-status-badge :status="$content->status" />
+            </div>
+            <dl class="p-6 space-y-4">
+                <div class="flex justify-between py-2 border-b border-gray-100">
+                    <dt class="text-sm font-semibold text-slate-700">Kampus & Bagian</dt>
+                    <dd class="text-sm text-slate-900">{{ $content->campus->code }} · {{ $content->section }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-100">
+                    <dt class="text-sm font-semibold text-slate-700">Content Pillar & Jenis</dt>
+                    <dd class="text-sm text-slate-900">{{ $content->pillar?->name ?? 'Belum dipilih' }} ·
+                        {{ $content->type?->name ?? 'Belum dipilih' }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-100">
+                    <dt class="text-sm font-semibold text-slate-700">Platform</dt>
+                    <dd class="text-sm text-slate-900">
+                        {{ $content->platforms->pluck('name')->join(', ') ?: 'Belum dipilih' }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-100">
+                    <dt class="text-sm font-semibold text-slate-700">Tanggal Publikasi</dt>
+                    <dd class="text-sm text-slate-900">{{ $content->publication_date->translatedFormat('d F Y') }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-100">
+                    <dt class="text-sm font-semibold text-slate-700">Link Asset</dt>
+                    <dd class="text-sm">
+                        @if ($content->asset_link)
+                            <a href="{{ $content->asset_link }}" target="_blank" rel="noopener"
+                                class="text-blue-600 hover:underline break-all">{{ $content->asset_link }}</a>
+                        @else
+                            <span class="text-slate-500">—</span>
+                        @endif
+                    </dd>
+                </div>
+                @if ($content->task_force_notes ?? $content->brief)
+                    <div class="flex justify-between py-2 border-b border-gray-100">
+                        <dt class="text-sm font-semibold text-slate-700">Catatan</dt>
+                        <dd class="text-sm text-slate-900 whitespace-pre-wrap break-words">
+                            {{ $content->task_force_notes ?? $content->brief }}</dd>
+                    </div>
+                @endif
+            </dl>
+        </article>
+        <article class="bg-white border border-gray-200 rounded-xl shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-bold text-slate-900">Status Publikasi</h2>
+            </div>
+            <div class="p-6">
+                @if ($content->linkUploads->isEmpty())
+                    <div class="text-center py-16">
+                        <p class="text-slate-500">Belum ada link upload. Admin Social Media akan menambahkan link setelah
+                            konten dipublikasikan.</p>
+                    </div>
+                @else
+                    <h3 class="text-sm font-semibold text-slate-700 mb-4">Link Upload</h3>
+                    <div class="space-y-3">
+                        @foreach ($content->linkUploads as $linkUpload)
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <strong class="text-sm text-slate-900">{{ $linkUpload->platform->name }}</strong>
+                                    <span
+                                        class="text-xs px-2 py-1 bg-white border border-gray-200 rounded text-slate-600">{{ $linkUpload->created_at->translatedFormat('d M Y') }}</span>
+                                </div>
+                                <a href="{{ $linkUpload->link }}" target="_blank" rel="noopener"
+                                    class="text-sm text-blue-600 hover:underline break-all block">{{ $linkUpload->link }}</a>
+                                <p class="text-xs text-slate-500 mt-2">Diupload oleh {{ $linkUpload->uploader->name }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </article>
+    </section>
+    @if ($activities->isNotEmpty())
+        <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-bold text-slate-900">Riwayat Aktivitas</h2>
+            </div>
+            <div class="p-6">
+                <div class="space-y-3">
+                    @foreach ($activities as $activity)
+                        <div class="p-3 border-l-4 border-blue-500 bg-gray-50">
+                            <div class="flex justify-between items-start mb-1">
+                                <strong class="text-sm text-slate-900">{{ $activity->action }}</strong>
+                                <time
+                                    class="text-xs text-slate-500">{{ $activity->created_at->translatedFormat('d M Y H:i') }}</time>
+                            </div>
+                            <p class="text-sm text-slate-700">{{ $activity->properties['description'] ?? '' }}</p>
+                            <p class="text-xs text-slate-500 mt-1">Oleh {{ $activity->actor->name }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
-<dialog id="rescheduleDialog" style="border-radius:8px;border:1px solid #cbd5e1;padding:0;max-width:400px">
-<div style="padding:20px;border-bottom:1px solid #e2e8f0">
-<h2 style="margin:0;font-size:1.25rem">Ubah Tanggal Publikasi</h2>
-</div>
-<form method="POST" action="{{ route('publish-calendar.reschedule', $content) }}" style="padding:20px">
-@csrf
-<div class="field">
-<label>Tanggal Publikasi Baru</label>
-<input type="date" name="publication_date" value="{{ $content->publication_date?->format('Y-m-d') }}" required>
-</div>
-<div class="actions" style="margin-top:20px">
-<button type="button" class="btn" onclick="document.getElementById('rescheduleDialog').close()">Batal</button>
-<button type="submit" class="btn btn-primary">Simpan</button>
-</div>
-</form>
-</dialog>
+    <dialog id="rescheduleDialog" class="rounded-lg border border-gray-300 p-0 max-w-md">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-xl font-bold text-slate-900">Ubah Tanggal Publikasi</h2>
+        </div>
+        <form method="POST" action="{{ route('publish-calendar.reschedule', $content) }}" class="p-6">
+            @csrf
+            <div class="space-y-2">
+                <label class="block text-sm font-semibold text-slate-700">Tanggal Publikasi Baru</label>
+                <input type="date" name="publication_date" value="{{ $content->publication_date?->format('Y-m-d') }}"
+                    required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div class="flex items-center justify-end gap-3 mt-6">
+                <button type="button"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
+                    onclick="document.getElementById('rescheduleDialog').close()">Batal</button>
+                <button type="submit"
+                    class="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">Simpan</button>
+            </div>
+        </form>
+    </dialog>
 @endsection

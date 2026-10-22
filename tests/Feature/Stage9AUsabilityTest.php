@@ -35,7 +35,7 @@ class Stage9AUsabilityTest extends TestCase
             $user = User::factory()->create(['role' => $role]);
             $response = $this->actingAs($user)->get(route($route));
             $response->assertOk()->assertSee('href="'.route($route).'"  aria-current="page"', false)
-                ->assertSee($label)->assertSee('id="mobileMenu"', false)->assertSee(route('dashboard'));
+                ->assertSee($label)->assertSee('id="mobileMenu"', false)->assertSee(route($role->value.'.dashboard'));
             $response->assertDontSee('href="#"', false);
             if ($role !== UserRole::Editor) {
                 $response->assertSee(route('publish-calendar.index'));

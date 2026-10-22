@@ -24,7 +24,7 @@ class WorkspaceImprovementsTest extends TestCase
         $this->assertSame($planner->id, $content->fresh()->planner->id);
         $this->assertDatabaseHas('activity_logs', ['subject_id' => $planner->id, 'subject_type' => 'user', 'action' => 'archived']);
         $this->get(route('users.index'))->assertDontSee($planner->email);
-        $this->actingAs($planner->fresh())->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->actingAs($planner->fresh())->get(route('content-planner.dashboard'))->assertRedirect(route('login'));
         $this->assertGuest();
         $this->post(route('login'), ['email' => $planner->email, 'password' => 'password'])->assertSessionHasErrors('email');
         $this->assertGuest();

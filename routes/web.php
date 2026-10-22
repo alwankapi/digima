@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminSocialMediaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ContentBriefController;
 use App\Http\Controllers\ContentPlanningController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LinkUploadController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\MyTasksController;
@@ -15,13 +16,12 @@ use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
+Route::get('/', fn () => redirect()->route(auth()->check() ? auth()->user()->role->value.'.dashboard' : 'login'));
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:30,1')->name('login.store');
 });
 Route::middleware(['auth', 'active'])->group(function (): void {
-    Route::get('/dashboard', fn () => redirect()->route('workspace', ['role' => auth()->user()->role->value, 'page' => 'dashboard']))->name('dashboard');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -29,6 +29,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::delete('/notifications/read', [NotificationController::class, 'clearRead'])->name('notifications.clear');
 
     Route::prefix('/workspace/content-planner')->middleware('role:content-planner')->group(function (): void {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('content-planner.dashboard');
         Route::get('/content-planning', [ContentPlanningController::class, 'index'])->name('content-planning.index');
         Route::get('/content-planning/create', [ContentPlanningController::class, 'create'])->name('content-planning.create');
         Route::post('/content-planning', [ContentPlanningController::class, 'store'])->name('content-planning.store');
@@ -55,6 +56,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         ->name('publish-calendar.reschedule');
 
     Route::prefix('/workspace/editor')->middleware('role:editor')->group(function (): void {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('editor.dashboard');
         Route::get('/my-tasks', [MyTasksController::class, 'index'])->name('my-tasks.index');
         Route::get('/my-tasks/{content}', [MyTasksController::class, 'show'])->name('my-tasks.show');
         Route::get('/my-tasks/{content}/edit', [MyTasksController::class, 'edit'])->name('my-tasks.edit');
@@ -64,6 +66,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     });
 
     Route::prefix('/workspace/admin-social-media')->middleware('role:admin-social-media')->group(function (): void {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin-social-media.dashboard');
         Route::get('/publication', [AdminSocialMediaController::class, 'index'])->name('admin-social-media.index');
         Route::get('/publication/{content}', [AdminSocialMediaController::class, 'show'])->name('admin-social-media.show');
         Route::post('/publication/{content}/link-upload', [LinkUploadController::class, 'store'])->name('link-upload.store');
@@ -72,6 +75,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     });
 
     Route::prefix('/workspace/task-force')->middleware('role:task-force')->group(function (): void {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('task-force.dashboard');
         Route::get('/finished-content', [TaskForceController::class, 'index'])->name('task-force.index');
         Route::get('/finished-content/create', [TaskForceController::class, 'create'])->name('task-force.create');
         Route::post('/finished-content', [TaskForceController::class, 'store'])->name('task-force.store');
@@ -79,6 +83,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     });
 
     Route::prefix('/workspace/super-admin')->middleware('role:super-admin')->group(function (): void {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('super-admin.dashboard');
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
         Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');

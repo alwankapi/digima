@@ -1,7 +1,7 @@
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 <aside id="dashboardSidebar" class="dashboard-sidebar">
   <div class="mb-6">
-    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2">
+    <a href="{{ route(auth()->user()->role->value . '.dashboard') }}" class="flex items-center gap-3 px-3 py-2">
       <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-blue-600">
         <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
@@ -14,7 +14,7 @@
     @foreach($user->role->menu() as $key => $label)
       @php
         $destination = match ($key) {
-          'dashboard' => route('dashboard'),
+          'dashboard' => route(auth()->user()->role->value . '.dashboard'),
           'publication' => route('admin-social-media.index'),
           'finished-content' => route('task-force.index'),
           'my-tasks' => route('my-tasks.index'),

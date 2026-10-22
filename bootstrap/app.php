@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['active' => EnsureActiveUser::class, 'role' => EnsureRole::class]);
-        $middleware->redirectUsersTo('/dashboard');
+        $middleware->redirectUsersTo(fn (Request $request) => route($request->user()->role->value.'.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

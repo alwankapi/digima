@@ -2,220 +2,83 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Brief Konten - {{ $content->content_code }}</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'DejaVu Sans', sans-serif;
-            font-size: 11pt;
-            line-height: 1.6;
-            color: #333;
-        }
-        .header {
-            background-color: #1e40af;
-            color: white;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-        .header h1 {
-            font-size: 18pt;
-            margin-bottom: 5px;
-        }
-        .header .code {
-            font-size: 10pt;
-            opacity: 0.9;
-        }
-        .section {
-            margin-bottom: 20px;
-        }
-        .section-title {
-            background-color: #dbeafe;
-            color: #1e40af;
-            padding: 8px 12px;
-            font-weight: bold;
-            font-size: 12pt;
-            margin-bottom: 10px;
-            border-left: 4px solid #1e40af;
-        }
-        .info-grid {
-            display: table;
-            width: 100%;
-            margin-bottom: 15px;
-        }
-        .info-row {
-            display: table-row;
-        }
-        .info-label {
-            display: table-cell;
-            font-weight: bold;
-            width: 35%;
-            padding: 6px 0;
-            vertical-align: top;
-        }
-        .info-value {
-            display: table-cell;
-            padding: 6px 0;
-            vertical-align: top;
-        }
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            background-color: #1e40af;
-            color: white;
-            border-radius: 4px;
-            font-size: 10pt;
-        }
-        .badge.priority {
-            background-color: #ef4444;
-        }
-        .brief-content {
-            padding: 12px;
-            background-color: #f9fafb;
-            border: 1px solid #e5e7eb;
-            border-radius: 4px;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-        .reference-list {
-            list-style: none;
-            padding-left: 0;
-        }
-        .reference-list li {
-            padding: 4px 0;
-            word-break: break-all;
-        }
-        .footer {
-            margin-top: 30px;
-            padding-top: 15px;
-            border-top: 2px solid #e5e7eb;
-            text-align: center;
-            font-size: 9pt;
-            color: #6b7280;
-        }
-    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div class="header">
-        <h1>{{ $content->title }}</h1>
-        <div class="code">{{ $content->content_code }}</div>
+<body class="font-sans text-sm">
+    <div class="bg-blue-800 text-white p-6 mb-6">
+        <h1 class="text-2xl font-bold mb-2">{{ $content->title }}</h1>
+        <div class="text-sm opacity-90">{{ $content->content_code }}</div>
     </div>
 
-    <div class="section">
-        <div class="section-title">Informasi Konten</div>
-        <div class="info-grid">
-            <div class="info-row">
-                <div class="info-label">Kampus</div>
-                <div class="info-value">{{ $content->campus->name }} ({{ $content->campus->code }})</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">Bagian</div>
-                <div class="info-value">{{ $content->section }}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">Content Pillar</div>
-                <div class="info-value">{{ $content->pillar->name }}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">Jenis Konten</div>
-                <div class="info-value">{{ $content->type->name }}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">Platform</div>
-                <div class="info-value">{{ $content->platforms->pluck('name')->join(', ') }}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">Status</div>
-                <div class="info-value"><span class="badge">{{ $content->status->label() }}</span></div>
-            </div>
+    <div class="mb-6">
+        <div class="bg-blue-50 text-blue-800 px-4 py-2 font-bold mb-3 border-l-4 border-blue-800">Informasi Konten</div>
+        <div class="space-y-2">
+            <div class="flex"><div class="font-bold w-2/5 py-1">Kampus</div><div class="w-3/5 py-1">{{ $content->campus->name }} ({{ $content->campus->code }})</div></div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Bagian</div><div class="w-3/5 py-1">{{ $content->section }}</div></div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Content Pillar</div><div class="w-3/5 py-1">{{ $content->pillar->name }}</div></div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Jenis Konten</div><div class="w-3/5 py-1">{{ $content->type->name }}</div></div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Platform</div><div class="w-3/5 py-1">{{ $content->platforms->pluck('name')->join(', ') }}</div></div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Status</div><div class="w-3/5 py-1"><span class="inline-block px-3 py-1 bg-blue-800 text-white rounded text-xs">{{ $content->status->label() }}</span></div></div>
             @if($content->status === \App\ContentStatus::ToDo && $content->is_priority)
-            <div class="info-row">
-                <div class="info-label">Priority</div>
-                <div class="info-value"><span class="badge priority">To Do</span></div>
-            </div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Priority</div><div class="w-3/5 py-1"><span class="inline-block px-3 py-1 bg-red-600 text-white rounded text-xs">To Do</span></div></div>
             @endif
         </div>
     </div>
 
-    <div class="section">
-        <div class="section-title">Tim Produksi</div>
-        <div class="info-grid">
-            <div class="info-row">
-                <div class="info-label">Content Planner</div>
-                <div class="info-value">{{ $content->planner->name }}</div>
-            </div>
+    <div class="mb-6">
+        <div class="bg-blue-50 text-blue-800 px-4 py-2 font-bold mb-3 border-l-4 border-blue-800">Tim Produksi</div>
+        <div class="space-y-2">
+            <div class="flex"><div class="font-bold w-2/5 py-1">Content Planner</div><div class="w-3/5 py-1">{{ $content->planner->name }}</div></div>
             @if($content->editor)
-            <div class="info-row">
-                <div class="info-label">Editor</div>
-                <div class="info-value">{{ $content->editor->name }}</div>
-            </div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Editor</div><div class="w-3/5 py-1">{{ $content->editor->name }}</div></div>
             @endif
             @if($content->talent)
-            <div class="info-row">
-                <div class="info-label">Talent</div>
-                <div class="info-value">{{ $content->talent->name }}</div>
-            </div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Talent</div><div class="w-3/5 py-1">{{ $content->talent->name }}</div></div>
             @endif
         </div>
     </div>
 
-    <div class="section">
-        <div class="section-title">Jadwal</div>
-        <div class="info-grid">
-            <div class="info-row">
-                <div class="info-label">Tanggal Draft</div>
-                <div class="info-value">{{ $content->draft_date->translatedFormat('d F Y') }}</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">Deadline Produksi</div>
-                <div class="info-value">{{ $content->production_deadline->translatedFormat('d F Y') }}</div>
-            </div>
+    <div class="mb-6">
+        <div class="bg-blue-50 text-blue-800 px-4 py-2 font-bold mb-3 border-l-4 border-blue-800">Jadwal</div>
+        <div class="space-y-2">
+            <div class="flex"><div class="font-bold w-2/5 py-1">Tanggal Draft</div><div class="w-3/5 py-1">{{ $content->draft_date->translatedFormat('d F Y') }}</div></div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Deadline Produksi</div><div class="w-3/5 py-1">{{ $content->production_deadline->translatedFormat('d F Y') }}</div></div>
             @if($content->shooting_date)
-            <div class="info-row">
-                <div class="info-label">Tanggal Syuting</div>
-                <div class="info-value">{{ $content->shooting_date->translatedFormat('d F Y') }}</div>
-            </div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Tanggal Syuting</div><div class="w-3/5 py-1">{{ $content->shooting_date->translatedFormat('d F Y') }}</div></div>
             @endif
             @if($content->publication_date)
-            <div class="info-row">
-                <div class="info-label">Tanggal Publikasi</div>
-                <div class="info-value">{{ $content->publication_date->translatedFormat('d F Y') }}</div>
-            </div>
+            <div class="flex"><div class="font-bold w-2/5 py-1">Tanggal Publikasi</div><div class="w-3/5 py-1">{{ $content->publication_date->translatedFormat('d F Y') }}</div></div>
             @endif
         </div>
     </div>
 
-    <div class="section">
-        <div class="section-title">Brief Konten</div>
-        <div class="brief-content">{{ $content->brief ?: 'Belum ada brief.' }}</div>
+    <div class="mb-6">
+        <div class="bg-blue-50 text-blue-800 px-4 py-2 font-bold mb-3 border-l-4 border-blue-800">Brief Konten</div>
+        <div class="p-4 bg-gray-50 border border-gray-200 rounded whitespace-pre-wrap break-words">{{ $content->brief ?: 'Belum ada brief.' }}</div>
     </div>
 
     @if($content->reference_links && count($content->reference_links) > 0)
-    <div class="section">
-        <div class="section-title">Link Referensi</div>
-        <ul class="reference-list">
+    <div class="mb-6">
+        <div class="bg-blue-50 text-blue-800 px-4 py-2 font-bold mb-3 border-l-4 border-blue-800">Link Referensi</div>
+        <ul class="list-none space-y-1">
             @foreach($content->reference_links as $link)
-            <li>• {{ $link }}</li>
+            <li class="py-1">• {{ $link }}</li>
             @endforeach
         </ul>
     </div>
     @endif
 
     @if($content->production_notes)
-    <div class="section">
-        <div class="section-title">Catatan Produksi</div>
-        <div class="brief-content">{{ $content->production_notes }}</div>
+    <div class="mb-6">
+        <div class="bg-blue-50 text-blue-800 px-4 py-2 font-bold mb-3 border-l-4 border-blue-800">Catatan Produksi</div>
+        <div class="p-4 bg-gray-50 border border-gray-200 rounded whitespace-pre-wrap break-words">{{ $content->production_notes }}</div>
     </div>
     @endif
 
-    <div class="footer">
-        <p>DIGIMA - Digital Marketing Content Management System</p>
+    <div class="mt-8 pt-4 border-t-2 border-gray-200 text-center text-xs text-gray-500">
+        <p class="mb-1">DIGIMA - Digital Marketing Content Management System</p>
         <p>Dicetak: {{ now()->translatedFormat('d F Y H:i') }} WIB</p>
     </div>
 </body>
 </html>
-

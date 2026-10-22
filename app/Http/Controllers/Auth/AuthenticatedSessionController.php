@@ -22,7 +22,7 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        return redirect()->route('workspace', ['role' => $request->user()->role->value, 'page' => 'dashboard']);
+        return redirect()->route($request->user()->role->value.'.dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse

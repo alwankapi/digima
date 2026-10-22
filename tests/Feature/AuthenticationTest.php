@@ -29,7 +29,7 @@ class AuthenticationTest extends TestCase
     {
         foreach (UserRole::cases() as $role) {
             $user = User::factory()->create(['role' => $role]);
-            $this->post('/login', ['email' => strtoupper($user->email), 'password' => 'password'])->assertRedirect(route('workspace', ['role' => $role->value, 'page' => 'dashboard']));
+            $this->post('/login', ['email' => strtoupper($user->email), 'password' => 'password'])->assertRedirect(route($role->value.'.dashboard'));
             $this->assertAuthenticatedAs($user);
             $this->assertDatabaseHas('login_activities', ['user_id' => $user->id, 'successful' => true, 'role' => $role->value]);
             $this->post('/logout')->assertRedirect('/login');
@@ -70,7 +70,7 @@ class AuthenticationTest extends TestCase
     public function test_authenticated_user_is_logged_out_after_deactivation(): void
     {
         $user = User::factory()->create(['is_active' => false]);
-        $this->actingAs($user)->get('/dashboard')->assertRedirect('/login');
+        $this->actingAs($user)->get(route($user->role->value . '.dashboard'))->assertRedirect('/login');
         $this->assertGuest();
     }
 

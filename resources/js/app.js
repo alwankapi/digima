@@ -20,8 +20,22 @@ toggle?.addEventListener('click', () => { const visible = password.type === 'pas
 form?.addEventListener('submit', () => { const button = document.getElementById('submitButton'); button.disabled = true; button.classList.add('is-loading'); document.getElementById('buttonText').textContent = 'Memeriksa akun…'; });
 window.addEventListener('pageshow', () => { const b = document.getElementById('submitButton'); if (b) { b.disabled = false; b.classList.remove('is-loading'); document.getElementById('buttonText').textContent = 'Masuk'; } });
 const sidebar = document.getElementById('sidebar'); const shade = document.getElementById('sidebarShade'); const menu = document.getElementById('mobileMenu');
-function setSidebar(open) { sidebar?.classList.toggle('open', open); if(shade) shade.hidden = !open; menu?.setAttribute('aria-expanded', String(open)); }
-menu?.addEventListener('click', () => setSidebar(!sidebar.classList.contains('open'))); shade?.addEventListener('click', () => setSidebar(false));
+function setSidebar(open) { 
+    if(sidebar) {
+        if(open) {
+            sidebar.classList.remove('-translate-x-full');
+        } else {
+            sidebar.classList.add('-translate-x-full');
+        }
+    }
+    if(shade) shade.hidden = !open; 
+    menu?.setAttribute('aria-expanded', String(open)); 
+}
+menu?.addEventListener('click', () => {
+    const isOpen = !sidebar.classList.contains('-translate-x-full');
+    setSidebar(!isOpen);
+}); 
+shade?.addEventListener('click', () => setSidebar(false));
 const dialog = document.getElementById('logoutDialog');
 document.querySelectorAll('[data-open-logout]').forEach(b => b.addEventListener('click', () => { b.closest('details').open = false; dialog.showModal(); }));
 document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
