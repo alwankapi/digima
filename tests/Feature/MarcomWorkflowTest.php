@@ -36,6 +36,7 @@ class MarcomWorkflowTest extends TestCase
         return array_merge([
             'title' => 'Test Marcom',
             'asset_link' => 'https://example.org/marcom',
+            'publication_date' => now()->addWeek()->toDateString(),
             'brief' => 'Brief Marcom siap publikasi.',
             'campus_id' => $campus->id,
             'section' => 'Marcom',
@@ -219,15 +220,33 @@ class MarcomWorkflowTest extends TestCase
         $this->assertSame(ContentStatus::Scheduled, $content->status);
     }
 
-    public function test_marcom_without_publication_date_becomes_done(): void
+    public function test_marcom_requires_publication_date(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
-        $data = $this->createContentData();
+        $data = $this->createContentData(['publication_date' => null]);
 
-        $this->actingAs($planner)->post(route('content-planning.store'), $data);
+        $this->actingAs($planner)->post(route('content-planning.store'), $data)
+            ->assertSessionHasErrors('publication_date');
+        $this->assertDatabaseCount('contents', 0);
+    }
 
-        $content = Content::where('title', 'Test Marcom')->sole();
-        $this->assertSame(ContentStatus::Done, $content->status);
+    public function test_marcom_accepts_finished_content_without_platforms_or_production_fields(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $data = $this->createContentData(['production_notes' => 'Catatan publikasi', 'is_priority' => true]);
+        unset($data['platforms'], $data['draft_date'], $data['production_deadline']);
+
+        $this->actingAs($planner)->post(route('content-planning.store'), $data)
+            ->assertSessionHasNoErrors()->assertRedirect();
+
+        $content = Content::where('title', $data['title'])->sole();
+        $this->assertSame(ContentStatus::Scheduled, $content->status);
+        $this->assertSame($data['asset_link'], $content->asset_link);
+        $this->assertSame('Catatan publikasi', $content->production_notes);
+        $this->assertNull($content->editor_id);
+        $this->assertNull($content->brief);
+        $this->assertFalse($content->is_priority);
+        $this->assertCount(0, $content->platforms);
     }
 
     public function test_marcom_cannot_have_editor(): void

@@ -121,25 +121,23 @@
 
                 @while ($current <= $endOfCalendar)
                     <div
-                        class="bg-white p-2 min-h-[140px] border-b border-r border-gray-200 {{ $current->month !== $date->month ? 'bg-gray-50 opacity-60' : '' }} {{ $current->isToday() ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : '' }}">
-                        <div class="text-sm font-bold mb-2 {{ $current->isToday() ? 'text-blue-600' : 'text-slate-700' }}">
-                            {{ $current->day }}</div>
-                        @php $dateKey = $current->format('Y-m-d'); @endphp
+                        class="relative bg-white p-2 min-h-[140px] border-b border-r border-gray-200 {{ $current->month !== $date->month ? 'bg-gray-50 opacity-60' : '' }} {{ $current->isToday() ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : '' }}">
+                        @php
+                            $dateKey = $current->format('Y-m-d');
+                            $dayUrl = route('publish-calendar.index', array_merge(request()->only(['search', 'campus', 'campus_id', 'status', 'section']), ['date' => $dateKey]));
+                        @endphp
+                        <a href="{{ $dayUrl }}" aria-label="Lihat konten tanggal {{ $current->format('d-m-Y') }}"
+                            class="block text-sm font-bold rounded hover:underline focus:ring-2 focus:ring-blue-500 {{ isset($eventsByDate[$dateKey]) ? 'mb-2' : 'absolute inset-0 p-2 hover:bg-blue-50/50 focus:ring-inset' }} {{ $current->isToday() ? 'text-blue-600' : 'text-slate-700' }}">
+                            {{ $current->day }}</a>
                         @if (isset($eventsByDate[$dateKey]))
                             <div class="space-y-1.5">
-                                @foreach ($eventsByDate[$dateKey]->take(3) as $content)
+                                @foreach ($eventsByDate[$dateKey]->take(2) as $content)
                                     @include('publish-calendar.event', ['content' => $content])
                                 @endforeach
-                                @if ($eventsByDate[$dateKey]->count() > 3)
-                                    <details class="text-xs text-blue-600 font-semibold cursor-pointer mt-1">
-                                        <summary class="hover:underline list-none">
-                                            +{{ $eventsByDate[$dateKey]->count() - 3 }} lainnya...</summary>
-                                        <div class="space-y-1.5 mt-1.5">
-                                            @foreach ($eventsByDate[$dateKey]->skip(3) as $extra)
-                                                @include('publish-calendar.event', ['content' => $extra])
-                                            @endforeach
-                                        </div>
-                                    </details>
+                                @if ($eventsByDate[$dateKey]->count() > 2)
+                                    <a href="{{ $dayUrl }}" class="block text-xs text-blue-600 font-semibold hover:underline">
+                                        +{{ $eventsByDate[$dateKey]->count() - 2 }} more
+                                    </a>
                                 @endif
                             </div>
                         @endif

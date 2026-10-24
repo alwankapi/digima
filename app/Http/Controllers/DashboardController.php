@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\ContentStatus;
 use App\Models\ActivityLog;
 use App\Models\Content;
+use App\Models\User;
 use App\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,7 +23,65 @@ class DashboardController extends Controller
             'page' => 'dashboard',
             'dashboardData' => $dashboardData,
             'recentActivities' => $recentActivities,
+            'contentChart' => $this->getContentChart($user),
+            'contentStatusChart' => $this->getContentStatusChart($user),
         ]);
+    }
+
+    /** @return array{categories: list<string>, data: list<int>}|null */
+    private function getContentChart(User $user): ?array
+    {
+        $query = Content::query();
+
+        if ($user->role === UserRole::ContentPlanner) {
+            $query->where('planner_id', $user->id);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('editor_id', $user->id);
+        } elseif ($user->role !== UserRole::SuperAdmin) {
+            return null;
+        }
+
+        $start = now()->startOfDay()->subDays(6);
+        $counts = $query->where('created_at', '>=', $start)
+            ->where('created_at', '<', $start->copy()->addDays(7))
+            ->selectRaw('DATE(created_at) as date, COUNT(*) as total')
+            ->groupByRaw('DATE(created_at)')
+            ->pluck('total', 'date');
+
+        $chart = ['categories' => [], 'data' => []];
+
+        for ($day = 0; $day < 7; $day++) {
+            $date = $start->copy()->addDays($day);
+            $chart['categories'][] = $date->translatedFormat('d M Y');
+            $chart['data'][] = (int) ($counts[$date->toDateString()] ?? 0);
+        }
+
+        return $chart;
+    }
+
+    /** @return array{categories: list<string>, data: list<int>}|null */
+    private function getContentStatusChart(User $user): ?array
+    {
+        $query = Content::query();
+
+        if ($user->role === UserRole::ContentPlanner) {
+            $query->where('planner_id', $user->id);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('editor_id', $user->id);
+        } elseif ($user->role !== UserRole::SuperAdmin) {
+            return null;
+        }
+
+        $counts = $query->toBase()->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')->pluck('total', 'status');
+        $chart = ['categories' => [], 'data' => []];
+
+        foreach (ContentStatus::cases() as $status) {
+            $chart['categories'][] = $status->label();
+            $chart['data'][] = (int) ($counts[$status->value] ?? 0);
+        }
+
+        return $chart;
     }
 
     private function getDashboardData($user): array
@@ -50,7 +109,7 @@ class DashboardController extends Controller
                     ->count(),
             ];
 
-            $recent = $query->with(['campus', 'pillar', 'type'])
+            $recent = $query->with(['campus', 'pillar', 'type', 'planner'])
                 ->latest('updated_at')
                 ->limit(5)
                 ->get();

@@ -20,7 +20,7 @@ class MyTasksController extends Controller
         $query = Content::query()
             ->with(['campus', 'pillar', 'type', 'planner', 'platforms'])
             ->where('editor_id', $request->user()->id)
-            ->where('section', '!=', 'Marcom')
+            ->where(fn ($query) => $query->whereNull('section')->orWhere('section', '!=', 'Marcom'))
             ->latest();
 
         $search = trim($request->string('search')->toString());
@@ -38,7 +38,7 @@ class MyTasksController extends Controller
             'contents' => $query->paginate(12)->withQueryString(),
             'counts' => Content::query()
                 ->where('editor_id', $request->user()->id)
-                ->where('section', '!=', 'Marcom')
+                ->where(fn ($query) => $query->whereNull('section')->orWhere('section', '!=', 'Marcom'))
                 ->selectRaw('status, count(*) as aggregate')
                 ->groupBy('status')
                 ->pluck('aggregate', 'status'),

@@ -86,7 +86,7 @@
                                                     class="text-blue-600">{{ Str::limit($content->title, 35) }}</a></td>
                                             <td><x-campus-label :campus="$content->campus" size="sm" /></td>
                                             <td>{{ $content->pillar->name ?? '—' }}</td>
-                                            <td><span class="badge-status">{{ $content->status->label() }}</span></td>
+                                            <td><x-status-badge :status="$content->status" /></td>
                                             <td>{{ $content->production_deadline?->format('d M Y') ?? '—' }}</td>
                                     </tr>@empty<tr>
                                             <td colspan="5" class="text-center py-8">Belum ada konten</td>
