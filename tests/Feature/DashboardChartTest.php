@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\ContentStatus;
+use App\Models\Content;
+use App\Models\User;
+use App\UserRole;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DashboardChartTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        $this->travelTo(now()->setDate(2026, 10, 24)->setTime(12, 0));
+    }
+
+    public function test_chart_counts_seven_days_including_empty_days_and_excludes_outside_dates(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        foreach (['2026-10-17 23:59:59', '2026-10-18 00:00:00', '2026-10-24 09:00:00', '2026-10-24 23:59:59', '2026-10-25 00:00:00'] as $date) {
+            Content::factory()->create(['created_at' => $date]);
+        }
+
+        $response = $this->actingAs($user)->get(route('super-admin.dashboard'));
+
+        $response->assertOk()->assertSee('id="content-chart"', false)
+            ->assertViewHas('contentChart', function (array $chart): bool {
+                $this->assertCount(7, $chart['categories']);
+                $this->assertStringStartsWith('18 ', $chart['categories'][0]);
+                $this->assertStringStartsWith('24 ', $chart['categories'][6]);
+                $this->assertSame([1, 0, 0, 0, 0, 0, 2], $chart['data']);
+
+                return true;
+            });
+    }
+
+    public function test_chart_only_counts_contents_visible_to_planner_and_editor(): void
+    {
+        foreach ([UserRole::ContentPlanner, UserRole::Editor] as $role) {
+            $user = User::factory()->create(['role' => $role]);
+            $column = $role === UserRole::ContentPlanner ? 'planner_id' : 'editor_id';
+            Content::factory()->create([$column => $user->id]);
+            Content::factory()->create();
+
+            $this->actingAs($user)->get(route($role->value.'.dashboard'))
+                ->assertOk()
+                ->assertViewHas('contentChart', fn (array $chart): bool => $chart['data'] === [0, 0, 0, 0, 0, 0, 1]);
+        }
+    }
+
+    public function test_status_chart_counts_all_periods_and_includes_empty_statuses(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        Content::factory()->count(2)->create(['status' => ContentStatus::Done, 'created_at' => now()->subMonth()]);
+        Content::factory()->create(['status' => ContentStatus::ToDo]);
+
+        $this->actingAs($user)->get(route('super-admin.dashboard'))
+            ->assertOk()->assertSee('id="content-status-chart"', false)
+            ->assertViewHas('contentStatusChart', function (array $chart): bool {
+                $this->assertSame(['To Do', 'Filmed', 'On Progress', 'For Review', 'Revision', 'Approved', 'Done', 'Scheduled', 'Uploaded', 'Canceled'], $chart['categories']);
+                $this->assertSame([1, 0, 0, 0, 0, 0, 2, 0, 0, 0], $chart['data']);
+
+                return true;
+            });
+    }
+
+    public function test_status_chart_only_counts_assigned_contents(): void
+    {
+        foreach ([UserRole::ContentPlanner, UserRole::Editor] as $role) {
+            $user = User::factory()->create(['role' => $role]);
+            $column = $role === UserRole::ContentPlanner ? 'planner_id' : 'editor_id';
+            Content::factory()->create([$column => $user->id, 'status' => ContentStatus::Revision]);
+            Content::factory()->create(['status' => ContentStatus::Done]);
+
+            $this->actingAs($user)->get(route($role->value.'.dashboard'))
+                ->assertOk()
+                ->assertViewHas('contentStatusChart', fn (array $chart): bool => $chart['data'] === [0, 0, 0, 0, 1, 0, 0, 0, 0, 0]);
+        }
+    }
+
+    public function test_other_roles_do_not_receive_status_chart_data(): void
+    {
+        foreach ([UserRole::TaskForce, UserRole::AdminSocialMedia] as $role) {
+            $user = User::factory()->create(['role' => $role]);
+
+            $this->actingAs($user)->get(route($role->value.'.dashboard'))
+                ->assertOk()->assertViewHas('contentStatusChart', null)
+                ->assertDontSee('id="content-status-chart"', false);
+        }
+    }
+
+    public function test_empty_dashboard_shows_seven_zero_values(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
+
+        $this->actingAs($user)->get(route('super-admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('contentChart', fn (array $chart): bool => $chart['data'] === [0, 0, 0, 0, 0, 0, 0])
+            ->assertViewHas('contentStatusChart', fn (array $chart): bool => $chart['data'] === [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    }
+}

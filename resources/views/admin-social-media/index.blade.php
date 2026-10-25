@@ -62,10 +62,9 @@
 <p class="text-center py-12 text-slate-600">Belum ada konten publikasi untuk kampus yang ditugaskan kepada Anda.</p>
 @else
 <div class="overflow-x-auto">
-<table class="w-full">
+<table class="w-full text-left align-top">
 <thead class="bg-gray-50 border-b border-gray-200">
 <tr>
-<th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Kode</th>
 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tema Konten</th>
 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Kampus</th>
 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Bagian</th>
@@ -74,14 +73,13 @@
 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Platform</th>
 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tanggal Publikasi</th>
 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Status</th>
-<th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider"></th>
+<th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Aksi</th>
 </tr>
 </thead>
 <tbody class="divide-y divide-gray-200">
 @foreach($contents as $content)
 <tr class="hover:bg-gray-50 transition-colors">
-<td class="px-6 py-4 text-sm text-slate-600">{{ $content->content_code }}</td>
-<td class="px-6 py-4"><strong class="text-slate-900">{{ $content->title }}</strong></td>
+<td class="px-6 py-4"><div class="flex flex-wrap items-center gap-2"><strong class="text-slate-900">{{ $content->title }}</strong> <x-content-origin :content="$content" /></div></td>
 <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->section }}</td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? 'Belum dipilih' }}</td>

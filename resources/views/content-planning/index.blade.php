@@ -68,7 +68,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full">
+            <table class="w-full text-left align-top">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
                         <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tema
@@ -92,11 +92,11 @@
                         <tr class="hover:bg-gray-50 transition-colors">
                             <td class="px-6 py-4">
                                 <a href="{{ route('content-planning.show', $content) }}" class="block">
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <x-priority-badge :content="$content" />
                                         <strong class="text-slate-900">{{ $content->title }}</strong>
+                                        <x-content-origin :content="$content" />
                                     </div>
-                                    <small class="block text-slate-500 mt-1">{{ $content->content_code }}</small>
                                 </a>
                             </td>
                             <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
