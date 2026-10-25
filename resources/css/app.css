@@ -33,7 +33,9 @@
     display: none !important;
   }
   
-  svg {
+  /* Ukuran default ikon. Chart Highcharts dikecualikan agar mengikuti
+     ukuran container (:where menjaga specificity tetap rendah). */
+  svg:where(:not(.highcharts-root)) {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
