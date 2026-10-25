@@ -14,64 +14,91 @@
                                 'label' => 'Total Konten',
                                 'sublabel' => 'Konten yang anda kelola',
                                 'icon' => 'content-planning',
-                                'colorClass' => 'kpi-color-blue',
+                                'color' => 'blue',
+                                'bgClass' => 'bg-blue-50',
+                                'textClass' => 'text-blue-600',
+                                'borderClass' => 'border-blue-200',
                             ],
                             'on_progress' => [
                                 'label' => 'On Progress',
                                 'sublabel' => 'Sedang dikerjakan editor',
                                 'icon' => 'my-tasks',
-                                'colorClass' => 'kpi-color-cyan',
+                                'color' => 'yellow',
+                                'bgClass' => 'bg-yellow-50',
+                                'textClass' => 'text-yellow-600',
+                                'borderClass' => 'border-yellow-200',
                             ],
                             'for_review' => [
                                 'label' => 'For Review',
                                 'sublabel' => 'Menunggu keputusan review',
                                 'icon' => 'review',
-                                'colorClass' => 'kpi-color-amber',
+                                'color' => 'purple',
+                                'bgClass' => 'bg-purple-50',
+                                'textClass' => 'text-purple-600',
+                                'borderClass' => 'border-purple-200',
                             ],
                             'revision' => [
                                 'label' => 'Revision',
                                 'sublabel' => 'Menunggu tindak lanjut Editor',
                                 'icon' => 'revision',
-                                'colorClass' => 'kpi-color-orange',
+                                'color' => 'orange',
+                                'bgClass' => 'bg-orange-50',
+                                'textClass' => 'text-orange-600',
+                                'borderClass' => 'border-orange-200',
                             ],
                             'done' => [
                                 'label' => 'Done',
                                 'icon' => 'finished-content',
-                                'colorClass' => 'kpi-color-red',
+                                'color' => 'green',
+                                'bgClass' => 'bg-green-50',
+                                'textClass' => 'text-green-600',
+                                'borderClass' => 'border-green-200',
                             ],
                             'scheduled' => [
                                 'label' => 'Scheduled',
                                 'icon' => 'publish-calendar',
-                                'colorClass' => 'kpi-color-blue',
+                                'color' => 'teal',
+                                'bgClass' => 'bg-teal-50',
+                                'textClass' => 'text-teal-600',
+                                'borderClass' => 'border-teal-200',
                             ],
                             'soon' => [
                                 'label' => 'Deadline Dekat',
                                 'icon' => 'publish-calendar',
-                                'colorClass' => 'kpi-color-amber',
+                                'color' => 'amber',
+                                'bgClass' => 'bg-amber-50',
+                                'textClass' => 'text-amber-600',
+                                'borderClass' => 'border-amber-200',
                             ],
                             'overdue' => [
                                 'label' => 'Overdue',
                                 'icon' => 'overdue',
-                                'colorClass' => 'kpi-color-red',
+                                'color' => 'red',
+                                'bgClass' => 'bg-red-50',
+                                'textClass' => 'text-red-600',
+                                'borderClass' => 'border-red-200',
                             ],
                             default => [
                                 'label' => ucfirst(str_replace('_', ' ', $key)),
                                 'sublabel' => '',
                                 'icon' => 'dashboard',
-                                'colorClass' => 'kpi-color-violet',
+                                'color' => 'gray',
+                                'bgClass' => 'bg-gray-50',
+                                'textClass' => 'text-gray-600',
+                                'borderClass' => 'border-gray-200',
                             ],
                         };
                     @endphp
                     <div
-                        class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm transition-shadow {{ $config['colorClass'] }}">
+                        class="bg-white rounded-xl p-5 border border-gray-200 shadow-md transition-shadow">
                         <div class="flex items-start justify-between mb-3">
-                            <div class="flex items-center justify-center w-10 h-10 rounded-lg"
-                                style="background-color: var(--kpi-bg); color: var(--kpi-text);">
+                            <div
+                                class="flex items-center justify-center w-10 h-10 rounded-lg {{ $config['bgClass'] }} {{ $config['textClass'] }}">
                                 <x-icon :name="$config['icon']" class="w-5 h-5" />
                             </div>
                         </div>
                         <div class="font-bold text-slate-600">{{ $config['label'] }}</div>
-                        <div class="text-3xl py-2 font-bold mb-1" style="color: var(--kpi-text);">{{ $value }}</div>
+                        <div class="text-3xl py-2 font-bold {{ $config['textClass'] }} mb-1">{{ $value }}</div>
                         @if (!empty($config['sublabel']))
                             <div class="text-xs text-gray-500">{{ $config['sublabel'] }}</div>
                         @endif
@@ -79,193 +106,6 @@
                 @endforeach
             </div>
         @endif
-        
-        <div class="grid grid-cols-3 gap-4">
-        @if ($contentChart !== null)
-            <div class=" bg-white border border-gray-200 rounded-xl shadow-sm" style="grid-column: span 2 / span 2">
-                <div class="px-6 py-4">
-                    <h2 class="text-lg font-bold text-slate-900">Konten 7 Hari Terakhir</h2>
-                    <p class="text-sm text-slate-500 mt-1">Jumlah konten yang dibuat per hari, termasuk hari ini.</p>
-                </div>
-                <div id="content-chart" style="height: 300px"></div>
-            </div>
-
-            <script src="{{ asset('highcharts/highcharts.js') }}"></script>
-            <script src="{{ asset('highcharts/exporting.js') }}"></script>
-            <script src="{{ asset('highcharts/accessibility.js') }}"></script>
-            <!-- optional -->
-            <script src="{{ asset('highcharts/offline-exporting.js') }}"></script>
-            <script src="{{ asset('highcharts/export-data.js') }}"></script>
-            <script>
-                Highcharts.chart('content-chart', {
-                    chart: {
-                        type: 'line',
-                    },
-                    title: {
-                        text: 'Konten 7 Hari Terakhir',
-
-                    },
-                    xAxis: {
-                        categories: {{ Illuminate\Support\Js::from($contentChart['categories']) }},
-                        title: {
-                            text: 'Tanggal',
-
-                        }
-                    },
-                    yAxis: {
-                        min: 0,
-                        allowDecimals: false,
-                        title: {
-                            text: 'Jumlah Konten',
-
-                        }
-                    },
-                    legend: {
-                        enabled: false,
-
-                    },
-                    credits: {
-
-                    },
-
-                    tooltip: {
-                        valueSuffix: ' konten',
-                        valueDecimals: 0,
-                    },
-                    series: [{
-                        name: 'Konten dibuat',
-                        data: {{ Illuminate\Support\Js::from($contentChart['data']) }}
-                    }]
-                });
-            </script>
-        @endif
-
-        @if ($contentStatusChart !== null)
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-                <div class="px-6 py-4">
-                    <h2 class="text-lg font-bold text-slate-900">Konten per Status</h2>
-                    <p class="text-sm text-slate-500 mt-1">Jumlah konten berdasarkan status saat ini, seluruh periode.</p>
-                </div>
-                <div id="content-status-chart" style="height: 300px"></div>
-            </div>
-
-            <script>
-                const statusColors = {
-                    'To Do': '#94A3B8',
-                    'Filmed': '#60A5FA',
-                    'On Progress': '#0EA5E9',
-                    'For Review': '#F59E0B',
-                    'Revision': '#F97316',
-                    'Approved': '#22C55E',
-                    'Done': '#10B981',
-                    'Scheduled': '#2563EB',
-                    'Uploaded': '#14B8A6',
-                    'Canceled': '#EF4444'
-                };
-
-                const categories = {{ Illuminate\Support\Js::from($contentStatusChart['categories']) }};
-                const data = {{ Illuminate\Support\Js::from($contentStatusChart['data']) }};
-
-                const chartData = data.map((value, index) => ({
-                    y: value,
-                    color: statusColors[categories[index]] || '#2563eb'
-                }));
-
-                // categories = ['To Do', 'Filmed', ...]
-                // chartData  = [1, 2, 2, ...] atau [{ y: 1 }, { y: 2 }, ...]
-
-                const values = chartData.map(d => (typeof d === 'object' ? d.y : d));
-                const maxValue = Math.max(...values, 1); // minimal 1 agar track tetap terlihat
-                const trackData = values.map(() => maxValue);
-
-                Highcharts.chart('content-status-chart', {
-                    chart: {
-                        type: 'bar',
-                        marginTop: 40,
-                    },
-                    colors: [
-                        '#97A3B6', '#6FA6F4', '#49A4E3', '#EAA13B', '#E97A35',
-                        '#55B685', '#8364EE', '#54B5A6', '#DD524C'
-                    ],
-                    title: {
-                        text: null
-                    },
-                    credits: {
-                        enabled: false
-                    },
-                    legend: {
-                        enabled: false
-                    },
-                    xAxis: [{
-                            // Sumbu kiri: nama status
-                            categories: categories,
-                            lineWidth: 0,
-                            tickLength: 0,
-                            labels: {
-                                style: {
-                                    color: '#475569',
-                                    fontSize: '15px'
-                                }
-                            },
-                        },
-                        {
-                            // Sumbu kanan: angka jumlah
-                            categories: values.map(String),
-                            opposite: true,
-                            linkedTo: 0,
-                            lineWidth: 0,
-                            tickLength: 0,
-                            labels: {
-                                style: {
-                                    color: '#334155',
-                                    fontSize: '15px',
-                                    fontWeight: '700'
-                                }
-                            },
-                        }
-                    ],
-                    yAxis: {
-                        min: 0,
-                        max: maxValue,
-                        allowDecimals: false,
-                        visible: false,
-                    },
-                    tooltip: {
-                        valueSuffix: ' konten',
-                        valueDecimals: 0,
-                    },
-                    plotOptions: {
-                        bar: {
-                            grouping: false, // bar saling menimpa (track di belakang data)
-                            borderWidth: 0,
-                            borderRadius: '50%',
-                        }
-                    },
-                    series: [{
-                            name: 'Track',
-                            data: trackData,
-                            color: '#F2F5F9',
-                            enableMouseTracking: false,
-                            animation: false,
-                            dataLabels: {
-                                enabled: false
-                            },
-                            zIndex: 0,
-                        },
-                        {
-                            name: 'Jumlah konten',
-                            colorByPoint: true,
-                            data: chartData,
-                            dataLabels: {
-                                enabled: false
-                            }, // ubah ke true jika ingin angka tampil
-                            zIndex: 1,
-                        }
-                    ]
-                });
-            </script>
-        @endif
-        </div>
 
         {{-- Recent Activities --}}
         @if ($recentActivities && $recentActivities->isNotEmpty())
@@ -329,7 +169,6 @@
                                         <a href="{{ route('content-planning.show', $content->id) }}"
                                             class="text-blue-600 hover:text-blue-700 font-medium hover:underline">
                                             {{ Str::limit($content->title, 50) }}
-                                            <x-content-origin :content="$content" />
                                         </a>
                                     </td>
                                     <td class="px-6 py-4">
@@ -340,7 +179,21 @@
                                     </td>
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar->name ?? '—' }}</td>
                                     <td class="px-6 py-4">
-                                        <x-status-badge :status="$content->status" />
+                                        @php
+                                            $statusConfig = match ($content->status->value) {
+                                                'on_progress' => ['bg' => 'bg-yellow-100', 'text' => 'text-yellow-700'],
+                                                'for_review' => ['bg' => 'bg-purple-100', 'text' => 'text-purple-700'],
+                                                'revision' => ['bg' => 'bg-orange-100', 'text' => 'text-orange-700'],
+                                                'done' => ['bg' => 'bg-green-100', 'text' => 'text-green-700'],
+                                                'scheduled' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-700'],
+                                                'canceled' => ['bg' => 'bg-gray-100', 'text' => 'text-gray-700'],
+                                                default => ['bg' => 'bg-slate-100', 'text' => 'text-slate-700'],
+                                            };
+                                        @endphp
+                                        <span
+                                            class="inline-flex items-center px-2.5 py-1 rounded-md {{ $statusConfig['bg'] }} {{ $statusConfig['text'] }} text-xs font-semibold">
+                                            {{ $content->status->label() }}
+                                        </span>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-slate-600">
                                         {{ $content->production_deadline?->format('d M Y') ?? '—' }}

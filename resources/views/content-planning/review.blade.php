@@ -27,9 +27,11 @@
                 </div>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left align-top">
+                    <table class="w-full">
                         <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                    Kode</th>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
                                     Tema Konten</th>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -43,8 +45,9 @@
                         <tbody class="divide-y divide-gray-200">
                             @foreach ($contents as $content)
                                 <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-4 text-sm text-slate-600">{{ $content->content_code }}</td>
                                     <td class="px-6 py-4">
-                                        <div class="flex flex-wrap items-center gap-2"><strong class="text-slate-900">{{ $content->title }}</strong> <x-content-origin :content="$content" /></div>
+                                        <strong class="text-slate-900">{{ $content->title }}</strong>
                                         <br><span class="text-sm text-slate-500"><x-campus-label :campus="$content->campus" size="sm" /> ·
                                             {{ $content->type->name }}</span>
                                     </td>

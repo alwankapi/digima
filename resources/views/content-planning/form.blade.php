@@ -32,19 +32,15 @@
                         @endforeach
                     </select></x-campus-select>
                 </div>
-                @if (auth()->user()->affiliation === 'Rankpillar')
-                    <input type="hidden" name="section" value="{{ $content->section }}">
-                @else
                 <div class="space-y-2">
                     <label class="block text-sm font-semibold text-slate-700">Bagian</label>
                     <select name="section"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        @foreach (['DIGIMA', 'Marcom'] as $section)
+                        @foreach (['DIGIMA', 'Task Force', 'Marcom'] as $section)
                             <option @selected(old('section', $content->section) === $section)>{{ $section }}</option>
                         @endforeach
                     </select>
                 </div>
-                @endif
                 <div class="space-y-2">
                     <label class="block text-sm font-semibold text-slate-700">Content Pillar</label>
                     <select name="content_pillar_id" required
@@ -71,14 +67,14 @@
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Tanpa Talent</option>
                         @foreach ($talents as $talent)
-                            <option value="{{ $talent->id }}" data-campus-id="{{ $talent->campus_id }}" @selected(old('talent_id', $content->talent_id) == $talent->id)>{{ $talent->name }} —
+                            <option value="{{ $talent->id }}" @selected(old('talent_id', $content->talent_id) == $talent->id)>{{ $talent->name }} —
                                 {{ $talent->campus->code }}</option>
                         @endforeach
                     </select>
                 </div>
                 @if (
                     !$content->exists ||
-                        (in_array($content->section, ['DIGIMA', null], true) &&
+                        ($content->section === 'DIGIMA' &&
                             in_array($content->status, [\App\ContentStatus::Filmed, \App\ContentStatus::OnProgress], true)))
                     <div class="space-y-2" id="editorField">
                         <label class="block text-sm font-semibold text-slate-700">Tugaskan Editor (opsional)</label>
@@ -180,23 +176,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const campusSelect = document.querySelector('[name="campus_id"]');
-            const talentSelect = document.querySelector('[name="talent_id"]');
-            const talentOptions = Array.from(talentSelect.options);
-
-            function filterTalents() {
-                const selectedTalent = talentSelect.value;
-                const options = talentOptions.filter(option =>
-                    option.value === '' || option.dataset.campusId === campusSelect.value
-                );
-                talentSelect.replaceChildren(...options);
-                talentSelect.value = options.some(option => option.value === selectedTalent) ? selectedTalent : '';
-            }
-
-            campusSelect.addEventListener('change', filterTalents);
-            filterTalents();
-
-            const sectionSelect = document.querySelector('[name="section"]');
+            const sectionSelect = document.querySelector('select[name="section"]');
             const editorField = document.getElementById('editorField');
             const editorSelect = document.getElementById('editorSelect');
 
@@ -208,18 +188,7 @@
                     if (marcom) editorSelect.value = '';
                 }
                 document.querySelector('[name="asset_link"]').required = marcom;
-                document.querySelector('[name="publication_date"]').required = marcom;
-                document.querySelector('[name="asset_link"]').previousElementSibling.textContent = marcom ? 'Link Content/Asset *' : 'Link Asset';
-                document.querySelector('[name="production_notes"]').previousElementSibling.textContent = marcom ? 'Catatan (opsional)' : 'Catatan Produksi';
-                const platformInput = document.querySelector('[name="platforms[]"]');
-                if (platformInput) {
-                    platformInput.closest('.grid').previousElementSibling.textContent = marcom ? 'Platform (opsional)' : 'Platform';
-                }
-                document.querySelectorAll('[name="is_priority"]').forEach(function(input) {
-                    input.closest('.space-y-2').hidden = marcom;
-                    input.disabled = marcom;
-                });
-                ['brief', 'reference_links', 'talent_id'].forEach(function(name) {
+                ['brief', 'reference_links', 'production_notes', 'talent_id'].forEach(function(name) {
                     const input = document.querySelector('[name="' + name + '"]');
                     input.closest('.space-y-2').hidden = marcom;
                     input.disabled = marcom;
@@ -227,7 +196,6 @@
                 ['draft_date', 'production_deadline'].forEach(function(name) {
                     const input = document.querySelector('[name="' + name + '"]');
                     input.required = !marcom;
-                    input.disabled = marcom;
                     input.closest('.space-y-2').hidden = marcom;
                 });
             }

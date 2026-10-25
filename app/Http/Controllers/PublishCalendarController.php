@@ -23,7 +23,6 @@ class PublishCalendarController extends Controller
         $month = $request->integer('month', now()->month);
 
         $request->validate([
-            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:2100-12-31'],
             'year' => ['nullable', 'integer', 'between:2000,2100'],
             'month' => ['nullable', 'integer', 'between:1,12'],
             'status' => ['nullable', Rule::enum(ContentStatus::class)],
@@ -43,8 +42,7 @@ class PublishCalendarController extends Controller
             $request->merge(['campus' => $request->integer('campus_id')]);
         }
 
-        $selectedDate = $request->filled('date') ? Carbon::createFromFormat('!Y-m-d', $request->string('date')->toString()) : null;
-        $date = $selectedDate?->copy()->startOfMonth() ?? Carbon::create($year, $month, 1);
+        $date = Carbon::create($year, $month, 1);
         $startOfCalendar = $date->copy()->startOfMonth()->startOfWeek(Carbon::MONDAY);
         $endOfCalendar = $date->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
 
@@ -106,11 +104,7 @@ class PublishCalendarController extends Controller
             });
         }
 
-        if ($selectedDate) {
-            $query->whereDate('publication_date', $selectedDate->format('Y-m-d'));
-        }
-
-        $contents = $query->orderBy('publication_date')->orderBy('id')->get();
+        $contents = $query->get();
 
         // Get authorized campuses for filter dropdown
         $campuses = match ($user->role) {
@@ -118,8 +112,7 @@ class PublishCalendarController extends Controller
             default => Campus::orderBy('code')->get(),
         };
 
-        return view($selectedDate ? 'publish-calendar.day' : 'publish-calendar.index', [
-            'selectedDate' => $selectedDate,
+        return view('publish-calendar.index', [
             'title' => 'Publish Calendar',
             'page' => 'publish-calendar',
             'date' => $date,

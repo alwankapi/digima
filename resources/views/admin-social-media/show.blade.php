@@ -15,7 +15,8 @@
 <article class="bg-white border border-gray-200 rounded-xl shadow-sm">
 <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between">
 <div>
-<h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2> <x-content-origin :content="$content" />
+<h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2>
+<p class="text-sm text-slate-500 mt-1">{{ $content->content_code }}</p>
 </div>
 <x-status-badge :status="$content->status"/>
 </div>

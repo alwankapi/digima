@@ -162,7 +162,7 @@ class ContentPlanningController extends Controller
             $content = Content::query()->lockForUpdate()->findOrFail($content->id);
             $this->saveContent($content, $request);
             if ($request->filled('editor_id') && (int) $request->input('editor_id') !== $content->editor_id) {
-                abort_unless(in_array($content->section, ['DIGIMA', null], true), 422);
+                abort_unless($content->section === 'DIGIMA', 422);
                 $this->assign($request, $content);
             }
             $this->log($request, 'updated', $content);
@@ -176,7 +176,7 @@ class ContentPlanningController extends Controller
         $this->owns($content);
         DB::transaction(function () use ($request, $content): void {
             $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
-            abort_unless(in_array($locked->section, ['DIGIMA', null], true) && $locked->status === ContentStatus::ToDo, 422);
+            abort_unless($locked->section === 'DIGIMA' && $locked->status === ContentStatus::ToDo, 422);
             $locked->update(['status' => ContentStatus::Filmed, 'is_priority' => false]);
             $this->log($request, 'filmed', $locked);
         });
@@ -246,7 +246,7 @@ class ContentPlanningController extends Controller
         $query = Content::query()
             ->with(['campus', 'pillar', 'type', 'planner', 'editor', 'platforms'])
             ->where('planner_id', $request->user()->id)
-            ->where(fn ($query) => $query->whereNull('section')->orWhere('section', '!=', 'Marcom'))
+            ->where('section', '!=', 'Marcom')
             ->whereIn('status', [ContentStatus::ForReview, ContentStatus::Revision])
             ->latest();
 
@@ -381,7 +381,7 @@ class ContentPlanningController extends Controller
         $content->status ??= ContentStatus::ToDo;
         $content->content_code ??= 'CNT-'.now()->format('Ymd').'-'.str_pad((string) (Content::query()->count() + 1), 4, '0', STR_PAD_LEFT);
         $content->reference_links = $references;
-        $content->is_priority = $content->section !== 'Marcom' && $content->status === ContentStatus::ToDo && $request->boolean('is_priority');
+        $content->is_priority = $content->status === ContentStatus::ToDo && $request->boolean('is_priority');
 
         // Handle editor_id separately for new content
         if (! $content->exists && $request->filled('editor_id')) {
@@ -391,7 +391,7 @@ class ContentPlanningController extends Controller
         $content->draft_date ??= now();
         $content->production_deadline ??= $content->draft_date;
         $content->save();
-        $content->platforms()->sync($data['platforms'] ?? []);
+        $content->platforms()->sync($data['platforms']);
     }
 
     private function log(Request $request, string $action, Content $content): void

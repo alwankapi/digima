@@ -40,8 +40,8 @@ class PublishCalendarTest extends TestCase
 
         $response = $this->actingAs($planner1)->get(route('publish-calendar.index'));
         $response->assertOk()
-            ->assertSee($content1->title)
-            ->assertDontSee($content2->title);
+            ->assertSee($content1->content_code)
+            ->assertDontSee($content2->content_code);
     }
 
     public function test_admin_social_media_sees_only_authorized_campus(): void
@@ -64,8 +64,8 @@ class PublishCalendarTest extends TestCase
 
         $response = $this->actingAs($adminSM)->get(route('publish-calendar.index'));
         $response->assertOk()
-            ->assertSee($content1->title)
-            ->assertDontSee($content2->title);
+            ->assertSee($content1->content_code)
+            ->assertDontSee($content2->content_code);
     }
 
     public function test_admin_social_media_forbidden_for_unauthorized_campus_filter(): void
@@ -100,8 +100,8 @@ class PublishCalendarTest extends TestCase
 
         $response = $this->actingAs($tf1)->get(route('publish-calendar.index'));
         $response->assertOk()
-            ->assertSee($content1->title)
-            ->assertDontSee($content2->title);
+            ->assertSee($content1->content_code)
+            ->assertDontSee($content2->content_code);
     }
 
     public function test_editor_cannot_access_calendar(): void
@@ -131,56 +131,8 @@ class PublishCalendarTest extends TestCase
 
         $this->actingAs($planner)
             ->get(route('publish-calendar.index', ['status' => 'scheduled']))
-            ->assertSee($scheduled->title)
-            ->assertDontSee($done->title);
-    }
-
-    public function test_daily_list_respects_date_and_role_scope(): void
-    {
-        foreach ([UserRole::SuperAdmin, UserRole::ContentPlanner, UserRole::AdminSocialMedia, UserRole::TaskForce] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $campus = Campus::factory()->create();
-            $user->campuses()->attach($campus);
-            $attributes = [
-                'planner_id' => $user->id,
-                'task_force_id' => $user->id,
-                'campus_id' => $campus->id,
-                'section' => 'Task Force',
-                'publication_date' => '2026-10-15',
-                'status' => ContentStatus::Scheduled,
-            ];
-            $contents = Content::factory()->count(3)->create($attributes);
-            $otherDate = Content::factory()->create(array_merge($attributes, ['publication_date' => '2026-10-16']));
-            $hidden = Content::factory()->create(['publication_date' => '2026-10-15', 'status' => ContentStatus::Scheduled]);
-
-            $response = $this->actingAs($user)->get(route('publish-calendar.index', ['date' => '2026-10-15']))
-                ->assertOk()->assertDontSee($otherDate->title);
-            foreach ($contents as $content) {
-                $response->assertSee($content->title);
-            }
-            if ($role === UserRole::SuperAdmin) {
-                $response->assertSee($hidden->title);
-            } else {
-                $response->assertDontSee($hidden->title);
-            }
-        }
-    }
-
-    public function test_empty_day_and_invalid_date(): void
-    {
-        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
-        $this->actingAs($user)->get(route('publish-calendar.index', ['date' => '2026-11-01']))
-            ->assertOk()->assertSee('Tidak ada konten hari ini.');
-        $this->getJson(route('publish-calendar.index', ['date' => '2026-02-30']))
-            ->assertUnprocessable()->assertJsonValidationErrors('date');
-    }
-
-    public function test_daily_list_preserves_filters(): void
-    {
-        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
-        $content = Content::factory()->create(['publication_date' => '2026-10-15', 'status' => ContentStatus::Scheduled]);
-        $this->actingAs($user)->get(route('publish-calendar.index', ['date' => '2026-10-15', 'status' => 'uploaded']))
-            ->assertOk()->assertDontSee($content->title)->assertSee('Tidak ada konten hari ini.');
+            ->assertSee($scheduled->content_code)
+            ->assertDontSee($done->content_code);
     }
 
     public function test_reschedule_changes_date_without_status(): void

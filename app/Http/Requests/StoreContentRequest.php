@@ -24,34 +24,27 @@ class StoreContentRequest extends FormRequest
         ];
     }
 
-    protected function prepareForValidation(): void
-    {
-        if ($this->user()?->role === UserRole::ContentPlanner && $this->user()->affiliation === 'Rankpillar') {
-            $this->merge(['section' => $this->route('content')?->section]);
-        }
-    }
-
     public function rules(): array
     {
         return [
             'title' => ['required', 'string', 'max:255'],
             'campus_id' => ['required', 'integer', Rule::exists('campuses', 'id')],
-            'section' => [$this->user()?->affiliation === 'Rankpillar' ? 'nullable' : 'required', Rule::in($this->user()?->affiliation === 'Rankpillar' ? ['DIGIMA', 'Task Force', 'Marcom'] : ['DIGIMA', 'Marcom'])],
+            'section' => ['required', Rule::in(['DIGIMA', 'Task Force', 'Marcom'])],
             'content_pillar_id' => ['required', 'integer', Rule::exists('content_pillars', 'id')],
             'content_type_id' => ['required', 'integer', Rule::exists('content_types', 'id')],
-            'platforms' => [$this->input('section') === 'Marcom' ? 'nullable' : 'required', 'array', 'min:1'],
+            'platforms' => ['required', 'array', 'min:1'],
             'platforms.*' => ['integer', Rule::exists('platforms', 'id')],
-            'talent_id' => ['exclude_if:section,Marcom', 'nullable', 'integer', Rule::exists('talents', 'id')->where('campus_id', $this->integer('campus_id'))],
+            'talent_id' => ['nullable', 'integer', Rule::exists('talents', 'id')],
             'editor_id' => [Rule::prohibitedIf($this->input('section') === 'Marcom'), 'nullable', 'integer', Rule::exists('users', 'id')],
             'status' => ['prohibited'],
-            'draft_date' => ['exclude_if:section,Marcom', $this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date'],
-            'production_deadline' => ['exclude_if:section,Marcom', $this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date', 'after_or_equal:draft_date'],
-            'publication_date' => ['required_if:section,Marcom', 'nullable', 'date_format:Y-m-d'],
+            'draft_date' => [$this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date'],
+            'production_deadline' => [$this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date', 'after_or_equal:draft_date'],
+            'publication_date' => ['nullable', 'date_format:Y-m-d'],
             'brief' => ['exclude_if:section,Marcom', 'nullable', 'string'],
-            'reference_links' => ['exclude_if:section,Marcom', 'nullable', 'string'],
+            'reference_links' => ['nullable', 'string'],
             'asset_link' => ['required_if:section,Marcom', 'nullable', 'url:http,https', 'max:2048'],
             'production_notes' => ['nullable', 'string'],
-            'is_priority' => ['exclude_if:section,Marcom', 'nullable', 'boolean'],
+            'is_priority' => ['nullable', 'boolean'],
         ];
     }
 }

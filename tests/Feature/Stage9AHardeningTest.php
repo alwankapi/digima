@@ -37,17 +37,9 @@ class Stage9AHardeningTest extends TestCase
         $own = Content::factory()->count(5)->create(['planner_id' => $planner->id, 'publication_date' => now()]);
         $other = Content::factory()->create(['publication_date' => now()]);
         $response = $this->actingAs($planner)->get(route('publish-calendar.index'));
-        $dayUrl = route('publish-calendar.index', ['date' => now()->format('Y-m-d')]);
-        $response->assertOk()->assertSee('+3 more')->assertSee($dayUrl, false)->assertDontSee($other->content_code);
-        foreach ($own->take(2) as $content) {
-            $response->assertSee(route('content-planning.show', $content));
-        }
-        foreach ($own->skip(2) as $content) {
-            $response->assertDontSee(route('content-planning.show', $content));
-        }
-        $dayResponse = $this->get($dayUrl)->assertOk()->assertDontSee($other->content_code);
+        $response->assertOk()->assertSee('+2 lainnya')->assertSee('<details class="pc-more">', false)->assertDontSee($other->content_code);
         foreach ($own as $content) {
-            $dayResponse->assertSee(route('content-planning.show', $content));
+            $response->assertSee(route('content-planning.show', $content));
         }
     }
 

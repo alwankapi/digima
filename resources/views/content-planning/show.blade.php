@@ -2,7 +2,7 @@
 @section('description', 'Detail perencanaan dan progres produksi konten.')
 @section('content')
     <div class="flex justify-end gap-3 mb-6">
-        @if (in_array($content->section, ['DIGIMA', null], true) && $content->status === \App\ContentStatus::ToDo)
+        @if ($content->section === 'DIGIMA' && $content->status === \App\ContentStatus::ToDo)
             <form method="POST" action="{{ route('content-planning.filmed', $content) }}">
                 @csrf
                 <button
@@ -53,7 +53,7 @@
                         <x-priority-badge :content="$content" />
                         <h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2>
                     </div>
-                    <x-content-origin :content="$content" />
+                    <p class="text-sm text-slate-500">{{ $content->content_code }}</p>
                 </div>
                 <x-status-badge :status="$content->status" />
             </div>
@@ -73,10 +73,6 @@
                 <div class="flex justify-between py-2 border-b border-gray-100">
                     <dt class="text-sm font-semibold text-slate-700">Deadline Produksi</dt>
                     <dd class="text-sm text-slate-900">{{ $content->production_deadline->translatedFormat('d F Y') }}</dd>
-                </div>
-                <div class="flex justify-between py-2 border-b border-gray-100">
-                    <dt class="text-sm font-semibold text-slate-700">Tanggal Dibuat</dt>
-                    <dd class="text-sm text-slate-900">{{ $content->created_at?->translatedFormat('d F Y H:i') ?? '—' }}</dd>
                 </div>
             </dl>
         </article>
