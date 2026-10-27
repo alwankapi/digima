@@ -12,101 +12,64 @@
                         $config = match ($key) {
                             'total' => [
                                 'label' => 'Total Konten',
-                                'sublabel' => 'Konten yang anda kelola',
+                                'sublabel' => 'Record sesuai filter laporan',
                                 'icon' => 'content-planning',
-                                'bgClass' => 'bg-blue-50',
-                                'borderClass' => 'border-blue-200',
                                 'iconBgClass' => 'bg-blue-100',
                                 'iconTextClass' => 'text-blue-600',
-                                'valueTextClass' => 'text-blue-600',
                             ],
-                            'on_progress' => [
-                                'label' => 'On Progress',
-                                'sublabel' => 'Sedang dikerjakan editor',
+                            'in_production' => [
+                                'label' => 'Produksi Berjalan',
+                                'sublabel' => 'Filmed, On Progress, Revision',
                                 'icon' => 'my-tasks',
-                                'bgClass' => 'bg-cyan-50',
-                                'borderClass' => 'border-cyan-200',
                                 'iconBgClass' => 'bg-cyan-100',
                                 'iconTextClass' => 'text-cyan-600',
-                                'valueTextClass' => 'text-cyan-600',
                             ],
                             'for_review' => [
                                 'label' => 'For Review',
-                                'sublabel' => 'Menunggu keputusan review',
+                                'sublabel' => 'Status For Review',
                                 'icon' => 'review',
-                                'bgClass' => 'bg-amber-50',
-                                'borderClass' => 'border-amber-200',
                                 'iconBgClass' => 'bg-amber-100',
                                 'iconTextClass' => 'text-amber-600',
-                                'valueTextClass' => 'text-amber-600',
-                            ],
-                            'revision' => [
-                                'label' => 'Revision',
-                                'sublabel' => 'Menunggu tindak lanjut Editor',
-                                'icon' => 'revision',
-                                'bgClass' => 'bg-orange-50',
-                                'borderClass' => 'border-orange-200',
-                                'iconBgClass' => 'bg-orange-100',
-                                'iconTextClass' => 'text-orange-600',
-                                'valueTextClass' => 'text-orange-600',
-                            ],
-                            'done' => [
-                                'label' => 'Done',
-                                'icon' => 'finished-content',
-                                'bgClass' => 'bg-green-50',
-                                'borderClass' => 'border-green-200',
-                                'iconBgClass' => 'bg-green-100',
-                                'iconTextClass' => 'text-green-600',
-                                'valueTextClass' => 'text-green-600',
-                            ],
-                            'scheduled' => [
-                                'label' => 'Scheduled',
-                                'icon' => 'publish-calendar',
-                                'bgClass' => 'bg-blue-50',
-                                'borderClass' => 'border-blue-200',
-                                'iconBgClass' => 'bg-blue-100',
-                                'iconTextClass' => 'text-blue-600',
-                                'valueTextClass' => 'text-blue-600',
-                            ],
-                            'soon' => [
-                                'label' => 'Deadline Dekat',
-                                'icon' => 'publish-calendar',
-                                'bgClass' => 'bg-amber-50',
-                                'borderClass' => 'border-amber-200',
-                                'iconBgClass' => 'bg-amber-100',
-                                'iconTextClass' => 'text-amber-600',
-                                'valueTextClass' => 'text-amber-600',
                             ],
                             'overdue' => [
                                 'label' => 'Overdue',
+                                'sublabel' => 'Deadline produksi sudah lewat',
                                 'icon' => 'overdue',
-                                'bgClass' => 'bg-red-50',
-                                'borderClass' => 'border-red-200',
                                 'iconBgClass' => 'bg-red-100',
                                 'iconTextClass' => 'text-red-600',
-                                'valueTextClass' => 'text-red-600',
+                            ],
+                            'scheduled' => [
+                                'label' => 'Terjadwal',
+                                'sublabel' => 'Status scheduled',
+                                'icon' => 'publish-calendar',
+                                'iconBgClass' => 'bg-purple-100',
+                                'iconTextClass' => 'text-purple-600',
+                            ],
+                            'uploaded' => [
+                                'label' => 'Uploaded',
+                                'sublabel' => 'Status uploaded',
+                                'icon' => 'finished-content',
+                                'iconBgClass' => 'bg-teal-100',
+                                'iconTextClass' => 'text-teal-600',
                             ],
                             default => [
                                 'label' => ucfirst(str_replace('_', ' ', $key)),
                                 'sublabel' => '',
                                 'icon' => 'dashboard',
-                                'bgClass' => 'bg-violet-50',
-                                'borderClass' => 'border-violet-200',
                                 'iconBgClass' => 'bg-violet-100',
                                 'iconTextClass' => 'text-violet-600',
-                                'valueTextClass' => 'text-violet-600',
                             ],
                         };
                     @endphp
-                    <div
-                        class="rounded-xl p-5 border shadow-sm transition-shadow {{ $config['bgClass'] }} {{ $config['borderClass'] }}">
+                    <div class="rounded-xl p-5 bg-white border border-gray-200 shadow-sm transition-shadow">
                         <div class="flex items-start justify-between mb-3">
-                            <div class="flex items-center justify-center w-10 h-10 rounded-lg {{ $config['iconBgClass'] }} {{ $config['iconTextClass'] }}">
+                            <div
+                                class="flex items-center justify-center w-10 h-10 rounded-lg {{ $config['iconBgClass'] }} {{ $config['iconTextClass'] }}">
                                 <x-icon :name="$config['icon']" class="w-5 h-5" />
                             </div>
                         </div>
                         <div class="font-bold text-slate-600">{{ $config['label'] }}</div>
-                        <div class="text-3xl py-2 font-bold mb-1 {{ $config['valueTextClass'] }}">{{ $value }}</div>
+                        <div class="text-3xl py-2 font-bold mb-1">{{ $value }}</div>
                         @if (!empty($config['sublabel']))
                             <div class="text-xs text-gray-500">{{ $config['sublabel'] }}</div>
                         @endif
@@ -114,38 +77,141 @@
                 @endforeach
             </div>
         @endif
-        
-        <div class="grid grid-cols-3 gap-4">
-        @if ($contentChart !== null)
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm" style="grid-column: span 2 / span 2">
-                <div class="px-6 py-4">
-                    <h2 class="text-lg font-bold text-slate-900">Konten 7 Hari Terakhir</h2>
-                    <p class="text-sm text-slate-500 mt-1">Jumlah konten yang dibuat per hari, termasuk hari ini.</p>
-                </div>
-                <div id="content-chart" style="width: 100%; height: 300px"></div>
-            </div>
-        @endif
 
-        @if ($contentStatusChart !== null)
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-                <div class="px-6 py-4">
-                    <h2 class="text-lg font-bold text-slate-900">Konten per Status</h2>
-                    <p class="text-sm text-slate-500 mt-1">Jumlah konten berdasarkan status saat ini, seluruh periode.</p>
+        <div class="grid grid-cols-3 gap-4">
+            @if ($contentChart !== null)
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm" style="grid-column: span 2 / span 2">
+                    <div class="px-6 py-4">
+                        <h2 class="text-lg font-bold text-slate-900">Konten 7 Hari Terakhir</h2>
+                        <p class="text-sm text-slate-500 mt-1">Jumlah konten yang dibuat per hari, termasuk hari ini.</p>
+                    </div>
+                    <div id="content-chart" style="width: 100%; height: 300px"></div>
                 </div>
-                <div id="content-status-chart" style="width: 100%; height: 300px"></div>
-            </div>
-        @endif
+            @endif
+
+            @if ($contentStatusChart !== null)
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
+                    <div class="px-6 py-4">
+                        <h2 class="text-lg font-bold text-slate-900">Konten per Status</h2>
+                        <p class="text-sm text-slate-500 mt-1">Jumlah konten berdasarkan status saat ini, seluruh periode.
+                        </p>
+                    </div>
+                    <div id="content-status-chart" style="width: 100%; height: 300px"></div>
+                </div>
+            @endif
         </div>
 
-        <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h2 class="text-lg font-bold text-slate-900">Aktivitas Terkini</h2>
-                    <p class="text-sm text-slate-500 mt-1">Riwayat aktivitas terbaru</p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            @if ($contentCampusChart !== null)
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
+                    <div class="px-6 py-4">
+                        <h2 class="text-lg font-bold text-slate-900">Konten per Kampus</h2>
+                        <p class="text-sm text-slate-500 mt-1">Jumlah konten berdasarkan kampus, seluruh periode.</p>
+                    </div>
+                    <div id="content-campus-chart" style="width: 100%; height: 350px"></div>
                 </div>
-                <div class="px-6 py-4">
-                    <x-activity-feed :activities="$recentActivities" />
+            @endif
+
+            @if ($contentSectionChart !== null && $contentPillarChart !== null)
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
+                    <div class="px-6 py-4">
+                        <h2 class="text-lg font-bold text-slate-900">Konten per Bagian & Pillar</h2>
+                        <p class="text-sm text-slate-500 mt-1">Jumlah konten berdasarkan bagian dan content pillar, seluruh
+                            periode.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 px-6 pb-6">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-700 mb-2">Berdasarkan Bagian</h3>
+                            <div id="content-section-chart" style="width: 100%; height: 300px"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-700 mb-2">Berdasarkan Content Pillar</h3>
+                            <div id="content-pillar-chart" style="width: 100%; height: 300px"></div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            @endif
+
+            @if ($publicationChart !== null)
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
+                    <div class="px-6 py-4">
+                        <h2 class="text-lg font-bold text-slate-900">Publikasi Konten 30 Hari Terakhir</h2>
+                        <p class="text-sm text-slate-500 mt-1">Konten dengan status Scheduled dan Uploaded berdasarkan
+                            tanggal publikasi.</p>
+                    </div>
+                    <div id="publication-chart" style="width: 100%; height: 350px"></div>
+                </div>
+            @endif
+
+            {{-- Upcoming Deadlines --}}
+            @if ($upcomingDeadlines && $upcomingDeadlines->isNotEmpty())
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h2 class="text-lg font-bold text-slate-900">Monitoring Deadline Produksi</h2>
+                        <p class="text-sm text-slate-500 mt-1">Konten yang perlu segera diselesaikan</p>
+                    </div>
+                    <div class="divide-y divide-gray-200">
+                        @foreach ($upcomingDeadlines as $content)
+                            <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div class="flex-1 min-w-0">
+                                        <a href="{{ route('content-planning.show', $content->id) }}"
+                                            class="text-blue-600 hover:text-blue-700 font-medium hover:underline block mb-1">
+                                            {{ Str::limit($content->title, 60) }}
+                                            <x-content-origin :content="$content" />
+                                        </a>
+                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
+                                            <span class="inline-flex items-center gap-1">
+                                                <x-campus-label :campus="$content->campus" size="sm" />
+                                            </span>
+                                            @if ($content->section)
+                                                <span class="inline-flex items-center gap-1">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                                                        </path>
+                                                    </svg>
+                                                    {{ $content->section }}
+                                                </span>
+                                            @endif
+                                            <span class="inline-flex items-center gap-1">
+                                                <x-status-badge :status="$content->status" />
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-shrink-0 text-right">
+                                        <div
+                                            class="text-sm font-semibold {{ $content->production_deadline->isPast() ? 'text-red-600' : ($content->production_deadline->isToday() || $content->production_deadline->diffInDays(now()) <= 2 ? 'text-amber-600' : 'text-slate-900') }}">
+                                            {{ $content->production_deadline->format('d M Y') }}
+                                        </div>
+                                        <div class="text-xs text-slate-500 mt-0.5">
+                                            @if ($content->production_deadline->isPast())
+                                                <span class="text-red-600 font-medium">Terlambat
+                                                    {{ $content->production_deadline->diffForHumans() }}</span>
+                                            @elseif ($content->production_deadline->isToday())
+                                                <span class="text-amber-600 font-medium">Hari ini</span>
+                                            @else
+                                                {{ $content->production_deadline->diffForHumans() }}
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    @if ($allDeadlines && $allDeadlines->count() > 5)
+                        <div class="px-6 py-3 border-t border-gray-200 bg-gray-50">
+                            <button type="button" onclick="openDeadlineModal()"
+                                class="text-sm text-blue-600 hover:text-blue-700 font-semibold hover:underline">
+                                Lihat semua deadline ({{ $allDeadlines->count() }})
+                            </button>
+                        </div>
+                    @endif
+                </div>
+            @endif
+        </div>
 
         {{-- Recent Activities --}}
         @if ($recentActivities && $recentActivities->isNotEmpty())
@@ -234,162 +300,688 @@
         @endif
     </div>
 
-    @if ($contentChart !== null || $contentStatusChart !== null)
+    @if (
+        $contentChart !== null ||
+            $contentStatusChart !== null ||
+            $contentCampusChart !== null ||
+            $contentSectionChart !== null ||
+            $contentPillarChart !== null ||
+            $publicationChart !== null)
         <script src="{{ asset('highcharts/highcharts.js') }}"></script>
         <script src="{{ asset('highcharts/exporting.js') }}"></script>
         <script src="{{ asset('highcharts/accessibility.js') }}"></script>
         <script src="{{ asset('highcharts/offline-exporting.js') }}"></script>
         <script src="{{ asset('highcharts/export-data.js') }}"></script>
-        
+
         <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            @if ($contentChart !== null)
-            Highcharts.chart('content-chart', {
-                chart: {
-                    type: 'line',
-                },
-                title: {
-                    text: 'Konten 7 Hari Terakhir',
-                },
-                xAxis: {
-                    categories: {{ Illuminate\Support\Js::from($contentChart['categories']) }},
-                    title: {
-                        text: 'Tanggal',
-                    }
-                },
-                yAxis: {
-                    min: 0,
-                    allowDecimals: false,
-                    title: {
-                        text: 'Jumlah Konten',
-                    }
-                },
-                legend: {
-                    enabled: false,
-                },
-                credits: {
-                    enabled: false
-                },
-                tooltip: {
-                    valueSuffix: ' konten',
-                    valueDecimals: 0,
-                },
-                series: [{
-                    name: 'Konten dibuat',
-                    data: {{ Illuminate\Support\Js::from($contentChart['data']) }}
-                }]
+            document.addEventListener('DOMContentLoaded', function() {
+                @if ($contentChart !== null)
+                    const contentCategories = {{ Illuminate\Support\Js::from($contentChart['categories']) }};
+                    const contentData = {{ Illuminate\Support\Js::from($contentChart['data']) }};
+
+                    Highcharts.chart('content-chart', {
+                        chart: {
+                            marginLeft: 70,
+                            backgroundColor: 'transparent',
+                            style: {
+                                fontFamily: 'inherit'
+                            },
+                        },
+                        title: {
+                            text: null
+                        },
+                        xAxis: {
+                            categories: contentCategories,
+                            title: {
+                                text: null
+                            },
+                            lineColor: '#F1F5F9',
+                            tickLength: 0,
+                            labels: {
+                                style: {
+                                    fontSize: '13px',
+                                    color: '#64748B',
+                                },
+                            },
+                        },
+                        yAxis: {
+                            min: 0,
+                            allowDecimals: false,
+                            title: {
+                                text: null
+                            },
+                            gridLineColor: '#F1F5F9',
+                            gridLineWidth: 1,
+                            labels: {
+                                style: {
+                                    fontSize: '13px',
+                                    color: '#64748B',
+                                },
+                            },
+                        },
+                        legend: {
+                            enabled: false
+                        },
+                        credits: {
+                            enabled: false
+                        },
+                        tooltip: {
+                            shared: true,
+                            valueSuffix: ' konten',
+                            valueDecimals: 0,
+                        },
+                        plotOptions: {
+                            column: {
+                                borderWidth: 0,
+                                borderRadius: 4,
+                                pointWidth: 22,
+                                color: '#E4EBFD',
+                                enableMouseTracking: false,
+                                states: {
+                                    inactive: {
+                                        opacity: 1
+                                    }
+                                },
+                            },
+                            line: {
+                                color: '#4668DB',
+                                lineWidth: 4,
+                                zIndex: 2,
+                                marker: {
+                                    enabled: true,
+                                    radius: 6,
+                                    fillColor: '#4668DB',
+                                    lineWidth: 2,
+                                    lineColor: '#FFFFFF',
+                                },
+                                dataLabels: {
+                                    enabled: true,
+                                    y: -8,
+                                    style: {
+                                        fontSize: '13px',
+                                        fontWeight: 'bold',
+                                        color: '#334155',
+                                        textOutline: 'none',
+                                    },
+                                },
+                            },
+                        },
+                        series: [{
+                                type: 'column',
+                                name: 'Latar',
+                                data: contentData,
+                                zIndex: 1,
+                                showInLegend: false,
+                            },
+                            {
+                                type: 'line',
+                                name: 'Konten dibuat',
+                                data: contentData,
+                                zIndex: 2,
+                            },
+                        ],
+                    });
+                @endif
+
+                @if ($contentStatusChart !== null)
+                    const statusColors = {
+                        'To Do': '#94A3B8',
+                        'Filmed': '#60A5FA',
+                        'On Progress': '#0EA5E9',
+                        'For Review': '#F59E0B',
+                        'Revision': '#F97316',
+                        'Approved': '#22C55E',
+                        'Done': '#10B981',
+                        'Scheduled': '#2563EB',
+                        'Uploaded': '#14B8A6',
+                        'Canceled': '#EF4444'
+                    };
+
+                    const categories = {{ Illuminate\Support\Js::from($contentStatusChart['categories']) }};
+                    const data = {{ Illuminate\Support\Js::from($contentStatusChart['data']) }};
+
+                    const chartData = data.map((value, index) => ({
+                        y: value,
+                        color: statusColors[categories[index]] || '#2563eb'
+                    }));
+
+                    const values = chartData.map(d => (typeof d === 'object' ? d.y : d));
+                    const maxValue = Math.max(...values, 1);
+                    const trackData = values.map(() => maxValue);
+
+                    Highcharts.chart('content-status-chart', {
+                        chart: {
+                            type: 'bar',
+                            marginTop: 40,
+                        },
+                        colors: [
+                            '#97A3B6', '#6FA6F4', '#49A4E3', '#EAA13B', '#E97A35',
+                            '#55B685', '#8364EE', '#54B5A6', '#DD524C'
+                        ],
+                        title: {
+                            text: null
+                        },
+                        credits: {
+                            enabled: false
+                        },
+                        legend: {
+                            enabled: false
+                        },
+                        xAxis: [{
+                                categories: categories,
+                                lineWidth: 0,
+                                tickLength: 0,
+                                labels: {
+                                    style: {
+                                        color: '#475569',
+                                        fontSize: '10px'
+                                    }
+                                },
+                            },
+                            {
+                                categories: values.map(String),
+                                opposite: true,
+                                linkedTo: 0,
+                                lineWidth: 0,
+                                tickLength: 0,
+                                labels: {
+                                    style: {
+                                        color: '#334155',
+                                        fontSize: '15px',
+                                        fontWeight: '700'
+                                    }
+                                },
+                            }
+                        ],
+                        yAxis: {
+                            min: 0,
+                            max: maxValue,
+                            allowDecimals: false,
+                            visible: false,
+                        },
+                        tooltip: {
+                            valueSuffix: ' konten',
+                            valueDecimals: 0,
+                        },
+                        plotOptions: {
+                            bar: {
+                                grouping: false,
+                                borderWidth: 0,
+                                borderRadius: '50%',
+                            }
+                        },
+                        series: [{
+                                name: 'Track',
+                                data: trackData,
+                                color: '#F2F5F9',
+                                enableMouseTracking: false,
+                                animation: false,
+                                dataLabels: {
+                                    enabled: false
+                                },
+                                zIndex: 0,
+                            },
+                            {
+                                name: 'Jumlah konten',
+                                colorByPoint: true,
+                                data: chartData,
+                                dataLabels: {
+                                    enabled: false
+                                },
+                                zIndex: 1,
+                            }
+                        ]
+                    });
+                @endif
+
+                @if ($contentCampusChart !== null)
+                    const campusCategories = {{ Illuminate\Support\Js::from($contentCampusChart['categories']) }};
+                    const campusData = {{ Illuminate\Support\Js::from($contentCampusChart['data']) }};
+
+                    // Warna biru yang makin pudar untuk setiap batang
+                    const baseColor = '#4F72DF';
+                    const barColors = campusData.map((_, i) =>
+                        Highcharts.color(baseColor).setOpacity(Math.max(1 - i * 0.2, 0.3)).get('rgba')
+                    );
+
+                    Highcharts.chart('content-campus-chart', {
+                        chart: {
+                            type: 'column',
+                            backgroundColor: 'transparent',
+                            style: {
+                                fontFamily: 'inherit'
+                            },
+                        },
+                        title: {
+                            text: null
+                        },
+                        xAxis: {
+                            categories: campusCategories,
+                            title: {
+                                text: null
+                            },
+                            lineColor: '#F1F5F9',
+                            tickLength: 0,
+                            labels: {
+                                style: {
+                                    fontSize: '14px',
+                                    color: '#64748B',
+                                },
+                            },
+                        },
+                        yAxis: {
+                            min: 0,
+                            allowDecimals: false,
+                            title: {
+                                text: null
+                            },
+                            labels: {
+                                enabled: false
+                            },
+                            gridLineColor: '#F1F5F9',
+                            gridLineWidth: 1,
+                        },
+                        legend: {
+                            enabled: false
+                        },
+                        credits: {
+                            enabled: false
+                        },
+                        tooltip: {
+                            valueSuffix: ' konten',
+                            valueDecimals: 0,
+                        },
+                        plotOptions: {
+                            column: {
+                                borderWidth: 0,
+                                borderRadius: 4,
+                                groupPadding: 0.28,
+                                pointPadding: 0,
+                                colorByPoint: true,
+                                colors: barColors,
+                                dataLabels: {
+                                    enabled: true,
+                                    style: {
+                                        fontSize: '14px',
+                                        fontWeight: 'bold',
+                                        color: '#334155',
+                                        textOutline: 'none',
+                                    },
+                                },
+                            },
+                        },
+                        series: [{
+                            name: 'Jumlah konten',
+                            data: campusData,
+                        }],
+                    });
+                @endif
+
+                function renderRankBarChart(containerId, categories, data, palette) {
+                    const rowHeight = 30; // tinggi tiap baris
+                    const trackWidth = 100; // lebar track (kotak kecil)
+                    const rightSpace = 50; // ruang di kanan track untuk angka
+                    const maxValue = Math.max(...data, 1);
+                    const container = document.getElementById(containerId);
+
+                    // Track ditaruh di sisi kanan, sisa lebar dipakai untuk label kategori
+                    const getMarginLeft = () => Math.max(container.clientWidth - trackWidth - rightSpace, 0);
+
+                    const points = data.map((value, i) => ({
+                        y: value,
+                        color: palette[i % palette.length],
+                    }));
+
+                    const chart = Highcharts.chart(containerId, {
+                        chart: {
+                            type: 'bar',
+                            height: categories.length * rowHeight + 20,
+                            marginTop: 10,
+                            marginBottom: 10,
+                            marginLeft: getMarginLeft(),
+                            marginRight: rightSpace,
+                            spacing: [0, 0, 0, 0],
+                            backgroundColor: 'transparent',
+                            style: {
+                                fontFamily: 'inherit'
+                            },
+                        },
+                        exporting: {
+                            enabled: false
+                        },
+                        title: {
+                            text: null
+                        },
+                        credits: {
+                            enabled: false
+                        },
+                        legend: {
+                            enabled: false
+                        },
+                        xAxis: [{
+                                // Nama kategori, rata kiri
+                                categories: categories,
+                                lineWidth: 0,
+                                tickLength: 0,
+                                labels: {
+                                    align: 'left',
+                                    x: -getMarginLeft(),
+                                    style: {
+                                        color: '#475569',
+                                        fontSize: '12px',
+                                    },
+                                },
+                            },
+                            {
+                                // Angka, rata kanan
+                                categories: data.map(String),
+                                opposite: true,
+                                linkedTo: 0,
+                                lineWidth: 0,
+                                tickLength: 0,
+                                labels: {
+                                    align: 'right',
+                                    x: rightSpace - 4,
+                                    style: {
+                                        color: '#334155',
+                                        fontSize: '12px',
+                                        fontWeight: '700',
+                                    },
+                                },
+                            },
+                        ],
+                        yAxis: {
+                            min: 0,
+                            max: maxValue,
+                            allowDecimals: false,
+                            visible: false,
+                            gridLineWidth: 0,
+                        },
+                        tooltip: {
+                            valueSuffix: ' konten',
+                            valueDecimals: 0,
+                        },
+                        plotOptions: {
+                            bar: {
+                                grouping: false,
+                                borderWidth: 0,
+                                borderRadius: 6,
+                                pointWidth: 15,
+                                pointPadding: 0,
+                                groupPadding: 0,
+                                states: {
+                                    hover: {
+                                        enabled: false
+                                    },
+                                    inactive: {
+                                        opacity: 1
+                                    },
+                                },
+                            },
+                        },
+                        series: [{
+                                name: 'Track',
+                                data: data.map(() => maxValue),
+                                color: '#F1F5F9',
+                                enableMouseTracking: false,
+                                animation: false,
+                                dataLabels: {
+                                    enabled: false
+                                },
+                                zIndex: 0,
+                            },
+                            {
+                                name: 'Jumlah konten',
+                                data: points,
+                                dataLabels: {
+                                    enabled: false
+                                },
+                                zIndex: 1,
+                            },
+                        ],
+                    });
+
+                    // Hitung ulang posisi track dan label saat ukuran layar berubah
+                    window.addEventListener('resize', () => {
+                        const marginLeft = getMarginLeft();
+                        chart.update({
+                            chart: {
+                                marginLeft: marginLeft
+                            },
+                            xAxis: [{
+                                labels: {
+                                    x: -marginLeft
+                                }
+                            }],
+                        }, true, false);
+                    });
+                }
+
+                @if ($contentSectionChart !== null)
+                    renderRankBarChart(
+                        'content-section-chart',
+                        {{ Illuminate\Support\Js::from($contentSectionChart['categories']) }},
+                        {{ Illuminate\Support\Js::from($contentSectionChart['data']) }},
+                        ['#4668DB', '#6EA5F5', '#9CC3F8']
+                    );
+                @endif
+
+                @if ($contentPillarChart !== null)
+                    renderRankBarChart(
+                        'content-pillar-chart',
+                        {{ Illuminate\Support\Js::from($contentPillarChart['categories']) }},
+                        {{ Illuminate\Support\Js::from($contentPillarChart['data']) }},
+                        ['#4668DB', '#4F86F0', '#6EA5F5', '#9CC3F8', '#2B52CF']
+                    );
+                @endif
+
+                @if ($publicationChart !== null)
+                    Highcharts.chart('publication-chart', {
+                        chart: {
+                            type: 'column',
+                            backgroundColor: 'transparent',
+                            style: {
+                                fontFamily: 'inherit'
+                            },
+                            spacingLeft: 24,
+                            spacingRight: 24,
+                        },
+                        title: {
+                            text: null
+                        },
+                        xAxis: {
+                            categories: {{ Illuminate\Support\Js::from($publicationChart['categories']) }},
+                            title: {
+                                text: null
+                            },
+                            lineColor: '#CBD5E1',
+                            lineWidth: 2,
+                            tickLength: 0,
+                            labels: {
+                                style: {
+                                    fontSize: '14px',
+                                    color: '#64748B',
+                                },
+                            },
+                        },
+                        yAxis: {
+                            min: 0,
+                            allowDecimals: false,
+                            title: {
+                                text: null
+                            },
+                            labels: {
+                                enabled: false
+                            },
+                            gridLineColor: '#F1F5F9',
+                            gridLineWidth: 1,
+                        },
+                        legend: {
+                            enabled: true,
+                            align: 'left',
+                            verticalAlign: 'top',
+                            symbolRadius: 3,
+                            symbolWidth: 14,
+                            symbolHeight: 14,
+                            itemDistance: 20,
+                            margin: 24,
+                            itemStyle: {
+                                fontSize: '16px',
+                                fontWeight: 'normal',
+                                color: '#475569',
+                            },
+                            itemHoverStyle: {
+                                color: '#1E293B'
+                            },
+                        },
+                        credits: {
+                            enabled: false
+                        },
+                        exporting: {
+                            enabled: false
+                        },
+                        tooltip: {
+                            shared: true,
+                            valueSuffix: ' konten',
+                            valueDecimals: 0,
+                        },
+                        plotOptions: {
+                            column: {
+                                grouping: false,
+                                pointWidth: 22,
+                                borderWidth: 0,
+                                borderRadius: 3,
+                                dataLabels: {
+                                    enabled: false
+                                },
+                                states: {
+                                    inactive: {
+                                        opacity: 1
+                                    },
+                                },
+                            },
+                        },
+                        series: [{
+                            name: 'Scheduled',
+                            data: {{ Illuminate\Support\Js::from($publicationChart['scheduled']) }},
+                            color: '#8B63F0',
+                        }, {
+                            name: 'Uploaded',
+                            data: {{ Illuminate\Support\Js::from($publicationChart['uploaded']) }},
+                            color: '#52B5A8',
+                        }],
+                    });
+                @endif
             });
-            @endif
+        </script>
+    @endif
 
-            @if ($contentStatusChart !== null)
-            const statusColors = {
-                'To Do': '#94A3B8',
-                'Filmed': '#60A5FA',
-                'On Progress': '#0EA5E9',
-                'For Review': '#F59E0B',
-                'Revision': '#F97316',
-                'Approved': '#22C55E',
-                'Done': '#10B981',
-                'Scheduled': '#2563EB',
-                'Uploaded': '#14B8A6',
-                'Canceled': '#EF4444'
-            };
+    {{-- Deadline Modal --}}
+    @if ($allDeadlines && $allDeadlines->count() > 5)
+        <div id="deadlineModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title"
+            role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"
+                    onclick="closeDeadlineModal()"></div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                <div
+                    class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+                    <div class="bg-white px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-slate-900" id="modal-title">Semua Deadline Produksi</h3>
+                            <button type="button" onclick="closeDeadlineModal()"
+                                class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white max-h-[600px] overflow-y-auto">
+                        <div class="divide-y divide-gray-200">
+                            @foreach ($allDeadlines as $content)
+                                <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div class="flex-1 min-w-0">
+                                            <a href="{{ route('content-planning.show', $content->id) }}"
+                                                class="text-blue-600 hover:text-blue-700 font-medium hover:underline block mb-1"
+                                                onclick="closeDeadlineModal()">
+                                                {{ Str::limit($content->title, 80) }}
+                                                <x-content-origin :content="$content" />
+                                            </a>
+                                            <div
+                                                class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
+                                                <span class="inline-flex items-center gap-1">
+                                                    <x-campus-label :campus="$content->campus" size="sm" />
+                                                </span>
+                                                @if ($content->section)
+                                                    <span class="inline-flex items-center gap-1">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                            viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                stroke-width="2"
+                                                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                                                            </path>
+                                                        </svg>
+                                                        {{ $content->section }}
+                                                    </span>
+                                                @endif
+                                                <span class="inline-flex items-center gap-1">
+                                                    <x-status-badge :status="$content->status" />
+                                                </span>
+                                                @if ($content->pillar)
+                                                    <span class="text-xs">{{ $content->pillar->name }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="flex-shrink-0 text-right">
+                                            <div
+                                                class="text-sm font-semibold {{ $content->production_deadline->isPast() ? 'text-red-600' : ($content->production_deadline->isToday() || $content->production_deadline->diffInDays(now()) <= 2 ? 'text-amber-600' : 'text-slate-900') }}">
+                                                {{ $content->production_deadline->format('d M Y') }}
+                                            </div>
+                                            <div class="text-xs text-slate-500 mt-0.5">
+                                                @if ($content->production_deadline->isPast())
+                                                    <span class="text-red-600 font-medium">Terlambat
+                                                        {{ $content->production_deadline->diffForHumans() }}</span>
+                                                @elseif ($content->production_deadline->isToday())
+                                                    <span class="text-amber-600 font-medium">Hari ini</span>
+                                                @else
+                                                    {{ $content->production_deadline->diffForHumans() }}
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+                        <button type="button" onclick="closeDeadlineModal()"
+                            class="w-full sm:w-auto px-6 py-2 bg-white border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-            const categories = {{ Illuminate\Support\Js::from($contentStatusChart['categories']) }};
-            const data = {{ Illuminate\Support\Js::from($contentStatusChart['data']) }};
+        <script>
+            function openDeadlineModal() {
+                document.getElementById('deadlineModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
 
-            const chartData = data.map((value, index) => ({
-                y: value,
-                color: statusColors[categories[index]] || '#2563eb'
-            }));
+            function closeDeadlineModal() {
+                document.getElementById('deadlineModal').classList.add('hidden');
+                document.body.style.overflow = '';
+            }
 
-            const values = chartData.map(d => (typeof d === 'object' ? d.y : d));
-            const maxValue = Math.max(...values, 1);
-            const trackData = values.map(() => maxValue);
-
-            Highcharts.chart('content-status-chart', {
-                chart: {
-                    type: 'bar',
-                    marginTop: 40,
-                },
-                colors: [
-                    '#97A3B6', '#6FA6F4', '#49A4E3', '#EAA13B', '#E97A35',
-                    '#55B685', '#8364EE', '#54B5A6', '#DD524C'
-                ],
-                title: {
-                    text: null
-                },
-                credits: {
-                    enabled: false
-                },
-                legend: {
-                    enabled: false
-                },
-                xAxis: [{
-                    categories: categories,
-                    lineWidth: 0,
-                    tickLength: 0,
-                    labels: {
-                        style: {
-                            color: '#475569',
-                            fontSize: '15px'
-                        }
-                    },
-                },
-                {
-                    categories: values.map(String),
-                    opposite: true,
-                    linkedTo: 0,
-                    lineWidth: 0,
-                    tickLength: 0,
-                    labels: {
-                        style: {
-                            color: '#334155',
-                            fontSize: '15px',
-                            fontWeight: '700'
-                        }
-                    },
-                }],
-                yAxis: {
-                    min: 0,
-                    max: maxValue,
-                    allowDecimals: false,
-                    visible: false,
-                },
-                tooltip: {
-                    valueSuffix: ' konten',
-                    valueDecimals: 0,
-                },
-                plotOptions: {
-                    bar: {
-                        grouping: false,
-                        borderWidth: 0,
-                        borderRadius: '50%',
-                    }
-                },
-                series: [{
-                    name: 'Track',
-                    data: trackData,
-                    color: '#F2F5F9',
-                    enableMouseTracking: false,
-                    animation: false,
-                    dataLabels: {
-                        enabled: false
-                    },
-                    zIndex: 0,
-                },
-                {
-                    name: 'Jumlah konten',
-                    colorByPoint: true,
-                    data: chartData,
-                    dataLabels: {
-                        enabled: false
-                    },
-                    zIndex: 1,
-                }]
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeDeadlineModal();
+                }
             });
-            @endif
-        });
         </script>
     @endif
 @endsection

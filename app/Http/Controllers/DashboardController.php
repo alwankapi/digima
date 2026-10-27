@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\ContentStatus;
 use App\Models\ActivityLog;
 use App\Models\Content;
+use App\Models\ContentPillar;
 use App\Models\User;
 use App\UserRole;
 use Illuminate\Http\Request;
@@ -25,6 +26,12 @@ class DashboardController extends Controller
             'recentActivities' => $recentActivities,
             'contentChart' => $this->getContentChart($user),
             'contentStatusChart' => $this->getContentStatusChart($user),
+            'contentCampusChart' => $this->getContentCampusChart($user),
+            'contentSectionChart' => $this->getContentSectionChart($user),
+            'contentPillarChart' => $this->getContentPillarChart($user),
+            'publicationChart' => $this->getPublicationChart($user),
+            'upcomingDeadlines' => $this->getUpcomingDeadlines($user, 5),
+            'allDeadlines' => $this->getUpcomingDeadlines($user),
         ]);
     }
 
@@ -84,6 +91,154 @@ class DashboardController extends Controller
         return $chart;
     }
 
+    /** @return array{categories: list<string>, data: list<int>}|null */
+    private function getContentCampusChart(User $user): ?array
+    {
+        $query = Content::query();
+
+        if ($user->role === UserRole::ContentPlanner) {
+            $query->where('planner_id', $user->id);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('editor_id', $user->id);
+        } elseif ($user->role !== UserRole::SuperAdmin) {
+            return null;
+        }
+
+        $counts = $query->join('campuses', 'contents.campus_id', '=', 'campuses.id')
+            ->selectRaw('campuses.name as campus_name, COUNT(*) as total')
+            ->groupBy('campuses.id', 'campuses.name')
+            ->orderBy('campuses.name')
+            ->pluck('total', 'campus_name');
+
+        $chart = ['categories' => [], 'data' => []];
+
+        foreach ($counts as $campusName => $count) {
+            $chart['categories'][] = $campusName;
+            $chart['data'][] = (int) $count;
+        }
+
+        return $chart;
+    }
+
+    /** @return array{categories: list<string>, data: list<int>}|null */
+    private function getContentSectionChart(User $user): ?array
+    {
+        $query = Content::query();
+
+        if ($user->role === UserRole::ContentPlanner) {
+            $query->where('planner_id', $user->id);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('editor_id', $user->id);
+        } elseif ($user->role !== UserRole::SuperAdmin) {
+            return null;
+        }
+
+        $counts = $query->toBase()->selectRaw('section, COUNT(*) as total')
+            ->groupBy('section')->pluck('total', 'section');
+
+        $chart = ['categories' => [], 'data' => []];
+        $sections = ['DIGIMA', 'Task Force', 'Marcom'];
+
+        foreach ($sections as $section) {
+            $chart['categories'][] = $section;
+            $chart['data'][] = (int) ($counts[$section] ?? 0);
+        }
+
+        return $chart;
+    }
+
+    /** @return array{categories: list<string>, data: list<int>}|null */
+    private function getContentPillarChart(User $user): ?array
+    {
+        $query = Content::query();
+
+        if ($user->role === UserRole::ContentPlanner) {
+            $query->where('planner_id', $user->id);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('editor_id', $user->id);
+        } elseif ($user->role !== UserRole::SuperAdmin) {
+            return null;
+        }
+
+        $counts = $query->join('content_pillars', 'contents.content_pillar_id', '=', 'content_pillars.id')
+            ->selectRaw('content_pillars.id as pillar_id, COUNT(*) as total')
+            ->groupBy('content_pillars.id')
+            ->pluck('total', 'pillar_id');
+
+        $chart = ['categories' => [], 'data' => []];
+        $pillars = ContentPillar::orderBy('name')->get();
+
+        foreach ($pillars as $pillar) {
+            $chart['categories'][] = $pillar->name;
+            $chart['data'][] = (int) ($counts[$pillar->id] ?? 0);
+        }
+
+        return $chart;
+    }
+
+    /** @return array{categories: list<string>, scheduled: list<int>, uploaded: list<int>}|null */
+    private function getPublicationChart(User $user): ?array
+    {
+        $query = Content::query();
+
+        if ($user->role === UserRole::ContentPlanner) {
+            $query->where('planner_id', $user->id);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('editor_id', $user->id);
+        } elseif ($user->role !== UserRole::SuperAdmin) {
+            return null;
+        }
+
+        $start = now()->startOfDay()->subDays(29);
+        $end = now()->endOfDay();
+
+        $data = $query->whereIn('status', [ContentStatus::Scheduled, ContentStatus::Uploaded])
+            ->where('publication_date', '>=', $start)
+            ->where('publication_date', '<=', $end)
+            ->selectRaw('DATE(publication_date) as date, status, COUNT(*) as total')
+            ->groupByRaw('DATE(publication_date), status')
+            ->get();
+
+        $scheduledCounts = $data->where('status', ContentStatus::Scheduled)->pluck('total', 'date');
+        $uploadedCounts = $data->where('status', ContentStatus::Uploaded)->pluck('total', 'date');
+
+        $chart = ['categories' => [], 'scheduled' => [], 'uploaded' => []];
+
+        for ($day = 0; $day < 30; $day++) {
+            $date = $start->copy()->addDays($day);
+            $dateString = $date->toDateString();
+            $chart['categories'][] = $date->translatedFormat('d M');
+            $chart['scheduled'][] = (int) ($scheduledCounts[$dateString] ?? 0);
+            $chart['uploaded'][] = (int) ($uploadedCounts[$dateString] ?? 0);
+        }
+
+        return $chart;
+    }
+
+    private function getUpcomingDeadlines(User $user, ?int $limit = null)
+    {
+        $query = Content::query()
+            ->with(['campus', 'pillar', 'type', 'planner', 'editor']);
+
+        if ($user->role === UserRole::ContentPlanner) {
+            $query->where('planner_id', $user->id);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('editor_id', $user->id);
+        } elseif ($user->role !== UserRole::SuperAdmin) {
+            return collect();
+        }
+
+        $query->whereNotNull('production_deadline')
+            ->whereNotIn('status', [ContentStatus::Done, ContentStatus::Canceled, ContentStatus::Scheduled, ContentStatus::Uploaded])
+            ->orderBy('production_deadline', 'asc');
+
+        if ($limit !== null) {
+            $query->limit($limit);
+        }
+
+        return $query->get();
+    }
+
     private function getDashboardData($user): array
     {
         $today = now()->startOfDay();
@@ -95,11 +250,10 @@ class DashboardController extends Controller
 
             $counts = [
                 'total' => $all->count(),
-                'on_progress' => $all->where('status', ContentStatus::OnProgress)->count(),
+                'in_production' => $all->whereIn('status', [ContentStatus::Filmed, ContentStatus::OnProgress, ContentStatus::Revision])->count(),
                 'for_review' => $all->where('status', ContentStatus::ForReview)->count(),
-                'revision' => $all->where('status', ContentStatus::Revision)->count(),
-                'done' => $all->where('status', ContentStatus::Done)->count(),
-                'soon' => $all
+                'uploaded' => $all->where('status', ContentStatus::Uploaded)->count(),
+                'scheduled' => $all
                     ->whereBetween('production_deadline', [$today, $nextWeek])
                     ->whereNotIn('status', [ContentStatus::Done, ContentStatus::Canceled])
                     ->count(),
@@ -121,10 +275,9 @@ class DashboardController extends Controller
 
             $counts = [
                 'total' => $all->count(),
-                'on_progress' => $all->where('status', ContentStatus::OnProgress)->count(),
+                'in_production' => $all->whereIn('status', [ContentStatus::Filmed, ContentStatus::OnProgress, ContentStatus::Revision])->count(),
                 'for_review' => $all->where('status', ContentStatus::ForReview)->count(),
-                'revision' => $all->where('status', ContentStatus::Revision)->count(),
-                'done' => $all->where('status', ContentStatus::Done)->count(),
+                'uploaded' => $all->where('status', ContentStatus::Uploaded)->count(),
                 'overdue' => $all
                     ->where('production_deadline', '<', $today)
                     ->whereNotIn('status', [ContentStatus::Done, ContentStatus::Canceled])
@@ -141,10 +294,9 @@ class DashboardController extends Controller
             $all = Content::query()->get();
             $counts = [
                 'total' => $all->count(),
-                'on_progress' => $all->where('status', ContentStatus::OnProgress)->count(),
+                'in_production' => $all->whereIn('status', [ContentStatus::Filmed, ContentStatus::OnProgress, ContentStatus::Revision])->count(),
                 'for_review' => $all->where('status', ContentStatus::ForReview)->count(),
-                'revision' => $all->where('status', ContentStatus::Revision)->count(),
-                'done' => $all->where('status', ContentStatus::Done)->count(),
+                'uploaded' => $all->where('status', ContentStatus::Uploaded)->count(),
                 'scheduled' => $all->where('status', ContentStatus::Scheduled)->count(),
             ];
 

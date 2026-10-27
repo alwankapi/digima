@@ -39,7 +39,7 @@
                     <label class="block text-sm font-semibold text-slate-700">Bagian</label>
                     <select name="section"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        @foreach (['DIGIMA', 'Marcom'] as $section)
+                        @foreach (['DIGIMA', 'Task Force', 'Marcom'] as $section)
                             <option @selected(old('section', $content->section) === $section)>{{ $section }}</option>
                         @endforeach
                     </select>
