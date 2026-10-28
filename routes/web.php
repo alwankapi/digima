@@ -30,6 +30,10 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::prefix('/workspace/content-planner')->middleware('role:content-planner')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('content-planner.dashboard');
+        Route::view('/asset-library', 'asset-library.index', [
+            'title' => 'Asset Library',
+            'page' => 'asset-library',
+        ])->name('asset-library.index');
         Route::get('/content-planning', [ContentPlanningController::class, 'index'])->name('content-planning.index');
         Route::get('/content-planning/create', [ContentPlanningController::class, 'create'])->name('content-planning.create');
         Route::post('/content-planning', [ContentPlanningController::class, 'store'])->name('content-planning.store');

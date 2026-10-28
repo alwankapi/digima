@@ -36,6 +36,7 @@
                             'master-data' => route('master-data.index'),
                             'content-planning' => route('content-planning.index'),
                             'publish-calendar' => route('publish-calendar.index'),
+                            'asset-library' => route('asset-library.index'),
                             default => route('workspace', ['role' => $user->role->value, 'page' => $key]),
                         };
                     @endphp
