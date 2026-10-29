@@ -19,7 +19,7 @@ class DashboardController extends Controller
         $dashboardData = $this->getDashboardData($user);
         $recentActivities = $this->getRecentActivities($user);
 
-        return view('dashboard.index', [
+        return view($user->role === UserRole::ContentPlanner ? 'dashboard.content-planner' : 'dashboard.index', [
             'title' => 'Dashboard',
             'page' => 'dashboard',
             'dashboardData' => $dashboardData,
@@ -246,7 +246,23 @@ class DashboardController extends Controller
 
         if ($user->role === UserRole::ContentPlanner) {
             $query = Content::query()->where('planner_id', $user->id);
-            $all = $query->get();
+            $all = $query->with(['campus', 'pillar', 'type', 'planner', 'editor'])->get();
+            $completedStatuses = [ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled];
+            $active = $all->whereNotIn('status', $completedStatuses);
+            $plannerCounts = [
+                'Total Konten' => $all->count(),
+                'On Progress' => $all->where('status', ContentStatus::OnProgress)->count(),
+                'Menunggu Review' => $all->where('status', ContentStatus::ForReview)->count(),
+                'Revision' => $all->where('status', ContentStatus::Revision)->count(),
+                'Deadline Mendekat' => $active->whereBetween('production_deadline', [$today, $nextWeek->copy()->endOfDay()])->count(),
+                'Overdue' => $active->whereNotNull('production_deadline')->where('production_deadline', '<', $today)->count(),
+            ];
+            $editorWorkloads = $all->whereNotNull('editor_id')->groupBy('editor_id');
+            $deadlineTrend = $all->whereNotNull('production_deadline')->sortBy('production_deadline')
+                ->groupBy(fn (Content $content): string => $content->production_deadline->format('Y-m-d'));
+            $plannerDeadlines = $active->whereNotNull('production_deadline')
+                ->where('production_deadline', '<=', $nextWeek->copy()->endOfDay())
+                ->sortBy('production_deadline')->take(5);
 
             $counts = [
                 'total' => $all->count(),
@@ -268,7 +284,7 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get();
 
-            return compact('counts', 'recent');
+            return compact('counts', 'recent', 'plannerCounts', 'editorWorkloads', 'deadlineTrend', 'plannerDeadlines');
         } elseif ($user->role === UserRole::Editor) {
             $query = Content::query()->where('editor_id', $user->id);
             $all = $query->get();

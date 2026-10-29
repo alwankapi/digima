@@ -70,7 +70,7 @@ class AuthenticationTest extends TestCase
     public function test_authenticated_user_is_logged_out_after_deactivation(): void
     {
         $user = User::factory()->create(['is_active' => false]);
-        $this->actingAs($user)->get(route($user->role->value . '.dashboard'))->assertRedirect('/login');
+        $this->actingAs($user)->get(route($user->role->value.'.dashboard'))->assertRedirect('/login');
         $this->assertGuest();
     }
 

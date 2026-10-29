@@ -95,6 +95,53 @@ class DashboardChartTest extends TestCase
         }
     }
 
+    public function test_planner_dashboard_scopes_workloads_and_excludes_finished_deadlines(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $editor = User::factory()->create(['role' => UserRole::Editor]);
+        Content::factory()->create([
+            'planner_id' => $planner->id, 'editor_id' => $editor->id,
+            'status' => ContentStatus::OnProgress, 'production_deadline' => today()->subDay(),
+        ]);
+        Content::factory()->create([
+            'planner_id' => $planner->id, 'editor_id' => null,
+            'status' => ContentStatus::Revision, 'production_deadline' => today()->addDays(7),
+        ]);
+        foreach ([ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled] as $status) {
+            Content::factory()->create([
+                'planner_id' => $planner->id, 'editor_id' => null,
+                'status' => $status, 'production_deadline' => today()->subDays(2),
+            ]);
+        }
+        Content::factory()->create(['title' => 'Konten planner lain', 'production_deadline' => today()->subDay()]);
+
+        $this->actingAs($planner)->get(route('content-planner.dashboard'))
+            ->assertOk()->assertViewIs('dashboard.content-planner')
+            ->assertSee('Beban Kerja Editor')->assertSee('Tren Deadline Produksi')
+            ->assertDontSee('Filter Dashboard')->assertDontSee('Konten planner lain')
+            ->assertViewHas('dashboardData', function (array $data) use ($editor): bool {
+                $this->assertSame(7, $data['plannerCounts']['Total Konten']);
+                $this->assertSame(1, $data['plannerCounts']['Overdue']);
+                $this->assertSame(1, $data['plannerCounts']['Deadline Mendekat']);
+                $this->assertCount(2, $data['plannerDeadlines']);
+                $this->assertCount(1, $data['editorWorkloads']);
+                $this->assertCount(1, $data['editorWorkloads'][$editor->id]);
+                $this->assertSame(7, $data['deadlineTrend']->sum(fn ($contents) => $contents->count()));
+
+                return true;
+            });
+    }
+
+    public function test_planner_dashboard_renders_empty_sections(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+
+        $this->actingAs($planner)->get(route('content-planner.dashboard'))
+            ->assertOk()->assertSee('Belum ada deadline produksi.')
+            ->assertSee('Belum ada Editor yang ditugaskan.')
+            ->assertSee('Tidak ada deadline yang mendesak.');
+    }
+
     public function test_empty_dashboard_shows_seven_zero_values(): void
     {
         $user = User::factory()->create(['role' => UserRole::SuperAdmin]);

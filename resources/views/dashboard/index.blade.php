@@ -213,19 +213,6 @@
             @endif
         </div>
 
-        {{-- Recent Activities --}}
-        @if ($recentActivities && $recentActivities->isNotEmpty())
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h2 class="text-lg font-bold text-slate-900">Aktivitas Terkini</h2>
-                    <p class="text-sm text-slate-500 mt-1">Riwayat aktivitas terbaru</p>
-                </div>
-                <div class="px-6 py-4">
-                    <x-activity-feed :activities="$recentActivities" />
-                </div>
-            </div>
-        @endif
-
         {{-- Empty State --}}
         @if (empty($dashboardData['counts']) && empty($dashboardData['recent']))
             <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-12 text-center">
@@ -295,6 +282,19 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+            </div>
+        @endif
+
+        {{-- Recent Activities --}}
+        @if ($recentActivities && $recentActivities->isNotEmpty())
+            <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-bold text-slate-900">Aktivitas Terkini</h2>
+                    <p class="text-sm text-slate-500 mt-1">Riwayat aktivitas terbaru</p>
+                </div>
+                <div class="px-6 py-4">
+                    <x-activity-feed :activities="$recentActivities" />
                 </div>
             </div>
         @endif

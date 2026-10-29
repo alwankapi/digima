@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Content;
 use App\Models\LoginActivity;
 use App\UserRole;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -41,7 +42,7 @@ class WorkspaceController extends Controller
         ]);
     }
 
-    private function getRecentActivities($user): \Illuminate\Database\Eloquent\Collection
+    private function getRecentActivities($user): Collection
     {
         $query = ActivityLog::query()->with('actor');
 
