@@ -132,7 +132,7 @@
 </article>
 </div>
 
-<dialog id="rescheduleDialog" class="rounded-xl border border-gray-300 p-0 max-w-md backdrop:bg-black/50">
+<dialog id="rescheduleDialog" class="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-gray-300 p-0 backdrop:bg-black/50">
 <div class="px-6 py-4 border-b border-gray-200">
 <h2 class="text-xl font-bold text-slate-900">Ubah Tanggal Publikasi</h2>
 </div>

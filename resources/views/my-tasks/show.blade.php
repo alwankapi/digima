@@ -8,8 +8,8 @@
 @if(in_array($content->status, [App\ContentStatus::OnProgress, App\ContentStatus::Revision]))
 <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors" href="{{ route('my-tasks.edit', $content) }}">Kirim Hasil Konten</a>
 @endif
-<a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" href="{{ route('my-tasks.brief-pdf', $content) }}">
-<x-icon name="content-planning"/> Unduh Brief PDF
+<a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" href="{{ route('my-tasks.brief-pdf', ['content' => $content, 'preview' => 1]) }}" target="_blank" rel="noopener">
+<x-icon name="content-planning"/> Preview Brief PDF
 </a>
 </div>
 

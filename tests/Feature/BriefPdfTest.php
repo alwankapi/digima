@@ -17,6 +17,35 @@ class BriefPdfTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_owner_and_assigned_editor_can_preview_pdf_inline(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $editor = User::factory()->create(['role' => UserRole::Editor]);
+        $content = Content::factory()->create([
+            'planner_id' => $planner->id,
+            'editor_id' => $editor->id,
+        ]);
+
+        foreach (['content-planning.brief-pdf' => $planner, 'my-tasks.brief-pdf' => $editor] as $route => $user) {
+            $response = $this->actingAs($user)->get(route($route, ['content' => $content, 'preview' => 1]));
+
+            $response->assertOk();
+            $response->assertHeader('content-type', 'application/pdf');
+            $response->assertHeader('content-disposition', 'inline; filename=brief-'.$content->content_code.'.pdf');
+            $this->assertStringStartsWith('%PDF-', $response->getContent());
+        }
+    }
+
+    public function test_other_planner_cannot_preview_pdf(): void
+    {
+        $content = Content::factory()->create();
+        $otherPlanner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+
+        $this->actingAs($otherPlanner)
+            ->get(route('content-planning.brief-pdf', ['content' => $content, 'preview' => 1]))
+            ->assertForbidden();
+    }
+
     public function test_content_planner_can_download_own_content_brief_pdf(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);

@@ -42,6 +42,10 @@
             href="{{ route('content-planning.brief-pdf', $content) }}">
             <x-icon name="content-planning" /> Unduh Brief PDF
         </a>
+        <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
+            href="{{ route('content-planning.brief-pdf', ['content' => $content, 'preview' => 1]) }}" target="_blank" rel="noopener">
+            <x-icon name="content-planning" /> Preview Brief PDF
+        </a>
         @if (in_array($content->status, [App\ContentStatus::Done, App\ContentStatus::Scheduled, App\ContentStatus::Uploaded]))
             <button type="button"
                 class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"

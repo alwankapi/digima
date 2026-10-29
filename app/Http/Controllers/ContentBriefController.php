@@ -24,6 +24,10 @@ class ContentBriefController extends Controller
 
         $pdf = Pdf::loadView('content-brief.pdf', ['content' => $content]);
 
+        if ($request->boolean('preview')) {
+            return $pdf->stream("brief-{$content->content_code}.pdf");
+        }
+
         return $pdf->download("brief-{$content->content_code}.pdf");
     }
 }

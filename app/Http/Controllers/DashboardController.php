@@ -8,11 +8,11 @@ use App\Models\Content;
 use App\Models\ContentPillar;
 use App\Models\User;
 use App\UserRole;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
@@ -20,9 +20,13 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $dashboardData = $this->getDashboardData($user);
-        $recentActivities = $this->getRecentActivities($user);
+        $recentActivities = $user->role === UserRole::AdminSocialMedia ? collect() : $this->getRecentActivities($user);
 
-        return view($user->role === UserRole::ContentPlanner ? 'dashboard.content-planner' : 'dashboard.index', [
+        return view(match ($user->role) {
+            UserRole::ContentPlanner => 'dashboard.content-planner',
+            UserRole::AdminSocialMedia => 'dashboard.admin-social-media',
+            default => 'dashboard.index',
+        }, [
             'title' => 'Dashboard',
             'page' => 'dashboard',
             'dashboardData' => $dashboardData,
@@ -258,8 +262,8 @@ class DashboardController extends Controller
 
         switch ($type) {
             case 'card':
-            $subtitle = $this->applyCardFilter($query, $key, $request->user());
-            break;
+                $subtitle = $this->applyCardFilter($query, $key, $request->user());
+                break;
 
             case 'daily':
                 $query->whereDate('created_at', $date);
@@ -337,24 +341,29 @@ class DashboardController extends Controller
 
             case 'in_production':
                 $query->whereIn('status', [ContentStatus::Filmed, ContentStatus::OnProgress, ContentStatus::Revision]);
+
                 return 'Status Filmed, On Progress, Revision';
 
             case 'for_review':
                 $query->where('status', ContentStatus::ForReview);
+
                 return 'Status For Review';
 
             case 'uploaded':
                 $query->where('status', ContentStatus::Uploaded);
+
                 return 'Status Uploaded';
 
             case 'scheduled':
                 if ($user->role === UserRole::SuperAdmin) {
                     $query->where('status', ContentStatus::Scheduled);
+
                     return 'Status Scheduled';
                 }
 
                 $query->whereBetween('production_deadline', [$today, $nextWeek])
                     ->whereNotIn('status', [ContentStatus::Done, ContentStatus::Canceled]);
+
                 return 'Deadline produksi dalam 7 hari ke depan';
 
             case 'overdue':
@@ -366,6 +375,7 @@ class DashboardController extends Controller
                         ContentStatus::Scheduled,
                         ContentStatus::Uploaded,
                     ]);
+
                 return 'Deadline produksi sudah lewat';
 
             default:
@@ -484,6 +494,30 @@ class DashboardController extends Controller
                 ->get();
 
             return compact('counts', 'recent');
+        }
+
+        if ($user->role === UserRole::AdminSocialMedia) {
+            $campuses = $user->campuses()->orderBy('code')->get();
+            $query = Content::query()->whereIn('campus_id', $campuses->modelKeys())
+                ->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded]);
+            $statusCounts = (clone $query)->toBase()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+            $counts = [
+                'ready' => (int) ($statusCounts[ContentStatus::Done->value] ?? 0),
+                'scheduled' => (int) ($statusCounts[ContentStatus::Scheduled->value] ?? 0),
+                'uploaded' => (int) ($statusCounts[ContentStatus::Uploaded->value] ?? 0),
+                'overdue' => (clone $query)->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled])->whereDate('publication_date', '<', $today)->count(),
+            ];
+            $campusCounts = (clone $query)->toBase()->selectRaw('campus_id, COUNT(*) as total')->groupBy('campus_id')->pluck('total', 'campus_id');
+            $upcoming = (clone $query)->with(['campus', 'platforms'])
+                ->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled])
+                ->whereBetween('publication_date', [$today, $nextWeek->copy()->endOfDay()])
+                ->orderBy('publication_date')->orderBy('id')->limit(5)->get();
+            $queue = (clone $query)->with(['campus', 'platforms'])
+                ->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled])
+                ->orderByDesc('is_priority')->orderByRaw('publication_date IS NULL')
+                ->orderBy('publication_date')->orderBy('id')->limit(6)->get();
+
+            return compact('counts', 'campuses', 'campusCounts', 'upcoming', 'queue');
         }
 
         return ['counts' => [], 'recent' => collect()];
