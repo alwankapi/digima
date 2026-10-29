@@ -10,6 +10,9 @@ use App\Models\User;
 use App\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
 {
@@ -55,11 +58,12 @@ class DashboardController extends Controller
             ->groupByRaw('DATE(created_at)')
             ->pluck('total', 'date');
 
-        $chart = ['categories' => [], 'data' => []];
+        $chart = ['categories' => [], 'keys' => [], 'data' => []];
 
         for ($day = 0; $day < 7; $day++) {
             $date = $start->copy()->addDays($day);
             $chart['categories'][] = $date->translatedFormat('d M Y');
+            $chart['keys'][] = $date->toDateString();
             $chart['data'][] = (int) ($counts[$date->toDateString()] ?? 0);
         }
 
@@ -202,17 +206,171 @@ class DashboardController extends Controller
         $scheduledCounts = $data->where('status', ContentStatus::Scheduled)->pluck('total', 'date');
         $uploadedCounts = $data->where('status', ContentStatus::Uploaded)->pluck('total', 'date');
 
-        $chart = ['categories' => [], 'scheduled' => [], 'uploaded' => []];
+        $chart = ['categories' => [], 'keys' => [], 'scheduled' => [], 'uploaded' => []];
 
         for ($day = 0; $day < 30; $day++) {
             $date = $start->copy()->addDays($day);
             $dateString = $date->toDateString();
             $chart['categories'][] = $date->translatedFormat('d M');
+            $chart['keys'][] = $dateString;
             $chart['scheduled'][] = (int) ($scheduledCounts[$dateString] ?? 0);
             $chart['uploaded'][] = (int) ($uploadedCounts[$dateString] ?? 0);
         }
 
         return $chart;
+    }
+
+    /** Query dasar dengan pembatasan role yang sama seperti semua chart. */
+    private function scopedContentQuery(User $user): ?Builder
+    {
+        $query = Content::query();
+
+        if ($user->role === UserRole::ContentPlanner) {
+            $query->where('planner_id', $user->id);
+        } elseif ($user->role === UserRole::Editor) {
+            $query->where('editor_id', $user->id);
+        } elseif ($user->role !== UserRole::SuperAdmin) {
+            return null;
+        }
+
+        return $query;
+    }
+
+    public function chartDetail(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'type' => ['required', 'in:daily,status,campus,section,pillar,publication,card'],
+            'key' => ['required', 'string', 'max:100'],
+            'series' => ['nullable', 'in:scheduled,uploaded'],
+        ]);
+
+        $query = $this->scopedContentQuery($request->user());
+        abort_if($query === null, 403);
+
+        $type = $validated['type'];
+        $key = $validated['key'];
+        $subtitle = '';
+
+        if (in_array($type, ['daily', 'publication'], true)) {
+            abort_unless(preg_match('/^\d{4}-\d{2}-\d{2}$/', $key) === 1, 422);
+            $date = Carbon::createFromFormat('Y-m-d', $key);
+        }
+
+        switch ($type) {
+            case 'card':
+            $subtitle = $this->applyCardFilter($query, $key, $request->user());
+            break;
+
+            case 'daily':
+                $query->whereDate('created_at', $date);
+                $subtitle = 'Tanggal Draft Konten '.$date->translatedFormat('d M Y');
+                break;
+
+            case 'status':
+                $status = collect(ContentStatus::cases())->first(fn (ContentStatus $s) => $s->label() === $key);
+                abort_if($status === null, 422);
+                $query->where('status', $status);
+                $subtitle = 'Status '.$key;
+                break;
+
+            case 'campus':
+                $query->whereHas('campus', fn ($q) => $q->where('name', $key));
+                $subtitle = 'Kampus '.$key;
+                break;
+
+            case 'section':
+                $query->where('section', $key);
+                $subtitle = 'Bagian '.$key;
+                break;
+
+            case 'pillar':
+                $query->whereHas('pillar', fn ($q) => $q->where('name', $key));
+                $subtitle = 'Content Pillar '.$key;
+                break;
+
+            case 'publication':
+                $statuses = match ($validated['series'] ?? null) {
+                    'scheduled' => [ContentStatus::Scheduled],
+                    'uploaded' => [ContentStatus::Uploaded],
+                    default => [ContentStatus::Scheduled, ContentStatus::Uploaded],
+                };
+                $query->whereIn('status', $statuses)->whereDate('publication_date', $date);
+                $subtitle = 'Tanggal Publikasi '.$date->translatedFormat('d M Y');
+                break;
+        }
+
+        $total = (clone $query)->count();
+
+        $items = $query->with(['campus', 'pillar'])
+            ->orderBy('production_deadline')
+            ->orderBy('id')
+            ->limit(100)
+            ->get()
+            ->map(fn (Content $content): array => [
+                'id' => $content->id,
+                'title' => $content->title,
+                'campus' => $content->campus?->name,
+                'section' => $content->section,
+                'pillar' => $content->pillar?->name,
+                'status' => $content->status->label(),
+                'deadline' => $content->production_deadline?->translatedFormat('d M Y'),
+                'url' => route('super-admin.content-planning.show', $content->id),
+            ])
+            ->values();
+
+        return response()->json([
+            'subtitle' => $subtitle,
+            'total' => $total,
+            'items' => $items,
+        ]);
+    }
+
+    /** Terapkan filter sesuai kartu statistik; return teks subjudul modal. */
+    private function applyCardFilter(Builder $query, string $key, User $user): string
+    {
+        $today = now()->startOfDay();
+        $nextWeek = $today->copy()->addDays(7);
+
+        switch ($key) {
+            case 'total':
+                return 'Seluruh konten sesuai akses Anda';
+
+            case 'in_production':
+                $query->whereIn('status', [ContentStatus::Filmed, ContentStatus::OnProgress, ContentStatus::Revision]);
+                return 'Status Filmed, On Progress, Revision';
+
+            case 'for_review':
+                $query->where('status', ContentStatus::ForReview);
+                return 'Status For Review';
+
+            case 'uploaded':
+                $query->where('status', ContentStatus::Uploaded);
+                return 'Status Uploaded';
+
+            case 'scheduled':
+                if ($user->role === UserRole::SuperAdmin) {
+                    $query->where('status', ContentStatus::Scheduled);
+                    return 'Status Scheduled';
+                }
+
+                $query->whereBetween('production_deadline', [$today, $nextWeek])
+                    ->whereNotIn('status', [ContentStatus::Done, ContentStatus::Canceled]);
+                return 'Deadline produksi dalam 7 hari ke depan';
+
+            case 'overdue':
+                $query->whereNotNull('production_deadline')
+                    ->where('production_deadline', '<', $today)
+                    ->whereNotIn('status', [
+                        ContentStatus::Done,
+                        ContentStatus::Canceled,
+                        ContentStatus::Scheduled,
+                        ContentStatus::Uploaded,
+                    ]);
+                return 'Deadline produksi sudah lewat';
+
+            default:
+                abort(422);
+        }
     }
 
     private function getUpcomingDeadlines(User $user, ?int $limit = null)
@@ -314,6 +472,10 @@ class DashboardController extends Controller
                 'for_review' => $all->where('status', ContentStatus::ForReview)->count(),
                 'uploaded' => $all->where('status', ContentStatus::Uploaded)->count(),
                 'scheduled' => $all->where('status', ContentStatus::Scheduled)->count(),
+                'overdue' => $all
+                    ->where('production_deadline', '<', $today)
+                    ->whereNotIn('status', [ContentStatus::Done, ContentStatus::Canceled, ContentStatus::Scheduled])
+                    ->count(),
             ];
 
             $recent = Content::query()->with(['campus', 'pillar', 'type', 'planner', 'editor'])

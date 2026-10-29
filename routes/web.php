@@ -88,6 +88,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::prefix('/workspace/super-admin')->middleware('role:super-admin')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('super-admin.dashboard');
+        Route::get('/dashboard/chart-detail', [DashboardController::class, 'chartDetail'])->name('dashboard.chart-detail');
+        Route::get('/content-planning/{content}', [ContentPlanningController::class, 'show'])->name('super-admin.content-planning.show');
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
         Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');

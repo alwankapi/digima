@@ -133,21 +133,7 @@
                     <div class="bg-green-50 text-green-800 border border-green-200 rounded-lg px-4 py-3 mb-5"
                         role="status">{{ session('success') }}</div>
                 @endif
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-5 mb-6">
-                    <div class="flex items-center gap-3.5 min-w-0"><span
-                            class="flex items-center justify-center shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 text-blue-600 border border-blue-200 shadow-sm"><x-icon
-                                :name="$page" class="w-5 h-5 sm:w-6 sm:h-6" /></span>
-                        <div class="min-w-0">
-                            <div
-                                class="text-[9px] sm:text-[10px] font-extrabold text-slate-500 uppercase tracking-widest flex items-center gap-2 before:content-[''] before:w-1.5 before:h-1.5 before:bg-blue-600 before:rounded-full">
-                                {{ $user->role->label() }} Workspace</div>
-                            <h1 class="text-xl sm:text-[27px] leading-tight text-blue-950 tracking-tight font-bold my-1 sm:my-2">
-                                {{ $title }}</h1>
-                            <p class="text-xs sm:text-sm text-slate-500 my-1 hidden sm:block">@yield('description')</p>
-                        </div>
-                    </div>
-                    
-                </div>
+                
                 @if ($errors->any())
                     <div class="bg-green-50 text-green-800 border border-green-200 rounded-lg px-4 py-3 mb-5"
                         role="alert"><strong>Perubahan gagal. Periksa input berikut:</strong>

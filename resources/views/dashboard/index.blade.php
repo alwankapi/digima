@@ -61,7 +61,9 @@
                             ],
                         };
                     @endphp
-                    <div class="rounded-xl p-5 bg-white border border-gray-200 shadow-sm transition-shadow">
+                    <button type="button"
+                        onclick="openCardModal({{ Illuminate\Support\Js::from($key) }}, {{ Illuminate\Support\Js::from($config['label']) }})"
+                        class="w-full cursor-pointer rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm transition-shadow hover:border-blue-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                         <div class="flex items-start justify-between mb-3">
                             <div
                                 class="flex items-center justify-center w-10 h-10 rounded-lg {{ $config['iconBgClass'] }} {{ $config['iconTextClass'] }}">
@@ -73,7 +75,7 @@
                         @if (!empty($config['sublabel']))
                             <div class="text-xs text-gray-500">{{ $config['sublabel'] }}</div>
                         @endif
-                    </div>
+                    </button>
                 @endforeach
             </div>
         @endif
@@ -155,7 +157,7 @@
                             <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex-1 min-w-0">
-                                        <a href="{{ route('content-planning.show', $content->id) }}"
+                                        <a href="{{ route('super-admin.content-planning.show', $content->id) }}"
                                             class="text-blue-600 hover:text-blue-700 font-medium hover:underline block mb-1">
                                             {{ Str::limit($content->title, 60) }}
                                             <x-content-origin :content="$content" />
@@ -259,7 +261,7 @@
                             @foreach ($dashboardData['recent'] as $content)
                                 <tr class="hover:bg-gray-50 transition-colors">
                                     <td class="px-6 py-4">
-                                        <a href="{{ route('content-planning.show', $content->id) }}"
+                                        <a href="{{ route('super-admin.content-planning.show', $content->id) }}"
                                             class="text-blue-600 hover:text-blue-700 font-medium hover:underline">
                                             {{ Str::limit($content->title, 50) }}
                                             <x-content-origin :content="$content" />
@@ -300,6 +302,180 @@
         @endif
     </div>
 
+    {{-- Chart & Card Detail Modal --}}
+        <div id="chartDetailModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true"
+            aria-labelledby="chartModalTitle">
+            <div class="flex min-h-screen items-center justify-center p-4">
+                <div class="fixed inset-0 bg-slate-900/50" aria-hidden="true" onclick="closeChartModal()"></div>
+                <div class="relative w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+                    {{-- Header --}}
+                    <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-8 py-6">
+                        <div class="min-w-0">
+                            <h3 id="chartModalTitle" class="text-2xl font-bold text-slate-900"></h3>
+                            <p id="chartModalSubtitle" class="mt-1 text-base text-slate-500"></p>
+                        </div>
+                        <button type="button" onclick="closeChartModal()"
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 focus:outline-none"
+                            aria-label="Tutup">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    {{-- Body --}}
+                    <div class="px-8 py-6">
+                        <div class="mb-4 flex items-center justify-between text-slate-500">
+                            <span id="chartModalCount"></span>
+                            <span class="text-sm">Klik "Lihat Detail" untuk membuka konten</span>
+                        </div>
+                        <div id="chartModalBody" class="max-h-[55vh] space-y-4 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <script>
+            // ===== Chart detail modal =====
+            const CHART_DETAIL_URL = @json(route('dashboard.chart-detail'));
+            let chartModalRequestId = 0;
+
+            const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            } [c]));
+
+            const chip = (text, cls) =>
+                `<span class="inline-flex items-center rounded-lg border px-3 py-1 text-sm font-semibold ${cls}">${escapeHtml(text)}</span>`;
+
+            function renderChartItem(item) {
+                const chips = [];
+                if (item.campus) chips.push(chip(item.campus, 'bg-slate-100 text-slate-700 border-slate-200'));
+                if (item.section) chips.push(chip(item.section, 'bg-blue-50 text-blue-700 border-blue-200'));
+                if (item.pillar) chips.push(chip(item.pillar, 'bg-slate-100 text-slate-700 border-slate-200'));
+                if (item.status) {
+                    const statusSlug = item.status.toLowerCase().replace(/\s+/g, '-');
+                    chips.push(`<span class="status-badge status-${escapeHtml(statusSlug)}">${escapeHtml(item.status)}</span>`);
+                }
+
+                return `
+                    <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="min-w-0 flex-1">
+                            <div class="mb-3 truncate text-lg font-bold text-blue-900">${escapeHtml(item.title)}</div>
+                            <div class="flex flex-wrap items-center gap-2">${chips.join('')}</div>
+                        </div>
+                        <div class="flex shrink-0 flex-col items-start gap-3 sm:items-end">
+                            <div class="text-sm text-slate-500">Deadline ${escapeHtml(item.deadline || '—')}</div>
+                            <a href="${escapeHtml(item.url)}"
+                                class="inline-flex items-center gap-2 rounded-xl border border-blue-200 px-5 py-2.5 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50">
+                                Lihat Detail <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </div>`;
+            }
+
+            function setChartModalState(html) {
+                document.getElementById('chartModalBody').innerHTML = html;
+            }
+
+            async function openChartModal({
+                title,
+                type,
+                key,
+                label,
+                series
+            }) {
+                const requestId = ++chartModalRequestId;
+
+                document.getElementById('chartModalTitle').textContent = title ? `${title}: ${label}` : label;
+                document.getElementById('chartModalSubtitle').textContent = series ? `Seri ${series}` : '';
+                document.getElementById('chartModalCount').textContent = 'Memuat data...';
+                setChartModalState(
+                    '<div class="py-12 text-center text-slate-400">Memuat data...</div>'
+                );
+                document.getElementById('chartDetailModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+
+                try {
+                    const params = new URLSearchParams({
+                        type,
+                        key
+                    });
+                    if (series) params.set('series', series.toLowerCase());
+
+                    const response = await fetch(`${CHART_DETAIL_URL}?${params.toString()}`, {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                    });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const result = await response.json();
+
+                    // Abaikan respons lama jika user sudah klik data lain
+                    if (requestId !== chartModalRequestId) return;
+
+                    document.getElementById('chartModalSubtitle').textContent = result.subtitle || '';
+                    document.getElementById('chartModalCount').textContent =
+                        result.total > result.items.length ?
+                        `${result.items.length} dari ${result.total} record` :
+                        `${result.items.length} record`;
+                    setChartModalState(
+                        result.items.length ?
+                        result.items.map(renderChartItem).join('') :
+                        '<div class="py-12 text-center text-slate-400">Tidak ada record pada data ini.</div>'
+                    );
+                } catch (error) {
+                    if (requestId !== chartModalRequestId) return;
+                    document.getElementById('chartModalCount').textContent = '';
+                    setChartModalState(
+                        '<div class="py-12 text-center text-red-500">Gagal memuat data. Silakan coba lagi.</div>'
+                    );
+                }
+            }
+
+            // Dipanggil dari kartu statistik (key = total, overdue, dst.)
+            function openCardModal(key, label) {
+                openChartModal({
+                    title: '',
+                    type: 'card',
+                    key: key,
+                    label: label,
+                    series: null
+                });
+            }
+
+            function closeChartModal() {
+                chartModalRequestId++;
+                document.getElementById('chartDetailModal').classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeChartModal();
+                }
+            });
+
+            // Handler klik dipakai ulang di semua chart.
+            // Harus `function` (bukan arrow) agar `this` mengarah ke point Highcharts.
+            // `keys` (opsional): nilai asli per kategori, misal tanggal ISO untuk chart harian.
+            const chartClick = (title, type, keys = null) => function() {
+                openChartModal({
+                    title: title,
+                    type: type,
+                    key: keys ? keys[this.index] : this.category,
+                    label: this.category ?? this.name,
+                    series: this.series.name === 'Jumlah konten' || this.series.name === 'Konten dibuat' ? null : this.series.name,
+                });
+            };
+
+    </script>
+
     @if (
         $contentChart !== null ||
             $contentStatusChart !== null ||
@@ -307,6 +483,7 @@
             $contentSectionChart !== null ||
             $contentPillarChart !== null ||
             $publicationChart !== null)
+
         <script src="{{ asset('highcharts/highcharts.js') }}"></script>
         <script src="{{ asset('highcharts/exporting.js') }}"></script>
         <script src="{{ asset('highcharts/accessibility.js') }}"></script>
@@ -318,6 +495,7 @@
                 @if ($contentChart !== null)
                     const contentCategories = {{ Illuminate\Support\Js::from($contentChart['categories']) }};
                     const contentData = {{ Illuminate\Support\Js::from($contentChart['data']) }};
+                    const contentKeys = {{ Illuminate\Support\Js::from($contentChart['keys'] ?? $contentChart['categories']) }};
 
                     Highcharts.chart('content-chart', {
                         chart: {
@@ -384,6 +562,12 @@
                                 },
                             },
                             line: {
+                                cursor: 'pointer',
+                                point: {
+                                    events: {
+                                        click: chartClick('Konten', 'daily', contentKeys)
+                                    }
+                                },
                                 color: '#4668DB',
                                 lineWidth: 4,
                                 zIndex: 2,
@@ -506,6 +690,12 @@
                         plotOptions: {
                             bar: {
                                 grouping: false,
+                                cursor: 'pointer',
+                                point: {
+                                    events: {
+                                        click: chartClick('Status', 'status')
+                                    }
+                                },
                                 borderWidth: 0,
                                 borderRadius: '50%',
                             }
@@ -593,6 +783,12 @@
                         },
                         plotOptions: {
                             column: {
+                                cursor: 'pointer',
+                                point: {
+                                    events: {
+                                        click: chartClick('Kampus', 'campus')
+                                    }
+                                },
                                 borderWidth: 0,
                                 borderRadius: 4,
                                 groupPadding: 0.28,
@@ -617,7 +813,7 @@
                     });
                 @endif
 
-                function renderRankBarChart(containerId, categories, data, palette) {
+                function renderRankBarChart(containerId, categories, data, palette, title, type) {
                     const rowHeight = 30; // tinggi tiap baris
                     const trackWidth = 100; // lebar track (kotak kecil)
                     const rightSpace = 50; // ruang di kanan track untuk angka
@@ -704,6 +900,12 @@
                         plotOptions: {
                             bar: {
                                 grouping: false,
+                                cursor: 'pointer',
+                                point: {
+                                    events: {
+                                        click: chartClick(title, type)
+                                    }
+                                },
                                 borderWidth: 0,
                                 borderRadius: 6,
                                 pointWidth: 15,
@@ -762,7 +964,9 @@
                         'content-section-chart',
                         {{ Illuminate\Support\Js::from($contentSectionChart['categories']) }},
                         {{ Illuminate\Support\Js::from($contentSectionChart['data']) }},
-                        ['#4668DB', '#6EA5F5', '#9CC3F8']
+                        ['#4668DB', '#6EA5F5', '#9CC3F8'],
+                        'Bagian',
+                        'section'
                     );
                 @endif
 
@@ -771,7 +975,9 @@
                         'content-pillar-chart',
                         {{ Illuminate\Support\Js::from($contentPillarChart['categories']) }},
                         {{ Illuminate\Support\Js::from($contentPillarChart['data']) }},
-                        ['#4668DB', '#4F86F0', '#6EA5F5', '#9CC3F8', '#2B52CF']
+                        ['#4668DB', '#4F86F0', '#6EA5F5', '#9CC3F8', '#2B52CF'],
+                        'Pillar',
+                        'pillar'
                     );
                 @endif
 
@@ -847,6 +1053,12 @@
                         },
                         plotOptions: {
                             column: {
+                                cursor: 'pointer',
+                                point: {
+                                    events: {
+                                        click: chartClick('Publikasi', 'publication', {{ Illuminate\Support\Js::from($publicationChart['keys'] ?? $publicationChart['categories']) }})
+                                    }
+                                },
                                 grouping: false,
                                 pointWidth: 22,
                                 borderWidth: 0,
@@ -904,7 +1116,7 @@
                                 <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
                                     <div class="flex items-start justify-between gap-4">
                                         <div class="flex-1 min-w-0">
-                                            <a href="{{ route('content-planning.show', $content->id) }}"
+                                            <a href="{{ route('super-admin.content-planning.show', $content->id) }}"
                                                 class="text-blue-600 hover:text-blue-700 font-medium hover:underline block mb-1"
                                                 onclick="closeDeadlineModal()">
                                                 {{ Str::limit($content->title, 80) }}

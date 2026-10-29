@@ -24,8 +24,14 @@
     </div>
 
     <div class="flex flex-wrap gap-3 mb-6">
+        @php
+            $backUrl = auth()->user()->role === \App\UserRole::SuperAdmin
+                ? route('super-admin.dashboard')
+                : route('content-planning.index');
+        @endphp
+
         <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
-            href="{{ route('content-planning.index') }}">
+            href="{{ $backUrl }}">
             <x-icon name="back" /> Kembali
         </a>
         <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"

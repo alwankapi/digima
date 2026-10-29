@@ -98,7 +98,7 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto border-t border-gray-200" role="region"
+        <div class="overflow-x-auto px-6 py-4 border-gray-200" role="region"
             aria-label="Kalender publikasi, geser horizontal pada layar kecil" tabindex="0">
             <div class="min-w-[900px]">
                 <!-- Calendar Header -->
@@ -121,7 +121,7 @@
 
                 @while ($current <= $endOfCalendar)
                     <div
-                        class="relative bg-white p-2 min-h-[140px] border-b border-r border-gray-200 {{ $current->month !== $date->month ? 'bg-gray-50 opacity-60' : '' }} {{ $current->isToday() ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : '' }}">
+                        class="relative bg-white p-2 min-h-[140px] border-l border-b border-r border-gray-200 {{ $current->month !== $date->month ? 'bg-gray-50 opacity-60' : '' }} {{ $current->isToday() ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : '' }}">
                         @php
                             $dateKey = $current->format('Y-m-d');
                             $dayUrl = route('publish-calendar.index', array_merge(request()->only(['search', 'campus', 'campus_id', 'status', 'section']), ['date' => $dateKey]));

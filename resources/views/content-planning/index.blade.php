@@ -1,13 +1,6 @@
 @extends('layouts.app')
 @section('description', 'Kelola perencanaan konten, penugasan Editor, prioritas syuting, dan progres produksi.')
 @section('content')
-    <div class="flex justify-end mb-6">
-        <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-            href="{{ route('content-planning.create') }}">
-            <x-icon name="plus" /> Buat Konten
-        </a>
-    </div>
-
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
         <a class="block bg-white border {{ request('status') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
             href="{{ route('content-planning.index') }}">
@@ -23,9 +16,17 @@
         @endforeach
     </div>
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="px-6 py-4 border-b border-gray-200">
-            <h2 class="text-lg font-bold text-slate-900">Daftar Konten</h2>
-            <p class="text-sm text-slate-500 mt-1">{{ $contents->total() }} konten sesuai kriteria saat ini.</p>
+        <div class="flex flex-wrap items-center justify-between px-6 py-4 border-b border-gray-200">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">Daftar Konten</h2>
+                <p class="text-sm text-slate-500 mt-1">{{ $contents->total() }} konten sesuai kriteria saat ini.</p>
+            </div>
+            <div>
+                <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                    href="{{ route('content-planning.create') }}">
+                    <x-icon name="plus" /> Buat Konten
+                </a>
+            </div>
         </div>
         <div class="p-6">
             <form method="GET" data-auto-filter class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">

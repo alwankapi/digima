@@ -120,7 +120,7 @@ class ContentPlanningController extends Controller
 
     public function show(Content $content): View
     {
-        $this->owns($content);
+        $this->canView($content);
         $content->load(['campus', 'pillar', 'type', 'planner', 'editor', 'talent', 'platforms', 'reviewHistory.actor']);
         $editors = User::query()
             ->where('role', UserRole::Editor)
@@ -361,6 +361,16 @@ class ContentPlanningController extends Controller
     private function owns(Content $content): void
     {
         abort_unless($content->planner_id === auth()->id(), 403);
+    }
+
+    private function canView(Content $content): void
+    {
+        $user = auth()->user();
+
+        abort_unless(
+            $user->role === UserRole::SuperAdmin || $content->planner_id === $user->id,
+            403
+        );
     }
 
     private function saveContent(Content $content, Request $request): void
