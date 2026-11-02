@@ -24,6 +24,7 @@ class DashboardController extends Controller
 
         return view(match ($user->role) {
             UserRole::ContentPlanner => 'dashboard.content-planner',
+            UserRole::Editor => 'dashboard.editor',
             UserRole::AdminSocialMedia => 'dashboard.admin-social-media',
             default => 'dashboard.index',
         }, [

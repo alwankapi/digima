@@ -23,8 +23,15 @@
             <a class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold"
                 href="{{ route('content-planning.review.show', $content) }}" aria-current="page">Review</a>
         </nav>
-        <div class="p-6">
+
+        {{-- Layout 2 kolom: video kiri, info kanan --}}
+        <div class="grid grid-cols-1 lg:grid-cols-[1.7fr_minmax(250px,0.8fr)] gap-4 p-6">
             @include('content-planning.production-delivery')
+            @include('content-planning.production-info')
+        </div>
+
+        {{-- Review history di bawah --}}
+        <div class="px-6 pb-6">
             @include('content-planning.review-history')
         </div>
     </section>

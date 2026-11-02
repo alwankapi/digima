@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\ContentStatus;
+use App\EditorDashboardQuery;
 use App\Http\Requests\UpdateProductionRequest;
 use App\Models\ActivityLog;
 use App\Models\Content;
 use App\Notifications\ContentSubmittedForReview;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,19 +31,61 @@ class MyTasksController extends Controller
         }
 
         if ($status = ContentStatus::tryFrom($request->string('status')->toString())) {
-            $query->where('status', $status);
+            // When filtering by Approved, include Done/Scheduled/Uploaded (they display as Approved to Editor)
+            if ($status === ContentStatus::Approved) {
+                $query->whereIn('status', [ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded]);
+            } else {
+                $query->where('status', $status);
+            }
         }
+
+        $filters = $request->validate([
+            'period' => ['nullable', 'date_format:Y-m'],
+            'deadline' => ['nullable', 'date_format:Y-m-d'],
+            'scope' => ['nullable', 'in:overdue,due-soon,deadlines,actionable'],
+        ]);
+        if (! empty($filters['period'])) {
+            $start = CarbonImmutable::createFromFormat('!Y-m', $filters['period'], 'Asia/Jakarta');
+            $query->whereDate('draft_date', '>=', $start->toDateString())
+                ->whereDate('draft_date', '<=', $start->endOfMonth()->toDateString());
+        }
+        if (! empty($filters['deadline'])) {
+            $query->whereDate('production_deadline', $filters['deadline']);
+        }
+        if ($scope = $filters['scope'] ?? null) {
+            (new EditorDashboardQuery)->actionable($query);
+            $today = CarbonImmutable::today('Asia/Jakarta');
+            if ($scope === 'overdue') {
+                $query->whereDate('production_deadline', '<', $today->toDateString());
+            } elseif ($scope === 'due-soon') {
+                $query->whereDate('production_deadline', '>=', $today->toDateString())
+                    ->whereDate('production_deadline', '<=', $today->addDays(7)->toDateString());
+            } elseif ($scope === 'deadlines') {
+                $query->whereDate('production_deadline', '<=', $today->addDays(7)->toDateString());
+            }
+        }
+
+        $rawCounts = Content::query()
+            ->where('editor_id', $request->user()->id)
+            ->where(fn ($query) => $query->whereNull('section')->orWhere('section', '!=', 'Marcom'))
+            ->selectRaw('status, count(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        // Map Done/Scheduled/Uploaded counts to Approved for Editor view
+        $counts = collect($rawCounts)->mapWithKeys(function ($count, $status) {
+            $editorStatus = in_array($status, [ContentStatus::Done->value, ContentStatus::Scheduled->value, ContentStatus::Uploaded->value])
+                ? ContentStatus::Approved->value
+                : $status;
+
+            return [$editorStatus => $count];
+        })->groupBy(fn ($count, $status) => $status)->map->sum();
 
         return view('my-tasks.index', [
             'title' => 'Tugas Saya',
             'page' => 'my-tasks',
             'contents' => $query->paginate(12)->withQueryString(),
-            'counts' => Content::query()
-                ->where('editor_id', $request->user()->id)
-                ->where(fn ($query) => $query->whereNull('section')->orWhere('section', '!=', 'Marcom'))
-                ->selectRaw('status, count(*) as aggregate')
-                ->groupBy('status')
-                ->pluck('aggregate', 'status'),
+            'counts' => $counts,
         ]);
     }
 

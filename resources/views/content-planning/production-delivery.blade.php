@@ -1,49 +1,34 @@
-<div class="min-w-0 max-w-full break-words">
-    <h3 class="text-lg font-bold text-slate-900 mb-4">Hasil Produksi Editor</h3>
-    <p class="text-sm font-semibold text-slate-700 mb-2">Link Asset:</p>
-    @if ($content->assetFolderUrl())
-        <p class="text-sm text-blue-600 break-all mb-2">
-            <a href="{{ $content->assetFolderUrl() }}" target="_blank" rel="noopener noreferrer"
-                class="hover:underline">{{ $content->asset_link }}</a>
-        </p>
-        <p class="mb-4">
-            <a class="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-gray-50 transition-colors"
-                href="{{ $content->assetFolderUrl() }}" target="_blank" rel="noopener noreferrer">Buka Folder Asset</a>
-        </p>
-    @else
-        <p class="text-xs text-slate-500 mb-4">Folder Asset belum tersedia. Pengiriman hasil cukup menggunakan link file
-            hasil konten.</p>
-    @endif
-    @if ($content->production_location)
-        <p class="text-sm mb-4"><strong class="font-semibold text-slate-700">Lokasi Hasil dalam Folder:</strong> <span
-                class="text-slate-900 break-all">{{ $content->production_location }}</span></p>
-    @endif
-
-    <p class="text-sm mb-2"><strong class="font-semibold text-slate-700">Link File Hasil Produksi:</strong> <span
-            class="text-slate-900">{{ $content->production_result_url ?: 'Belum disimpan.' }}</span></p>
-    @if ($resultUrl = \App\GoogleDriveFile::safeUrl($content->production_result_url))
-        <p class="mb-4">
-            <a class="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-gray-50 transition-colors"
-                href="{{ $resultUrl }}" target="_blank" rel="noopener noreferrer">Buka File Hasil di Google Drive</a>
-        </p>
-    @endif
+{{-- Video Player Card (Kolom Kiri) --}}
+<div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
     @if ($previewUrl = $content->productionPreviewUrl())
-        <div class="my-6">
-            <p class="text-sm font-semibold text-slate-700 mb-3">Preview Konten:</p>
-            <div class="relative pb-[56.25%] h-0 overflow-hidden max-w-full">
-                <iframe src="{{ $previewUrl }}" class="absolute top-0 left-0 w-full h-full border-0 rounded-lg"
-                    allow="autoplay; fullscreen" allowfullscreen title="Preview konten produksi">
-                </iframe>
-            </div>
+        {{-- Video Frame dengan preview --}}
+        <div class="relative pb-[56.25%] h-0 overflow-hidden bg-slate-100">
+            <iframe src="{{ $previewUrl }}" class="absolute top-0 left-0 w-full h-full border-0"
+                allow="autoplay; fullscreen" allowfullscreen title="Preview konten produksi">
+            </iframe>
         </div>
     @else
-        <p class="text-xs text-slate-500 mt-4">Preview tidak tersedia untuk URL hasil ini. Buka file asli jika tautan
-            tersedia, atau minta Editor memperbarui link file.</p>
+        {{-- Placeholder jika tidak ada preview --}}
+        <div class="relative pb-[56.25%] h-0 overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <div class="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">Preview Tidak Tersedia</p>
+                <p class="text-xs text-slate-500 mt-1 px-4 text-center">Buka file asli jika tautan tersedia</p>
+            </div>
+        </div>
     @endif
 
-    @if ($content->production_notes)
-        <p class="text-sm text-slate-600 whitespace-pre-wrap break-words mt-4"><strong
-                class="font-semibold text-slate-700">Catatan Produksi:</strong><br>{{ $content->production_notes }}</p>
-    @endif
-    <p class="text-xs text-slate-500 mt-4">Preview tersedia jika file Google Drive dibagikan kepada reviewer.</p>
+    {{-- Caption/Info bawah video --}}
+    <div class="px-4 py-3 text-xs text-slate-600 flex justify-between items-center gap-2 border-t border-gray-200">
+        <span>Preview tersedia jika file dibagikan kepada reviewer</span>
+        @if ($resultUrl = \App\GoogleDriveFile::safeUrl($content->production_result_url))
+            <a href="{{ $resultUrl }}" target="_blank" rel="noopener noreferrer"
+                class="text-blue-600 hover:underline font-medium whitespace-nowrap">Buka File</a>
+        @endif
+    </div>
 </div>

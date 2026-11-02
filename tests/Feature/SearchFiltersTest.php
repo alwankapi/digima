@@ -56,7 +56,11 @@ class SearchFiltersTest extends TestCase
             'task_force_id' => $user->id,
             'campus_id' => $campus->id,
             'section' => $role === UserRole::TaskForce ? 'Task Force' : 'DIGIMA',
-            'status' => $route === 'content-planning.review' ? ContentStatus::ForReview : ContentStatus::Done,
+            'status' => match ($route) {
+                'content-planning.review' => ContentStatus::ForReview,
+                'my-tasks.index' => ContentStatus::OnProgress,
+                default => ContentStatus::Done,
+            },
             'publication_date' => now(),
         ];
         $match = Content::factory()->create($attributes);

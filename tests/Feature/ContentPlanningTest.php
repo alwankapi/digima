@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\ContentStatus;
+use App\Models\ActivityLog;
 use App\Models\Campus;
 use App\Models\Content;
 use App\Models\ContentPillar;
@@ -46,6 +47,31 @@ class ContentPlanningTest extends TestCase
             ->assertOk()->assertDontSee('rankpillar-badge', false)->assertDontSeeText($content->content_code);
         $this->get(route('content-planning.show', $content))
             ->assertOk()->assertDontSee('rankpillar-badge', false)->assertDontSeeText($content->content_code);
+    }
+
+    public function test_detail_tabs_separate_information_review_and_content_activity(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create(['planner_id' => $planner->id, 'brief' => 'Brief khusus perencanaan']);
+        $other = Content::factory()->create();
+        ActivityLog::factory()->create([
+            'subject_type' => 'content', 'subject_id' => $content->id,
+            'actor_id' => $planner->id, 'action' => 'updated',
+            'properties' => ['comment' => 'Aktivitas konten terpilih'],
+        ]);
+        ActivityLog::factory()->create([
+            'subject_type' => 'content', 'subject_id' => $other->id,
+            'properties' => ['comment' => 'Aktivitas konten lain'],
+        ]);
+
+        $this->actingAs($planner)->get(route('content-planning.show', $content))
+            ->assertOk()->assertSeeText('Informasi Utama')->assertSeeText('Activity History')
+            ->assertSeeText('Brief khusus perencanaan')->assertDontSeeText('Aktivitas konten terpilih');
+        $this->get(route('content-planning.show', ['content' => $content, 'tab' => 'review']))
+            ->assertOk()->assertSeeText('Informasi Review')->assertDontSeeText('Brief khusus perencanaan');
+        $this->get(route('content-planning.show', ['content' => $content, 'tab' => 'history']))
+            ->assertOk()->assertSeeText('Aktivitas konten terpilih')
+            ->assertDontSeeText('Aktivitas konten lain')->assertDontSeeText('Brief khusus perencanaan');
     }
 
     public static function contentOrigins(): array

@@ -100,4 +100,15 @@ class Content extends Model
     {
         return $this->hasMany(LinkUpload::class);
     }
+
+    /**
+     * Get status from Editor's perspective.
+     * After Approved, Editor sees "Approved" even if content moved to Done/Scheduled/Uploaded.
+     */
+    public function editorStatus(): ContentStatus
+    {
+        return in_array($this->status, [ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded], true)
+            ? ContentStatus::Approved
+            : $this->status;
+    }
 }

@@ -19,7 +19,7 @@
 <div>
 <h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2> <x-content-origin :content="$content" />
 </div>
-<x-status-badge :status="$content->status"/>
+<x-status-badge :status="$content->editorStatus()"/>
 </div>
 <dl class="p-6 space-y-4">
 <div class="flex justify-between py-2 border-b border-gray-100">

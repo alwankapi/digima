@@ -35,8 +35,10 @@ class ContentReviewTest extends TestCase
             ->assertDontSee('href="'.route('content-planning.review').'"', false);
         $this->get(route('content-planning.show', $content))
             ->assertOk()
-            ->assertSee('href="'.route('content-planning.review.show', $content).'"', false)
-            ->assertSee('id="reviewForm"', false);
+            ->assertSee('href="'.route('content-planning.show', $content).'?tab=review"', false)
+            ->assertDontSee('id="reviewForm"', false);
+        $this->get(route('content-planning.show', ['content' => $content, 'tab' => 'review']))
+            ->assertOk()->assertSee('id="reviewForm"', false);
         $this->get(route('content-planning.review.show', $content))
             ->assertOk()->assertViewHas('page', 'content-planning');
         $this->get(route('content-planning.review'))

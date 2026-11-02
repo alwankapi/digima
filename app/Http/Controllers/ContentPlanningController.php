@@ -128,7 +128,15 @@ class ContentPlanningController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('content-planning.show', ['title' => 'Detail Konten', 'page' => 'content-planning', 'content' => $content, 'editors' => $editors]);
+        return view('content-planning.show', [
+            'title' => 'Detail Konten',
+            'page' => 'content-planning',
+            'content' => $content,
+            'editors' => $editors,
+            'activities' => ActivityLog::query()->with('actor')
+                ->where('subject_type', 'content')->where('subject_id', $content->id)
+                ->latest('id')->get(),
+        ]);
     }
 
     public function edit(Content $content): View

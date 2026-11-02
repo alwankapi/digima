@@ -15,7 +15,7 @@
         <button class="fixed inset-0 bg-blue-950/30 z-[35]" id="sidebarShade" aria-label="Tutup navigasi"
             hidden></button>
         <aside
-            class="fixed top-0 bottom-0 left-0 w-60 bg-white border-r border-gray-200 px-3.5 py-6 flex flex-col z-40 -translate-x-full lg:translate-x-0 transition-transform duration-150"
+            class="fixed top-0 bottom-0 left-0 {{ ($editorDashboard ?? false) ? 'w-[236px] min-[701px]:translate-x-0' : 'w-60 lg:translate-x-0' }} bg-white border-r border-gray-200 px-3.5 py-6 flex flex-col z-40 -translate-x-full transition-transform duration-150"
             id="sidebar" aria-label="Navigasi utama"><a class="flex gap-3 items-center px-3 text-blue-950"
                 href="{{ route(auth()->user()->role->value . '.dashboard') }}"><img class="w-8 h-8 object-contain"
                     src="{{ asset('images/digima-logo.png') }}" alt="Logo resmi DIGIMA"><span><b
@@ -50,17 +50,17 @@
                 <p class="text-[11px] text-slate-500 mt-2.5">{{ $user->role->description() }}</p>
             </div>
         </aside>
-        <div class="ml-0 lg:ml-60">
-            <header class="h-17 border-b border-gray-200 bg-white flex justify-between items-center px-4 md:px-7 gap-3 md:gap-5"><button
+        <div class="ml-0 {{ ($editorDashboard ?? false) ? 'min-[701px]:ml-[236px] [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-blue-600 [&_summary:focus-visible]:ring-2 [&_summary:focus-visible]:ring-blue-600' : 'lg:ml-60' }}">
+            <header class="{{ ($editorDashboard ?? false) ? 'sticky top-0 z-30' : '' }} h-17 border-b border-gray-200 bg-white flex justify-between items-center px-4 md:px-7 gap-3 md:gap-5"><button
                     type="button" id="mobileMenu"
-                    class="w-9 h-9 inline-flex items-center justify-center border-0 rounded-lg bg-transparent text-slate-600 lg:hidden hover:bg-blue-50"
+                    class="w-9 h-9 inline-flex items-center justify-center border-0 rounded-lg bg-transparent text-slate-600 {{ ($editorDashboard ?? false) ? 'min-[701px]:hidden' : 'lg:hidden' }} hover:bg-blue-50"
                     aria-label="Buka navigasi" aria-expanded="false" aria-controls="sidebar"><x-icon
                         name="menu" /></button>
                 <div class="text-sm font-bold text-blue-950 mr-auto"><span
                         class="lg:hidden">{{ $title }}</span><span
                         class="hidden lg:inline">{{ $title }}</span><span
                         class="text-slate-400 font-normal ml-4 hidden lg:inline">/ &nbsp;
-                        {{ $user->role->label() }}</span></div>
+                        {{ $user->role->label() }}@if ($editorDashboard ?? false) · {{ $user->name }}@endif</span></div>
                 <div class="flex items-center gap-5">
                     @php($notifications = $user->notifications()->latest()->limit(30)->get())
                     <details class="relative">
@@ -128,7 +128,7 @@
                     </details>
                 </div>
             </header>
-            <main id="main-content" class="p-4 md:p-7 pb-10 max-w-[1800px]">
+            <main id="main-content" class="{{ ($editorDashboard ?? false) ? 'p-3.5 min-[601px]:p-7' : 'p-4 md:p-7' }} pb-10 max-w-[1800px]">
                 @if (session('success'))
                     <div class="bg-green-50 text-green-800 border border-green-200 rounded-lg px-4 py-3 mb-5"
                         role="status">{{ session('success') }}</div>

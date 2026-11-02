@@ -28,7 +28,7 @@
                 <select name="status"
                     class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">Semua status</option>
-                    @foreach (\App\ContentStatus::cases() as $status)
+                    @foreach ([\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress, \App\ContentStatus::ForReview, \App\ContentStatus::Revision, \App\ContentStatus::Approved] as $status)
                         <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
                     @endforeach
                 </select>
@@ -69,7 +69,7 @@
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type->name }}</td>
                                     <td class="px-6 py-4 text-sm text-slate-600">
                                         {{ $content->production_deadline->translatedFormat('d M Y') }}</td>
-                                    <td class="px-6 py-4"><x-status-badge :status="$content->status" /></td>
+                                    <td class="px-6 py-4"><x-status-badge :status="$content->editorStatus()" /></td>
                                     <td class="px-6 py-4">
                                         <a href="{{ route('my-tasks.show', $content) }}"
                                             class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">Detail</a>

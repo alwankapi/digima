@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ContentBriefController;
 use App\Http\Controllers\ContentPlanningController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EditorDashboardController;
 use App\Http\Controllers\LinkUploadController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\MyTasksController;
@@ -59,8 +60,11 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         ->middleware('role:content-planner,admin-social-media,task-force,super-admin')
         ->name('publish-calendar.reschedule');
 
+    Route::get('/editor/dashboard', [EditorDashboardController::class, 'index'])
+        ->middleware('role:editor')->name('editor.dashboard');
+
     Route::prefix('/workspace/editor')->middleware('role:editor')->group(function (): void {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('editor.dashboard');
+        Route::get('/dashboard', [EditorDashboardController::class, 'index']);
         Route::get('/my-tasks', [MyTasksController::class, 'index'])->name('my-tasks.index');
         Route::get('/my-tasks/{content}', [MyTasksController::class, 'show'])->name('my-tasks.show');
         Route::get('/my-tasks/{content}/edit', [MyTasksController::class, 'edit'])->name('my-tasks.edit');
