@@ -1,91 +1,58 @@
 @extends('layouts.app')
-@section('description', 'Detail tugas produksi konten yang ditugaskan kepada Anda.')
+@section('description', 'Informasi perencanaan dan produksi bersifat baca-saja. Kirim Link Hasil Edit saat tugas siap direview.')
 @section('content')
-<div class="flex flex-wrap gap-3 mb-6">
-<a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" href="{{ route('my-tasks.index') }}">
-<x-icon name="back"/> Kembali
-</a>
-@if(in_array($content->status, [App\ContentStatus::OnProgress, App\ContentStatus::Revision]))
-<a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors" href="{{ route('my-tasks.edit', $content) }}">Kirim Hasil Konten</a>
-@endif
-<a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" href="{{ route('my-tasks.brief-pdf', ['content' => $content, 'preview' => 1]) }}" target="_blank" rel="noopener">
-<x-icon name="content-planning"/> Preview Brief PDF
-</a>
-</div>
-
-<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-<article class="bg-white border border-gray-200 rounded-xl shadow-sm">
-<div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between">
-<div>
-<h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2> <x-content-origin :content="$content" />
-</div>
-<x-status-badge :status="$content->editorStatus()"/>
-</div>
-<dl class="p-6 space-y-4">
-<div class="flex justify-between py-2 border-b border-gray-100">
-<dt class="text-sm font-semibold text-slate-700">Kampus & Bagian</dt>
-<dd class="text-sm text-slate-900"><x-campus-label :campus="$content->campus" size="lg" /> · {{ $content->section }}</dd>
-</div>
-<div class="flex justify-between py-2 border-b border-gray-100">
-<dt class="text-sm font-semibold text-slate-700">Content Pillar & Jenis</dt>
-<dd class="text-sm text-slate-900">{{ $content->pillar->name }} · {{ $content->type->name }}</dd>
-</div>
-<div class="flex justify-between py-2 border-b border-gray-100">
-<dt class="text-sm font-semibold text-slate-700">Platform</dt>
-<dd class="text-sm text-slate-900">{{ $content->platforms->pluck('name')->join(', ') }}</dd>
-</div>
-<div class="flex justify-between py-2 border-b border-gray-100">
-<dt class="text-sm font-semibold text-slate-700">Deadline Produksi</dt>
-<dd class="text-sm text-slate-900">{{ $content->production_deadline->translatedFormat('d F Y') }}</dd>
-</div>
-<div class="flex justify-between py-2 border-b border-gray-100">
-<dt class="text-sm font-semibold text-slate-700">Tanggal Syuting</dt>
-<dd class="text-sm text-slate-900">{{ $content->shooting_date?->translatedFormat('d F Y') ?? '—' }}</dd>
-</div>
-</dl>
-</article>
-
-<article class="bg-white border border-gray-200 rounded-xl shadow-sm">
-<div class="px-6 py-4 border-b border-gray-200">
-<h2 class="text-lg font-bold text-slate-900">Informasi Produksi</h2>
-</div>
-<div class="p-6 space-y-4">
-<p class="text-sm"><strong class="font-semibold text-slate-700">Content Planner:</strong> <x-person :user="$content->planner"/></p>
-<p class="text-sm"><strong class="font-semibold text-slate-700">Talent:</strong> <span class="text-slate-900">{{ $content->talent?->name ?? '—' }}</span></p>
-<div>
-<strong class="block text-sm font-semibold text-slate-700 mb-2">Brief:</strong>
-<p class="text-sm text-slate-600">{{ $content->brief ?: 'Belum ada brief.' }}</p>
-</div>
-
-@if($content->reference_links && count($content->reference_links) > 0)
-<div>
-<strong class="block text-sm font-semibold text-slate-700 mb-2">Link Referensi:</strong>
-<ul class="list-disc list-inside space-y-1">
-@foreach($content->reference_links as $link)
-<li class="text-sm text-blue-600 break-all">
-<a href="{{ $link }}" target="_blank" rel="noopener" class="hover:underline">{{ $link }}</a>
-</li>
-@endforeach
-</ul>
-</div>
-@endif
-
-@include('content-planning.production-delivery')
-@include('content-planning.review-history')
-</div>
-</article>
-</section>
-
-@if(in_array($content->status, [App\ContentStatus::OnProgress, App\ContentStatus::Revision]))
-<section class="bg-white border border-gray-200 rounded-xl shadow-sm">
-<div class="px-6 py-4 border-b border-gray-200">
-<h2 class="text-lg font-bold text-slate-900">Kirim untuk Review</h2>
-</div>
-<div class="p-6">
-<p class="text-sm text-slate-600 mb-4">Cukup masukkan link file hasil konten. Saat dikirim, status otomatis menjadi For Review.</p>
-<a class="inline-flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors" href="{{ route('my-tasks.edit', $content) }}">Kirim Hasil Konten</a>
-</div>
-</section>
-@endif
+    @php
+        $activeTab = in_array(request('tab'), ['review', 'history'], true) ? request('tab') : 'information';
+        $canSubmit = in_array($content->status, [App\ContentStatus::OnProgress, App\ContentStatus::Revision], true);
+        $submissionLabel = $content->status === App\ContentStatus::Revision ? 'Kirim Ulang Hasil Revisi' : 'Kirim Tugas untuk Review';
+    @endphp
+    <div class="flex items-start gap-3 mb-5">
+        <a class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-gray-50" href="{{ route('my-tasks.index') }}"><x-icon name="back" /> Kembali</a>
+        <div class="min-w-0">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tugas Saya · Content Detail</p>
+            <h2 class="mt-1 text-xl sm:text-2xl font-bold text-blue-950 break-words">{{ $content->title }}</h2>
+            <p class="mt-1 text-xs text-slate-500">{{ $content->content_code }}</p>
+        </div>
+    </div>
+    <section class="mb-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6" aria-label="Ringkasan tugas">
+        <div class="flex flex-wrap items-center gap-2">
+            <x-campus-label :campus="$content->campus" />
+            @foreach ([$content->section ?? 'DIGIMA', $content->pillar?->name, $content->type?->name] as $badge)
+                @if ($badge)
+                    <span class="rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-semibold text-slate-600">{{ $badge }}</span>
+                @endif
+            @endforeach
+            <x-status-badge :status="$content->editorStatus()" />
+            <x-content-origin :content="$content" />
+        </div>
+        <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
+            <span>Content Planner: <strong class="text-slate-700">{{ $content->planner?->name ?? '—' }}</strong></span>
+            <span>Editor: <strong class="text-slate-700">{{ $content->editor?->name ?? '—' }}</strong></span>
+            <span>Deadline Produksi: <strong class="text-slate-700">{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</strong></span>
+        </div>
+    </section>
+    <div class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
+        <span class="mr-auto text-xs text-slate-500">Aksi Editor</span>
+        <a class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-gray-50" href="{{ route('my-tasks.brief-pdf', ['content' => $content, 'preview' => 1]) }}" target="_blank" rel="noopener"><x-icon name="content-planning" /> Preview Brief PDF</a>
+        @if ($canSubmit)
+            <a class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700" href="{{ route('my-tasks.edit', $content) }}">{{ $submissionLabel }}</a>
+        @endif
+    </div>
+    <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <nav class="flex overflow-x-auto border-b border-gray-200 px-3" aria-label="Tab detail tugas">
+            @foreach (['information' => 'Informasi Utama', 'review' => 'Review', 'history' => 'Activity History'] as $tab => $label)
+                <a href="{{ route('my-tasks.show', ['content' => $content, 'tab' => $tab]) }}" @if ($activeTab === $tab) aria-current="page" @endif
+                    @class(['whitespace-nowrap border-b-2 px-4 py-4 text-sm font-semibold transition-colors', 'border-blue-600 text-blue-600' => $activeTab === $tab, 'border-transparent text-slate-500 hover:bg-gray-50 hover:text-blue-600' => $activeTab !== $tab])>{{ $label }}</a>
+            @endforeach
+        </nav>
+        <div class="p-4 sm:p-6">
+            @if ($activeTab === 'information')
+                @include('content-planning.detail-information', ['displayStatus' => $content->editorStatus()])
+            @elseif ($activeTab === 'review')
+                @include('my-tasks.detail-review')
+            @else
+                @include('my-tasks.detail-history')
+            @endif
+        </div>
+    </section>
 @endsection
-

@@ -1,13 +1,13 @@
 @extends('layouts.app')
 @section('description', 'Daftar konten yang ditugaskan kepada Anda untuk diproduksi.')
 @section('content')
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
         <a class="block bg-white border {{ request('status') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
             href="{{ route('my-tasks.index') }}">
             <div class="text-sm font-medium text-slate-600 mb-1">Total Tugas</div>
             <div class="text-3xl font-bold text-blue-600">{{ $counts->sum() }}</div>
         </a>
-        @foreach ([\App\ContentStatus::OnProgress, \App\ContentStatus::ForReview, \App\ContentStatus::Revision, \App\ContentStatus::Approved] as $status)
+        @foreach ([\App\ContentStatus::OnProgress, \App\ContentStatus::ForReview, \App\ContentStatus::Revision, \App\ContentStatus::Approved, \App\ContentStatus::Canceled] as $status)
             <a class="block bg-white border {{ request('status') === $status->value ? 'border-blue-500' : 'border-gray-200' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
                 href="{{ route('my-tasks.index', ['status' => $status->value]) }}">
                 <div class="mb-2"><x-status-badge :status="$status" /></div>
@@ -28,7 +28,7 @@
                 <select name="status"
                     class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">Semua status</option>
-                    @foreach ([\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress, \App\ContentStatus::ForReview, \App\ContentStatus::Revision, \App\ContentStatus::Approved] as $status)
+                    @foreach ([\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress, \App\ContentStatus::ForReview, \App\ContentStatus::Revision, \App\ContentStatus::Approved, \App\ContentStatus::Canceled] as $status)
                         <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
                     @endforeach
                 </select>
@@ -63,7 +63,7 @@
                         <tbody class="divide-y divide-gray-200">
                             @foreach ($contents as $content)
                                 <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4"><div class="flex flex-wrap items-center gap-2"><strong class="text-slate-900">{{ $content->title }}</strong> <x-content-origin :content="$content" /></div>
+                                    <td class="px-6 py-4"><div class="flex flex-wrap items-center gap-2"><a href="{{ route('my-tasks.show', $content) }}"><strong class="text-slate-900">{{ $content->title }}</strong></a> <x-content-origin :content="$content" /></div>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type->name }}</td>

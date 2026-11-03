@@ -22,7 +22,7 @@
     </section>
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <x-section-panel title="Distribusi Status Tugas" icon="status" :count="$dashboard['statuses']->sum('count')">
-            <p class="mt-1 text-xs text-slate-500">Menampilkan To Do, On Progress, For Review, Revision, dan Approved. Status lain tidak termasuk distribusi ini. Klik status untuk membuka tugas yang sesuai.</p>
+            <p class="mt-1 text-xs text-slate-500">Menampilkan On Progress, For Review, Revision, Approved, dan Canceled. Status lain tidak termasuk distribusi ini. Klik status untuk membuka tugas yang sesuai.</p>
             <div class="mt-5 space-y-3">
                 @forelse ($dashboard['statuses'] as $row)<x-status-bar-row :row="$row" />@empty<p class="rounded-lg border border-dashed border-gray-200 p-8 text-center text-sm text-slate-500">Tidak ada tugas pada status yang ditampilkan</p>@endforelse
             </div>

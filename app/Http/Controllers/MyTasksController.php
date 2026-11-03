@@ -72,14 +72,11 @@ class MyTasksController extends Controller
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
-        // Map Done/Scheduled/Uploaded counts to Approved for Editor view
-        $counts = collect($rawCounts)->mapWithKeys(function ($count, $status) {
-            $editorStatus = in_array($status, [ContentStatus::Done->value, ContentStatus::Scheduled->value, ContentStatus::Uploaded->value])
+        $counts = $rawCounts->groupBy(function (int $count, string $status): string {
+            return in_array($status, [ContentStatus::Done->value, ContentStatus::Scheduled->value, ContentStatus::Uploaded->value], true)
                 ? ContentStatus::Approved->value
                 : $status;
-
-            return [$editorStatus => $count];
-        })->groupBy(fn ($count, $status) => $status)->map->sum();
+        })->map->sum();
 
         return view('my-tasks.index', [
             'title' => 'Tugas Saya',
@@ -98,6 +95,12 @@ class MyTasksController extends Controller
             'title' => 'Detail Tugas',
             'page' => 'my-tasks',
             'content' => $content,
+            'activities' => ActivityLog::query()
+                ->with('actor')
+                ->where('subject_type', 'content')
+                ->where('subject_id', $content->id)
+                ->latest('id')
+                ->get(),
         ]);
     }
 

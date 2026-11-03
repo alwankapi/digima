@@ -135,7 +135,7 @@
                 @endif
                 
                 @if ($errors->any())
-                    <div class="bg-green-50 text-green-800 border border-green-200 rounded-lg px-4 py-3 mb-5"
+                    <div class="bg-red-50 text-red-800 border border-red-200 rounded-lg px-4 py-3 mb-5"
                         role="alert"><strong>Perubahan gagal. Periksa input berikut:</strong>
                         <ul class="mt-2 ml-4 list-disc">
                             @foreach ($errors->all() as $error)

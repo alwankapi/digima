@@ -25,9 +25,10 @@
 
     <div class="flex flex-wrap gap-3 mb-6">
         @php
-            $backUrl = auth()->user()->role === \App\UserRole::SuperAdmin
-                ? route('super-admin.dashboard')
-                : route('content-planning.index');
+            $backUrl =
+                auth()->user()->role === \App\UserRole::SuperAdmin
+                    ? route('super-admin.dashboard')
+                    : route('content-planning.index');
         @endphp
 
         <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
@@ -43,7 +44,8 @@
             <x-icon name="content-planning" /> Unduh Brief PDF
         </a>
         <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
-            href="{{ route('content-planning.brief-pdf', ['content' => $content, 'preview' => 1]) }}" target="_blank" rel="noopener">
+            href="{{ route('content-planning.brief-pdf', ['content' => $content, 'preview' => 1]) }}" target="_blank"
+            rel="noopener">
             <x-icon name="content-planning" /> Preview Brief PDF
         </a>
         @if (in_array($content->status, [App\ContentStatus::Done, App\ContentStatus::Scheduled, App\ContentStatus::Uploaded]))
@@ -72,7 +74,8 @@
         <div class="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-slate-500">
             <span>Content Planner: <strong class="text-slate-700">{{ $content->planner?->name ?? '—' }}</strong></span>
             <span>Editor: <strong class="text-slate-700">{{ $content->editor?->name ?? 'Belum ditugaskan' }}</strong></span>
-            <span>Deadline Produksi: <strong class="text-slate-700">{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</strong></span>
+            <span>Deadline Produksi: <strong
+                    class="text-slate-700">{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</strong></span>
         </div>
     </section>
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
@@ -80,7 +83,12 @@
             @foreach (['information' => 'Informasi Utama', 'review' => 'Review', 'history' => 'Activity History'] as $tab => $label)
                 <a href="{{ request()->url() }}?tab={{ $tab }}"
                     @if ($activeTab === $tab) aria-current="page" @endif
-                    @class(['whitespace-nowrap border-b-2 px-4 py-4 text-sm font-semibold transition-colors', 'border-blue-600 text-blue-600' => $activeTab === $tab, 'border-transparent text-slate-500 hover:text-blue-600 hover:bg-gray-50' => $activeTab !== $tab])>{{ $label }}</a>
+                    @class([
+                        'whitespace-nowrap border-b-2 px-4 py-4 text-sm font-semibold transition-colors',
+                        'border-blue-600 text-blue-600' => $activeTab === $tab,
+                        'border-transparent text-slate-500 hover:text-blue-600 hover:bg-gray-50' =>
+                            $activeTab !== $tab,
+                    ])>{{ $label }}</a>
             @endforeach
         </nav>
         <div class="p-4 sm:p-6">
@@ -116,39 +124,70 @@
                 @if (in_array($content->section, ['Marcom', 'Task Force'], true))
                     <div class="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
                         <h3 class="font-semibold text-slate-900">Konten ini tidak melalui review internal.</h3>
-                        <p class="mt-2 text-sm text-slate-500">Konten {{ $content->section }} menggunakan jalur publikasi khusus.</p>
+                        <p class="mt-2 text-sm text-slate-500">Konten {{ $content->section }} menggunakan jalur publikasi
+                            khusus.</p>
                     </div>
                 @else
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="min-w-0 lg:col-span-2">@include('content-planning.production-delivery')</div>
-                        <aside class="self-start rounded-xl border border-gray-200 p-5">
-                            <h3 class="font-bold text-slate-900 mb-4">Informasi Review</h3>
-                            <dl class="space-y-4 text-sm">
-                                <div><dt class="text-slate-500 mb-1">Status Konten</dt><dd><x-status-badge :status="$content->status" /></dd></div>
-                                <div><dt class="text-slate-500 mb-1">Editor</dt><dd>{{ $content->editor?->name ?? 'Belum ditugaskan' }}</dd></div>
-                                <div><dt class="text-slate-500 mb-1">Deadline Produksi</dt><dd>{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</dd></div>
-                            </dl>
+
+                        {{-- Kolom kiri: dua kartu ditumpuk --}}
+                        <div class="min-w-0 lg:col-span-2">
+                            @include('content-planning.production-delivery')
+
+                            <div class="mt-6 rounded-xl border border-gray-200 p-5">
+                                <h3 class="font-bold text-slate-900 mb-4">Informasi Review</h3>
+                                <dl class="space-y-4 text-sm">
+                                    <div>
+                                        <dt class="text-slate-500 mb-1">Status Konten</dt>
+                                        <dd><x-status-badge :status="$content->status" /></dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-slate-500 mb-1">Editor</dt>
+                                        <dd>{{ $content->editor?->name ?? 'Belum ditugaskan' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-slate-500 mb-1">Talent</dt>
+                                        <dd>{{ $content->talent?->name ?? '-' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-slate-500 mb-1">Deadline Produksi</dt>
+                                        <dd>{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+
+                        {{-- Kolom kanan: di paling atas, bebas memanjang ke bawah --}}
+                        <aside class="self-start">
+                            @include('content-planning.review-history')
                         </aside>
+
                     </div>
-                    @include('content-planning.review-history')
                     @include('content-planning.review-decision')
                 @endif
             @else
                 <h3 class="font-bold text-slate-900 mb-5">Activity History</h3>
                 @forelse ($activities as $activity)
                     <article class="relative ml-2 border-l border-gray-200 pb-5 pl-6 last:border-transparent last:pb-0">
-                        <span class="absolute -left-1.5 top-1 h-3 w-3 rounded-full border-2 border-white bg-blue-600"></span>
+                        <span
+                            class="absolute -left-1.5 top-1 h-3 w-3 rounded-full border-2 border-white bg-blue-600"></span>
                         <div class="rounded-lg border border-gray-200 p-4">
-                            <h4 class="font-semibold text-sm text-slate-900">{{ str_replace('_', ' ', ucfirst($activity->action)) }}</h4>
-                            <p class="mt-2 text-sm text-slate-600">{{ $activity->actor?->name ?? 'Pengguna tidak tersedia' }}</p>
+                            <h4 class="font-semibold text-sm text-slate-900">
+                                {{ str_replace('_', ' ', ucfirst($activity->action)) }}</h4>
+                            <p class="mt-2 text-sm text-slate-600">
+                                {{ $activity->actor?->name ?? 'Pengguna tidak tersedia' }}</p>
                             @if ($activity->properties['comment'] ?? null)
-                                <p class="mt-2 text-sm text-slate-600 whitespace-pre-wrap break-words">{{ $activity->properties['comment'] }}</p>
+                                <p class="mt-2 text-sm text-slate-600 whitespace-pre-wrap break-words">
+                                    {{ $activity->properties['comment'] }}</p>
                             @endif
-                            <time class="mt-2 block text-xs text-slate-500" datetime="{{ $activity->created_at->toIso8601String() }}">{{ $activity->created_at->translatedFormat('d F Y H:i') }}</time>
+                            <time class="mt-2 block text-xs text-slate-500"
+                                datetime="{{ $activity->created_at->toIso8601String() }}">{{ $activity->created_at->translatedFormat('d F Y H:i') }}</time>
                         </div>
                     </article>
                 @empty
-                    <p class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center text-sm text-slate-500">Belum ada aktivitas konten.</p>
+                    <p
+                        class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center text-sm text-slate-500">
+                        Belum ada aktivitas konten.</p>
                 @endforelse
             @endif
         </div>

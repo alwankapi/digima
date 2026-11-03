@@ -197,4 +197,18 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
+  
+  /* Detail value chip - for Info Review Status section */
+  .detail-value-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    background: #EEF3FF;
+    color: #3157C8;
+    border: 1px solid #C7D7FF;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: normal;
+  }
 }

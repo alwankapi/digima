@@ -11,7 +11,8 @@
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
         <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between">
             <div>
-                <h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2> <x-content-origin :content="$content" />
+                <h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2>
+                <x-content-origin :content="$content" />
                 <p class="text-sm text-slate-500 mt-1">Editor:
                     {{ $content->editor?->name ?? 'Belum ditugaskan' }}</p>
             </div>
@@ -24,16 +25,18 @@
                 href="{{ route('content-planning.review.show', $content) }}" aria-current="page">Review</a>
         </nav>
 
-        {{-- Layout 2 kolom: video kiri, info kanan --}}
-        <div class="grid grid-cols-1 lg:grid-cols-[1.7fr_minmax(250px,0.8fr)] gap-4 p-6">
-            @include('content-planning.production-delivery')
-            @include('content-planning.production-info')
-        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-[1.5fr_minmax(320px,0.9fr)] gap-4 p-6 items-start">
+            {{-- Kolom kiri: Preview, lalu Informasi Review, lalu Info Produksi --}}
+            <div class="min-w-0 space-y-4">
+                @include('content-planning.production-delivery')
+                @include('content-planning.review-decision')
+                @include('content-planning.production-info')
+            </div>
 
-        {{-- Review history di bawah --}}
-        <div class="px-6 pb-6">
-            @include('content-planning.review-history')
+            {{-- Kolom kanan: Riwayat Review --}}
+            <aside class="min-w-0 lg:sticky lg:top-4">
+                @include('content-planning.review-history')
+            </aside>
         </div>
     </section>
-    @include('content-planning.review-decision')
 @endsection

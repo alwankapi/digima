@@ -39,7 +39,7 @@ class StoreContentRequest extends FormRequest
             'section' => [$this->user()?->affiliation === 'Rankpillar' ? 'nullable' : 'required', Rule::in($this->user()?->affiliation === 'Rankpillar' ? ['DIGIMA', 'Task Force', 'Marcom'] : ['DIGIMA', 'Marcom'])],
             'content_pillar_id' => ['required', 'integer', Rule::exists('content_pillars', 'id')],
             'content_type_id' => ['required', 'integer', Rule::exists('content_types', 'id')],
-            'platforms' => [$this->input('section') === 'Marcom' ? 'nullable' : 'required', 'array', 'min:1'],
+            'platforms' => ['nullable', 'array'],
             'platforms.*' => ['integer', Rule::exists('platforms', 'id')],
             'talent_id' => ['exclude_if:section,Marcom', 'nullable', 'integer', Rule::exists('talents', 'id')->where('campus_id', $this->integer('campus_id'))],
             'editor_id' => [Rule::prohibitedIf($this->input('section') === 'Marcom'), 'nullable', 'integer', Rule::exists('users', 'id')],

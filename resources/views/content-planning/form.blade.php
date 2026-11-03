@@ -39,7 +39,7 @@
                     <label class="block text-sm font-semibold text-slate-700">Bagian</label>
                     <select name="section"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        @foreach (['DIGIMA', 'Task Force', 'Marcom'] as $section)
+                        @foreach (['DIGIMA', 'Marcom'] as $section)
                             <option @selected(old('section', $content->section) === $section)>{{ $section }}</option>
                         @endforeach
                     </select>
@@ -132,7 +132,7 @@
                     </div>
                 @endif
                 <div class="space-y-2 md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700">Platform</label>
+                    <label class="block text-sm font-semibold text-slate-700">Platform (opsional)</label>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         @foreach ($platforms as $platform)
                             <label class="flex items-center gap-2 cursor-pointer"
@@ -211,10 +211,6 @@
                 document.querySelector('[name="publication_date"]').required = marcom;
                 document.querySelector('[name="asset_link"]').previousElementSibling.textContent = marcom ? 'Link Content/Asset *' : 'Link Asset';
                 document.querySelector('[name="production_notes"]').previousElementSibling.textContent = marcom ? 'Catatan (opsional)' : 'Catatan Produksi';
-                const platformInput = document.querySelector('[name="platforms[]"]');
-                if (platformInput) {
-                    platformInput.closest('.grid').previousElementSibling.textContent = marcom ? 'Platform (opsional)' : 'Platform';
-                }
                 document.querySelectorAll('[name="is_priority"]').forEach(function(input) {
                     input.closest('.space-y-2').hidden = marcom;
                     input.disabled = marcom;

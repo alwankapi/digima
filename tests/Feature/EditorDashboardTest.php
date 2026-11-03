@@ -90,14 +90,16 @@ class EditorDashboardTest extends TestCase
         $factory->count(4)->create(['status' => ContentStatus::Uploaded]);
         Content::factory()->count(3)->create(['status' => ContentStatus::ToDo]);
 
-        $this->actingAs($editor)->get('/editor/dashboard')->assertOk()->assertSee('To Do')
+        $this->actingAs($editor)->get('/editor/dashboard')->assertOk()
+            ->assertSee('Menampilkan On Progress, For Review, Revision, Approved, dan Canceled.')
             ->assertViewHas('dashboard', function (array $data): bool {
                 $this->assertSame(14, $data['total']);
-                $this->assertSame(['To Do', 'On Progress', 'For Review', 'Revision', 'Approved'], $data['statuses']->pluck('label')->all());
-                $this->assertSame(12, $data['statuses']->sum('count')); // 1 each + 4 Uploaded + Done/Scheduled/Uploaded mapped to Approved = 8 Approved (1+1+1+1+4)
-                $this->assertSame([5, 5, 5, 5, 40], $data['statuses']->pluck('units')->all()); // 1/8*40=5, 8/8*40=40 (proportional to max)
-                $this->assertSame(route('my-tasks.index', ['status' => 'to-do']), $data['statuses']->first()['url']);
-                $this->assertSame(route('my-tasks.index', ['status' => 'approved']), $data['statuses']->last()['url']);
+                $this->assertSame(['On Progress', 'For Review', 'Revision', 'Approved', 'Canceled'], $data['statuses']->pluck('label')->all());
+                $this->assertSame([1, 1, 1, 8, 1], $data['statuses']->pluck('count')->all());
+                $this->assertSame(12, $data['statuses']->sum('count'));
+                $this->assertSame([5, 5, 5, 40, 5], $data['statuses']->pluck('units')->all());
+                $this->assertSame(route('my-tasks.index', ['status' => 'on-progress']), $data['statuses']->first()['url']);
+                $this->assertSame(route('my-tasks.index', ['status' => 'canceled']), $data['statuses']->last()['url']);
 
                 return true;
             });

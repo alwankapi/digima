@@ -48,7 +48,7 @@ class EditorDashboardQuery
         $overdue = $records->where('overdue', true)->sortBy('deadlineKey')->values();
         $soon = $records->where('soon', true)->sortBy('deadlineKey')->values();
         $counts = $records->countBy('statusKey');
-        $editorStatuses = collect([ContentStatus::ToDo, ContentStatus::OnProgress, ContentStatus::ForReview, ContentStatus::Revision, ContentStatus::Approved]);
+        $editorStatuses = collect([ContentStatus::OnProgress, ContentStatus::ForReview, ContentStatus::Revision, ContentStatus::Approved, ContentStatus::Canceled]);
         $distributionCounts = $counts->only($editorStatuses->map(fn (ContentStatus $status): string => $status->value)->all());
         $statuses = $editorStatuses->filter(fn (ContentStatus $status): bool => ($distributionCounts[$status->value] ?? 0) > 0)->map(fn (ContentStatus $status): array => [
             'label' => $status->label(), 'count' => $distributionCounts[$status->value], 'color' => $this->colors($status)[0],
