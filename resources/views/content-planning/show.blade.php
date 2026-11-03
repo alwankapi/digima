@@ -39,15 +39,11 @@
             href="{{ route('content-planning.edit', $content) }}">
             <x-icon name="edit" /> Edit Konten
         </a>
-        <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
-            href="{{ route('content-planning.brief-pdf', $content) }}">
-            <x-icon name="content-planning" /> Unduh Brief PDF
-        </a>
-        <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
-            href="{{ route('content-planning.brief-pdf', ['content' => $content, 'preview' => 1]) }}" target="_blank"
-            rel="noopener">
-            <x-icon name="content-planning" /> Preview Brief PDF
-        </a>
+        <button type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
+            data-open-pdf-preview>
+            <x-icon name="content-planning" /> Cetak PDF
+        </button>
         @if (in_array($content->status, [App\ContentStatus::Done, App\ContentStatus::Scheduled, App\ContentStatus::Uploaded]))
             <button type="button"
                 class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
@@ -213,5 +209,42 @@
                     class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">Simpan</button>
             </div>
         </form>
+    </dialog>
+
+    <dialog
+        class="fixed inset-0 m-auto border border-gray-200 rounded-xl max-w-4xl w-[calc(100%-32px)] p-0 shadow-lg backdrop:bg-blue-950/40"
+        id="pdfPreviewDialog" aria-labelledby="pdfPreviewTitle">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+            <h2 id="pdfPreviewTitle" class="text-xl font-bold text-slate-900">Preview Brief PDF</h2>
+            <button type="button"
+                class="text-slate-500 hover:text-slate-700 transition-colors"
+                data-close-dialog
+                aria-label="Tutup">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="p-6">
+            <iframe src="{{ route('content-planning.brief-pdf', ['content' => $content, 'preview' => 1]) }}"
+                class="w-full border border-gray-300 rounded-lg"
+                style="height: 50vh;">
+            </iframe>
+            <div class="flex items-center justify-end gap-3 mt-4">
+                <button type="button"
+                    class="inline-flex gap-2 items-center justify-center border border-gray-300 rounded-lg bg-white min-h-10 px-4 text-sm font-semibold text-slate-600 hover:bg-gray-50"
+                    data-close-dialog>
+                    Tutup
+                </button>
+                <a href="{{ route('content-planning.brief-pdf', $content) }}"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                    download>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Unduh PDF
+                </a>
+            </div>
+        </div>
     </dialog>
 @endsection
