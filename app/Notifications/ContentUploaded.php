@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 
 class ContentUploaded extends Notification
 {
-    use Queueable;
+    use HasContentNotificationUrl, Queueable;
 
     public function __construct(public Content $content) {}
 
@@ -26,6 +26,8 @@ class ContentUploaded extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'description' => 'Konten selesai dipublikasikan',
+            'url' => self::contentUrl($notifiable, $this->content->id),
             'type' => 'content_uploaded',
             'content_id' => $this->content->id,
             'content_code' => $this->content->content_code,

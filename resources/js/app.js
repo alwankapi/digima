@@ -1,3 +1,66 @@
+import './notifications.js';
+document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
+    const container = filterForm.querySelector('[data-filter-container]');
+    const toggle = filterForm.querySelector('[data-filter-toggle]');
+    const panel = filterForm.querySelector('[data-filter-panel]');
+    const badge = filterForm.querySelector('[data-filter-count]');
+    const chips = filterForm.querySelector('[data-filter-chips]');
+    const fields = [...filterForm.querySelectorAll('[data-filter-label]')];
+    const setOpen = (open, restoreFocus = false) => {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (restoreFocus) toggle.focus();
+    };
+    const clearFilters = () => {
+        fields.forEach(field => { field.value = ''; });
+        filterForm.requestSubmit();
+    };
+    const renderFilters = () => {
+        const activeFields = fields.filter(field => field.value !== '');
+        badge.textContent = String(activeFields.length);
+        badge.hidden = activeFields.length === 0;
+        chips.hidden = activeFields.length === 0;
+        chips.replaceChildren();
+        activeFields.forEach(field => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100';
+            const label = `${field.dataset.filterLabel}: ${field.selectedOptions[0].textContent}`;
+            chip.textContent = `${label} ×`;
+            chip.setAttribute('aria-label', `Hapus filter ${label}`);
+            chip.addEventListener('click', () => {
+                field.value = '';
+                filterForm.requestSubmit();
+            });
+            chips.append(chip);
+        });
+        if (activeFields.length) {
+            const clear = document.createElement('button');
+            clear.type = 'button';
+            clear.className = 'rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-900';
+            clear.textContent = 'Hapus semua';
+            clear.addEventListener('click', clearFilters);
+            chips.append(clear);
+        }
+    };
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    filterForm.querySelector('[data-filter-done]').addEventListener('click', () => setOpen(false, true));
+    filterForm.querySelector('[data-filter-reset]').addEventListener('click', clearFilters);
+    document.addEventListener('click', event => {
+        if (!container.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !panel.hidden) {
+            event.preventDefault();
+            setOpen(false, true);
+        }
+    });
+    filterForm.addEventListener('change', renderFilters);
+    window.addEventListener('pageshow', renderFilters);
+    renderFilters();
+});
+
+
 
 document.querySelectorAll('form[data-auto-filter]').forEach(filterForm => {
     let timer;
@@ -72,7 +135,6 @@ document.querySelectorAll('[data-open-logout]').forEach(b => b.addEventListener(
 document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
 document.addEventListener('click', event => { document.querySelectorAll('details.dropdown[open]').forEach(d => { if(!d.contains(event.target)) d.open=false; }); });
 document.addEventListener('keydown', event => { if(event.key === 'Escape') {setSidebar(false); document.querySelectorAll('details.dropdown').forEach(d=>d.open=false);} });
-document.querySelectorAll('[data-notification-filter]').forEach(button => button.addEventListener('click', () => { const mode=button.dataset.notificationFilter; document.querySelectorAll('[data-notification-filter]').forEach(b=>b.setAttribute('aria-selected',String(b===button))); let visible=0; document.querySelectorAll('[data-read]').forEach(item=>{item.hidden=mode!=='all' && mode!==item.dataset.read; if(!item.hidden) visible++;});document.getElementById('notificationEmpty').hidden=visible>0; }));
 document.querySelectorAll('[data-saving]').forEach(button=>button.form.addEventListener('submit',()=>{button.disabled=true;button.textContent='Menyimpan…';}));
 const roleSelect=document.querySelector('[data-role-select]');const campusField=document.querySelector('[data-campus-field]');const affiliationField=document.querySelector('[data-affiliation-field]');const syncRoleFields=()=>{if(!roleSelect)return;const eligible=['content-planner','editor'].includes(roleSelect.value);campusField.hidden=roleSelect.value!=='admin-social-media';affiliationField.closest('.field').hidden=!eligible;if(!eligible)affiliationField.value='';};roleSelect?.addEventListener('change',syncRoleFields);syncRoleFields();const deleteDialog=document.querySelector('#deleteDialog');let deleteForm;document.querySelectorAll('[data-confirm-delete]').forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();deleteForm=form;deleteDialog?.showModal();}));document.querySelector('#confirmDelete')?.addEventListener('click',()=>deleteForm?.submit());
 const pdfDialog=document.getElementById('pdfPreviewDialog');document.querySelectorAll('[data-open-pdf-preview]').forEach(b=>b.addEventListener('click',()=>pdfDialog?.showModal()));

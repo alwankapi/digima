@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 
 class ContentRescheduled extends Notification
 {
-    use Queueable;
+    use HasContentNotificationUrl, Queueable;
 
     public function __construct(
         public Content $content,
@@ -32,7 +32,9 @@ class ContentRescheduled extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title' => 'Tanggal Publikasi Diubah',
+            'description' => 'Tanggal publikasi diubah oleh '.$this->rescheduledBy.' ke '.$this->newDate->format('d/m/Y'),
+            'url' => self::contentUrl($notifiable, $this->content->id),
+            'title' => 'Tanggal publikasi diubah',
             'message' => sprintf(
                 '%s mengubah tanggal publikasi "%s" dari %s ke %s.',
                 $this->rescheduledBy,

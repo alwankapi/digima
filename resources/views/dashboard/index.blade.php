@@ -290,15 +290,16 @@
 
         {{-- Recent Activities --}}
         @if ($recentActivities && $recentActivities->isNotEmpty())
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h2 class="text-lg font-bold text-slate-900">Aktivitas Terkini</h2>
-                    <p class="text-sm text-slate-500 mt-1">Riwayat aktivitas terbaru</p>
+            <section aria-labelledby="planner-activity-heading" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="flex items-center gap-2.5 border-b border-gray-100 px-4 py-3">
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><x-icon name="activity-history" class="size-4" /></span>
+                    <div class="min-w-0">
+                        <h2 id="planner-activity-heading" class="text-sm font-bold text-slate-900">Aktivitas Terkini</h2>
+                        <p class="text-[11px] leading-relaxed text-slate-500">Pembaruan terbaru di workspace Anda.</p>
+                    </div>
                 </div>
-                <div class="px-6 py-4">
-                    <x-activity-feed :activities="$recentActivities" />
-                </div>
-            </div>
+                <x-activity-feed :activities="$recentActivities" :compact="true" />
+            </section>
         @endif
     </div>
 

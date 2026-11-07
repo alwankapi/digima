@@ -6,8 +6,10 @@ use App\ContentStatus;
 use App\Models\ActivityLog;
 use App\Models\Content;
 use App\Models\LinkUpload;
+use App\Models\User;
 use App\Notifications\ContentScheduled;
 use App\Notifications\ContentUploaded;
+use App\UserRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +47,18 @@ class LinkUploadController extends Controller
 
                 // Notify Content Planner and campus Admin Social Media
                 $content->planner->notify(new ContentScheduled($content));
+
+                $admins = User::query()
+                    ->where('role', UserRole::AdminSocialMedia)
+                    ->where('is_active', true)
+                    ->whereNull('archived_at')
+                    ->where('id', '!=', $request->user()->id)
+                    ->whereHas('campuses', fn ($query) => $query->where('campuses.id', $content->campus_id))
+                    ->get();
+
+                foreach ($admins as $admin) {
+                    $admin->notify(new ContentScheduled($content));
+                }
             }
 
             if (in_array($content->status, [ContentStatus::Done, ContentStatus::Scheduled])) {

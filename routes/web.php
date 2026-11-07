@@ -28,6 +28,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read');
     Route::delete('/notifications/read', [NotificationController::class, 'clearRead'])->name('notifications.clear');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->whereUuid('notification')->name('notifications.mark-read');
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->whereUuid('notification')->name('notifications.destroy');
 
     Route::prefix('/workspace/content-planner')->middleware('role:content-planner')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('content-planner.dashboard');

@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 
 class ContentApproved extends Notification
 {
-    use Queueable;
+    use HasContentNotificationUrl, Queueable;
 
     public function __construct(public Content $content, public string $plannerName) {}
 
@@ -26,6 +26,8 @@ class ContentApproved extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'description' => 'Status diubah ke Approved oleh '.$this->plannerName,
+            'url' => self::contentUrl($notifiable, $this->content->id),
             'type' => 'content_approved',
             'content_id' => $this->content->id,
             'content_code' => $this->content->content_code,

@@ -62,54 +62,7 @@
                         class="text-slate-400 font-normal ml-4 hidden lg:inline">/ &nbsp;
                         {{ $user->role->label() }}@if ($editorDashboard ?? false) · {{ $user->name }}@endif</span></div>
                 <div class="flex items-center gap-5">
-                    @php($notifications = $user->notifications()->latest()->limit(30)->get())
-                    <details class="relative">
-                        <summary
-                            class="w-9 h-9 inline-flex items-center justify-center border-0 rounded-lg bg-transparent text-slate-600 relative hover:bg-blue-50 cursor-pointer list-none"
-                            aria-label="Notifikasi"><x-icon name="bell" />
-                            @if ($user->unreadNotifications()->exists())
-                                <span class="absolute top-1 right-1 bg-red-600 w-1.5 h-1.5 rounded-full"></span>
-                            @endif
-                        </summary>
-                        <section
-                            class="absolute right-0 top-[calc(100%+15px)] w-[calc(100vw-2rem)] max-w-[350px] border border-gray-200 bg-white rounded-xl shadow-lg z-50 p-4"
-                            aria-label="Notifikasi">
-                            <h2 class="text-[15px] text-blue-950 m-0 mb-3">Notifikasi</h2>
-                            <div class="flex gap-2 border-b border-gray-200 mb-3.5" role="tablist"
-                                aria-label="Filter notifikasi"><button
-                                    class="border-0 bg-transparent text-slate-400 py-2 text-xs aria-selected:text-blue-600 aria-selected:border-b-2 aria-selected:border-blue-600"
-                                    role="tab" aria-selected="true"
-                                    data-notification-filter="all">Semua</button><button
-                                    class="border-0 bg-transparent text-slate-400 py-2 text-xs aria-selected:text-blue-600 aria-selected:border-b-2 aria-selected:border-blue-600"
-                                    role="tab" aria-selected="false" data-notification-filter="unread">Belum
-                                    dibaca</button><button
-                                    class="border-0 bg-transparent text-slate-400 py-2 text-xs aria-selected:text-blue-600 aria-selected:border-b-2 aria-selected:border-blue-600"
-                                    role="tab" aria-selected="false" data-notification-filter="read">Dibaca</button>
-                            </div>
-                            <div class="max-h-80 overflow-auto">
-                                @foreach ($notifications as $notification)
-                                    <article class="py-3 border-b border-gray-100 text-xs"
-                                        data-read="{{ $notification->read_at ? 'read' : 'unread' }}">
-                                        <b>{{ $notification->data['title'] ?? 'Notifikasi DIGIMA' }}</b>
-                                        <p class="my-1">{{ $notification->data['message'] ?? '' }}</p><time
-                                            class="block text-[10px] text-slate-500">{{ $notification->created_at->format('d/m/Y H:i') }}</time>
-                                    </article>
-                                @endforeach
-                                <p class="text-xs text-slate-500" id="notificationEmpty"
-                                    @if ($notifications->isNotEmpty()) hidden @endif>
-                                    Belum ada notifikasi.</p>
-                            </div>
-                            <div class="flex gap-2.5 justify-between mt-3.5">
-                                <form method="POST" action="{{ route('notifications.read') }}">@csrf<button
-                                        class="border-0 bg-transparent text-blue-700 text-[11px] p-0">Tandai semua
-                                        dibaca</button></form>
-                                <form method="POST" action="{{ route('notifications.clear') }}">@csrf
-                                    @method('DELETE')<button
-                                        class="border-0 bg-transparent text-blue-700 text-[11px] p-0">Hapus yang
-                                        dibaca</button></form>
-                            </div>
-                        </section>
-                    </details>
+                    <x-notification-dropdown :user="$user" />
                     <details class="relative">
                         <summary
                             class="flex gap-2.5 items-center border-0 bg-transparent text-left p-0 cursor-pointer list-none">

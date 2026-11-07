@@ -1,5 +1,6 @@
 @import './fonts.css';
 @import 'tailwindcss';
+@import './notifications.css';
 
 @source "../views/**/*.blade.php";
 @source "../js/**/*.js";

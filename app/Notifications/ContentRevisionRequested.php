@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 
 class ContentRevisionRequested extends Notification
 {
-    use Queueable;
+    use HasContentNotificationUrl, Queueable;
 
     public function __construct(public Content $content, public string $plannerName, public string $revisionNotes) {}
 
@@ -26,6 +26,8 @@ class ContentRevisionRequested extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'description' => 'Revisi diminta oleh '.$this->plannerName.': '.$this->revisionNotes,
+            'url' => self::contentUrl($notifiable, $this->content->id),
             'type' => 'content_revision_requested',
             'content_id' => $this->content->id,
             'content_code' => $this->content->content_code,

@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 
 class ContentScheduled extends Notification
 {
-    use Queueable;
+    use HasContentNotificationUrl, Queueable;
 
     public function __construct(public Content $content) {}
 
@@ -26,6 +26,8 @@ class ContentScheduled extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'description' => 'Konten dijadwalkan untuk '.$this->content->publication_date?->format('d/m/Y'),
+            'url' => self::contentUrl($notifiable, $this->content->id),
             'type' => 'content_scheduled',
             'content_id' => $this->content->id,
             'content_code' => $this->content->content_code,

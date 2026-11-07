@@ -376,6 +376,20 @@ class ContentPlanningController extends Controller
             }
         }
 
+        if ($decision === 'approve') {
+            $admins = User::query()
+                ->where('role', UserRole::AdminSocialMedia)
+                ->where('is_active', true)
+                ->whereNull('archived_at')
+                ->where('id', '!=', $request->user()->id)
+                ->whereHas('campuses', fn ($query) => $query->where('campuses.id', $content->campus_id))
+                ->get();
+
+            foreach ($admins as $admin) {
+                $admin->notify(new ContentApproved($content, $request->user()->name));
+            }
+        }
+
         return redirect()->route('content-planning.review')
             ->with('success', $message);
     }

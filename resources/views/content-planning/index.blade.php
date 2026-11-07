@@ -29,49 +29,92 @@
             </div>
         </div>
         <div class="p-6">
-            <form method="GET" data-auto-filter class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
-                <input name="search" value="{{ request('search') }}" placeholder="Cari tema konten..."
-                    aria-label="Cari tema konten"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                <select name="campus"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua kampus</option>
-                    @foreach ($campuses as $campus)
-                        <option value="{{ $campus->id }}" @selected(request('campus') == $campus->id)>{{ $campus->code }}</option>
-                    @endforeach
-                </select>
-                <select name="pillar"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua Content Pillar</option>
-                    @foreach ($pillars as $pillar)
-                        <option value="{{ $pillar->id }}" @selected(request('pillar') == $pillar->id)>{{ $pillar->name }}</option>
-                    @endforeach
-                </select>
-                <select name="type"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua Jenis Konten</option>
-                    @foreach ($types as $type)
-                        <option value="{{ $type->id }}" @selected(request('type') == $type->id)>{{ $type->name }}</option>
-                    @endforeach
-                </select>
-                <select name="scope" aria-label="Filter deadline produksi"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua deadline</option>
-                    <option value="due-soon" @selected(request('scope') === 'due-soon')>Deadline Mendekat</option>
-                    <option value="overdue" @selected(request('scope') === 'overdue')>Overdue</option>
-                </select>
-                <select name="status"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua status</option>
-                    @foreach (\App\ContentStatus::cases() as $status)
-                        <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
-                    @endforeach
-                </select>
-                <div class="flex gap-3 col-span-full">
-                    <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
-                        href="{{ route('content-planning.index') }}">Reset</a>
+            <form method="GET" data-auto-filter data-filter-popover class="mb-6">
+                <div class="flex items-center gap-3">
+                    <input name="search" value="{{ request('search') }}" placeholder="Cari tema konten..."
+                        aria-label="Cari tema konten"
+                        class="min-w-0 flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <div class="relative shrink-0" data-filter-container>
+                        <button type="button" data-filter-toggle aria-expanded="false" aria-controls="content-filter-panel"
+                            class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 font-semibold text-slate-700 transition-colors hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 aria-expanded:border-blue-200 aria-expanded:bg-blue-50 aria-expanded:text-blue-700">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                                <path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h3m4 0h11" />
+                                <path d="M6 3v6m12 0v6M6 15v6" />
+                            </svg>
+                            Filter
+                            <span data-filter-count hidden class="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs leading-5 text-white"></span>
+                        </button>
+                        <div id="content-filter-panel" data-filter-panel hidden role="region" aria-label="Filter konten"
+                            class="absolute right-0 top-full z-30 mt-2 w-[340px] max-w-[calc(100vw-4rem)] rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
+                            <div class="grid grid-cols-2 gap-3">
+                                <label for="filter-campus" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Kampus</span>
+                                    <select data-filter-label="Kampus" id="filter-campus" name="campus"
+                                        class="w-full min-w-0 text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="">Semua kampus</option>
+                                        @foreach ($campuses as $campus)
+                                            <option value="{{ $campus->id }}" @selected(request('campus') == $campus->id)>{{ $campus->code }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label for="filter-pillar" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Content Pillar</span>
+                                    <select data-filter-label="Content Pillar" id="filter-pillar" name="pillar"
+                                        class="w-full min-w-0 text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="">Semua Content Pillar</option>
+                                        @foreach ($pillars as $pillar)
+                                            <option value="{{ $pillar->id }}" @selected(request('pillar') == $pillar->id)>{{ $pillar->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label for="filter-type" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Jenis Konten</span>
+                                    <select data-filter-label="Jenis Konten" id="filter-type" name="type"
+                                        class="w-full min-w-0 text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="">Semua Jenis Konten</option>
+                                        @foreach ($types as $type)
+                                            <option value="{{ $type->id }}" @selected(request('type') == $type->id)>{{ $type->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label for="filter-scope" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Deadline</span>
+                                    <select data-filter-label="Deadline" id="filter-scope" name="scope" aria-label="Filter deadline produksi"
+                                        class="w-full min-w-0 text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="">Semua deadline</option>
+                                        <option value="due-soon" @selected(request('scope') === 'due-soon')>Deadline Mendekat</option>
+                                        <option value="overdue" @selected(request('scope') === 'overdue')>Overdue</option>
+                                    </select>
+                                </label>
+                                <label for="filter-status" class="col-span-2 grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Status</span>
+                                    <select data-filter-label="Status" id="filter-status" name="status"
+                                        class="w-full min-w-0 text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="">Semua status</option>
+                                        @foreach (\App\ContentStatus::cases() as $status)
+                                            <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
+                                <button type="button" data-filter-reset class="rounded-lg px-2 py-2 text-sm font-medium text-slate-500 hover:text-slate-900">Reset</button>
+                                <button type="button" data-filter-done class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500">Selesai</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+                <div data-filter-chips hidden class="mt-3 flex flex-wrap items-center gap-2" aria-label="Filter aktif"></div>
             </form>
+            <p class="flex items-center gap-2.5 text-sm text-slate-600">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-500/15" aria-hidden="true">
+                    <svg class="h-[15px] w-[15px] fill-amber-400 stroke-amber-600" viewBox="0 0 24 24"
+                        stroke-width="1.6" stroke-linejoin="round">
+                        <polygon points="12,2.5 15,8.8 21.8,9.6 16.8,14.3 18.1,21 12,17.7 5.9,21 7.2,14.3 2.2,9.6 9,8.8" />
+                    </svg>
+                </span>
+                <span>Badge bintang menandakan konten prioritas.</span>
+            </p>
         </div>
 
         <div class="overflow-x-auto">
@@ -92,11 +135,22 @@
                 <tbody class="divide-y divide-gray-200">
                     @forelse($contents as $content)
                         <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td class="px-4 py-3 whitespace-nowrap">
                                 <a href="{{ route('content-planning.show', $content) }}" class="block">
-                                    <div class="flex flex-nowrap items-center gap-2">
-                                        <x-priority-badge :content="$content" />
-                                        <strong class="text-slate-900">{{ $content->title }}</strong>
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="flex h-6 w-6 shrink-0 items-center justify-center">
+                                            @if ($content->is_priority)
+                                                <span class="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/15"
+                                                    title="Prioritas">
+                                                    <svg class="h-[15px] w-[15px] fill-amber-400 stroke-amber-600"
+                                                        viewBox="0 0 24 24" stroke-width="1.6" stroke-linejoin="round"
+                                                        role="img" aria-label="Prioritas">
+                                                        <polygon points="12,2.5 15,8.8 21.8,9.6 16.8,14.3 18.1,21 12,17.7 5.9,21 7.2,14.3 2.2,9.6 9,8.8" />
+                                                    </svg>
+                                                </span>
+                                            @endif
+                                        </span>
+                                        <span class="font-semibold text-slate-900">{{ $content->title }}</span>
                                         <x-content-origin :content="$content" />
                                     </div>
                                 </a>

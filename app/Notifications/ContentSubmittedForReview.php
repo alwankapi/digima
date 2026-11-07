@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 
 class ContentSubmittedForReview extends Notification
 {
-    use Queueable;
+    use HasContentNotificationUrl, Queueable;
 
     public function __construct(public Content $content, public string $editorName) {}
 
@@ -26,6 +26,8 @@ class ContentSubmittedForReview extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'description' => 'Status diubah ke For Review oleh '.$this->editorName,
+            'url' => self::contentUrl($notifiable, $this->content->id),
             'type' => 'content_submitted_for_review',
             'content_id' => $this->content->id,
             'content_code' => $this->content->content_code,

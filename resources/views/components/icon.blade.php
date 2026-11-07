@@ -4,6 +4,12 @@
 @case('dashboard')<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>@break
 @case('publish-calendar')<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h2m4 0h2M8 18h2"/>@break
 @case('users')<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m2-16a3 3 0 0 1 0 6m4 10v-2a6 6 0 0 0-3-5"/>@break
+@case('alarm')<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M5 3 2 6M19 3l3 3M6 20l-2 2m14-2 2 2"/>@break
+@case('user-plus')<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 7v6m-3-3h6"/>@break
+@case('refresh')<path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/>@break
+@case('check')<path d="m5 12 4 4L19 6"/>@break
+@case('close')<path d="m6 6 12 12M6 18 18 6"/>@break
+@case('bell-off')<path d="m3 3 18 18M9 4a6 6 0 0 1 9 5c0 2 .3 3.5 1 5M6 6a6 6 0 0 0 0 3c0 5-3 6-3 8h14M10 21h4"/>@break
 @case('bell')<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>@break
 @case('asset-library')<path d="M3 7V5h6l2 2h10v13H3z"/>@break
 @case('activity-history')<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>@break
