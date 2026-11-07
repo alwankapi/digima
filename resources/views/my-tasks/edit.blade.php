@@ -25,6 +25,17 @@
                         Klik Kirim untuk Review: status otomatis menjadi For Review.</p>
                 </div>
 
+                <div class="space-y-2">
+                    <label for="comment" class="block text-sm font-semibold text-slate-700">Komentar untuk Content Planner (opsional)</label>
+                    <textarea id="comment" name="comment" rows="4" maxlength="5000"
+                        placeholder="Tambahkan catatan hasil edit atau revisi untuk Content Planner."
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('comment') }}</textarea>
+                    @error('comment')
+                        <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
+                    @enderror
+                    <p class="text-xs text-slate-500">Maksimal 5.000 karakter. Komentar tersimpan bersama riwayat pengiriman review.</p>
+                </div>
+
                 @include('content-planning.review-history')
             </div>
 

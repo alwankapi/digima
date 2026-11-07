@@ -13,6 +13,24 @@ document.querySelectorAll('form[data-auto-filter]').forEach(filterForm => {
     filterForm.addEventListener('submit', () => clearTimeout(timer));
 });
 
+document.querySelectorAll('[data-action-menu]').forEach(actionMenu => {
+    const trigger = document.querySelector(`[popovertarget="${actionMenu.id}"]`);
+    const positionMenu = () => {
+        if (!actionMenu.matches(':popover-open')) return;
+        const bounds = trigger.getBoundingClientRect();
+        const gap = 8;
+        const left = Math.max(gap, Math.min(bounds.right - actionMenu.offsetWidth, window.innerWidth - actionMenu.offsetWidth - gap));
+        const top = bounds.bottom + actionMenu.offsetHeight + gap <= window.innerHeight
+            ? bounds.bottom + gap
+            : Math.max(gap, bounds.top - actionMenu.offsetHeight - gap);
+        actionMenu.style.left = `${left}px`;
+        actionMenu.style.top = `${top}px`;
+    };
+    actionMenu.addEventListener('toggle', positionMenu);
+    window.addEventListener('resize', positionMenu);
+    document.addEventListener('scroll', positionMenu, true);
+});
+
 document.querySelectorAll('[data-campus-select]').forEach(container => {
     const select = container.querySelector('select');
     const updateCampusPreview = () => {

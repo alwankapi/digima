@@ -26,6 +26,7 @@ class UpdateProductionRequest extends FormRequest
     {
         return [
             'asset_link' => ['prohibited'],
+            'comment' => ['nullable', 'string', 'max:5000'],
             'production_result_url' => ['bail', 'required', 'string', 'max:4096', function (string $attribute, mixed $value, \Closure $fail): void {
                 if (GoogleDriveFile::id($value) === null) {
                     $fail('Link File Hasil Produksi harus berupa URL file Google Drive yang valid, bukan link folder.');
@@ -41,6 +42,8 @@ class UpdateProductionRequest extends FormRequest
     {
         return [
             'asset_link.prohibited' => 'Link Asset milik Planner tidak boleh diubah oleh Editor.',
+            'comment.string' => 'Komentar harus berupa teks.',
+            'comment.max' => 'Komentar maksimal 5.000 karakter.',
             'production_result_url.required' => 'Masukkan Link File Hasil Produksi untuk dikirim ke Content Planner.',
             'production_result_url.string' => 'Link File Hasil Produksi harus berupa teks URL.',
             'production_result_url.max' => 'Link File Hasil Produksi maksimal 4096 karakter.',

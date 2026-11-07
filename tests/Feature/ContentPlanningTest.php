@@ -74,6 +74,65 @@ class ContentPlanningTest extends TestCase
             ->assertDontSeeText('Aktivitas konten lain')->assertDontSeeText('Brief khusus perencanaan');
     }
 
+    public function test_list_has_requested_columns_and_content_action_menu(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create(['planner_id' => $planner->id]);
+
+        $this->actingAs($planner)->get(route('content-planning.index'))->assertOk()
+            ->assertSeeInOrder(['Tema Konten', 'Kampus', 'Bagian', '>Pillar', '>Jenis', '>Status', '>Deadline', '>Aksi'], false)
+            ->assertSee('popovertarget="content-actions-'.$content->id.'"', false)
+            ->assertSeeText('Detail Konten')->assertSeeText('Edit Konten')
+            ->assertSeeText('Jadikan Prioritas')->assertSeeText('Batalkan Konten');
+    }
+
+    public function test_planner_can_set_and_remove_priority_without_changing_content(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create(['planner_id' => $planner->id, 'is_priority' => false]);
+
+        $this->actingAs($planner)->patch(route('content-planning.priority', $content), ['is_priority' => true])->assertRedirect();
+
+        $this->assertTrue($content->fresh()->is_priority);
+        $this->assertSame(ContentStatus::ToDo, $content->fresh()->status);
+        $this->assertDatabaseHas('activity_logs', ['subject_id' => $content->id, 'actor_id' => $planner->id, 'action' => 'updated']);
+        $this->get(route('content-planning.index'))->assertOk()->assertSeeText('Hapus Prioritas');
+        $this->patch(route('content-planning.priority', $content), ['is_priority' => false])->assertRedirect();
+        $this->assertFalse($content->fresh()->is_priority);
+    }
+
+    public function test_priority_rejects_unauthorized_requests_and_invalid_input(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create(['planner_id' => $planner->id, 'is_priority' => false]);
+        $url = route('content-planning.priority', $content);
+
+        $this->patch($url, ['is_priority' => true])->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create(['role' => UserRole::Editor]))->patch($url, ['is_priority' => true])->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => UserRole::ContentPlanner]))->patch($url, ['is_priority' => true])->assertForbidden();
+        $this->actingAs($planner)->patch($url, ['is_priority' => 'invalid'])->assertSessionHasErrors('is_priority');
+        $this->assertFalse($content->fresh()->is_priority);
+        $this->assertDatabaseMissing('activity_logs', ['subject_id' => $content->id, 'action' => 'updated']);
+    }
+
+    public function test_priority_rejects_non_to_do_and_marcom_content(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $this->actingAs($planner);
+        foreach (ContentStatus::cases() as $status) {
+            if ($status === ContentStatus::ToDo) {
+                continue;
+            }
+            $content = Content::factory()->create(['planner_id' => $planner->id, 'status' => $status]);
+            $this->patch(route('content-planning.priority', $content), ['is_priority' => true])->assertUnprocessable();
+            $this->assertFalse($content->fresh()->is_priority);
+        }
+        $marcom = Content::factory()->create(['planner_id' => $planner->id, 'section' => 'Marcom']);
+        $this->patch(route('content-planning.priority', $marcom), ['is_priority' => true])->assertUnprocessable();
+        $this->assertFalse($marcom->fresh()->is_priority);
+        $this->assertDatabaseCount('activity_logs', 0);
+    }
+
     public static function contentOrigins(): array
     {
         return [

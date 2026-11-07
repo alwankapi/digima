@@ -1,20 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Daftar konten yang ditugaskan kepada Anda untuk diproduksi.')
 @section('content')
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
-        <a class="block bg-white border {{ request('status') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
-            href="{{ route('my-tasks.index') }}">
-            <div class="text-sm font-medium text-slate-600 mb-1">Total Tugas</div>
-            <div class="text-3xl font-bold text-blue-600">{{ $counts->sum() }}</div>
-        </a>
-        @foreach ([\App\ContentStatus::OnProgress, \App\ContentStatus::ForReview, \App\ContentStatus::Revision, \App\ContentStatus::Approved, \App\ContentStatus::Canceled] as $status)
-            <a class="block bg-white border {{ request('status') === $status->value ? 'border-blue-500' : 'border-gray-200' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
-                href="{{ route('my-tasks.index', ['status' => $status->value]) }}">
-                <div class="mb-2"><x-status-badge :status="$status" /></div>
-                <div class="text-3xl font-bold text-slate-900">{{ $counts[$status->value] ?? 0 }}</div>
-            </a>
-        @endforeach
-    </div>
+    
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-lg font-bold text-slate-900">Daftar Tugas</h2>

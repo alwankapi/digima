@@ -26,6 +26,44 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
         $this->withoutVite();
     }
 
+    public static function publicationMaterialLinks(): array
+    {
+        return [
+            'internal finished output' => ['DIGIMA', 'https://drive.google.com/file/d/final/view', 'https://drive.google.com/file/d/final/view'],
+            'internal raw asset stays hidden' => ['DIGIMA', null, null],
+            'external finished asset' => ['Marcom', null, 'https://drive.google.com/file/d/raw/view'],
+            'unsafe finished URL' => ['DIGIMA', 'javascript:alert(1)', null],
+        ];
+    }
+
+    #[DataProvider('publicationMaterialLinks')]
+    public function test_publication_detail_shows_finished_material_without_exposing_internal_raw_assets(string $section, ?string $resultUrl, ?string $expectedUrl): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $campus = Campus::factory()->create();
+        $admin->campuses()->attach($campus);
+        $content = Content::factory()->create([
+            'campus_id' => $campus->id,
+            'section' => $section,
+            'status' => ContentStatus::Done,
+            'production_result_url' => $resultUrl,
+            'asset_link' => 'https://drive.google.com/file/d/raw/view',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin-social-media.show', $content));
+
+        $response->assertOk()->assertSee('Informasi Publikasi')->assertSee('Link Hasil Edit · konten jadi');
+        if ($expectedUrl) {
+            $response->assertSee('href="'.$expectedUrl.'"', false);
+        } else {
+            $response->assertSee('Link Hasil Edit belum tersedia');
+        }
+        if ($section === 'DIGIMA') {
+            $response->assertDontSee('https://drive.google.com/file/d/raw/view');
+        }
+        $response->assertDontSee('href="javascript:', false);
+    }
+
     public function test_task_force_can_submit_finished_content(): void
     {
         $taskForce = User::factory()->create(['role' => UserRole::TaskForce]);

@@ -132,6 +132,47 @@ class DashboardChartTest extends TestCase
             });
     }
 
+    public function test_planner_kpi_cards_link_to_matching_content_filters(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+
+        $response = $this->actingAs($planner)->get(route('content-planner.dashboard'));
+
+        $response->assertOk();
+        foreach ([
+            'Total Konten' => [],
+            'On Progress' => ['status' => 'on-progress'],
+            'Menunggu Review' => ['status' => 'for-review'],
+            'Revision' => ['status' => 'revision'],
+            'Deadline Mendekat' => ['scope' => 'due-soon'],
+            'Overdue' => ['scope' => 'overdue'],
+        ] as $label => $filters) {
+            $response->assertSee('href="'.route('content-planning.index', $filters).'" aria-label="'.$label.': 0 konten"', false);
+        }
+    }
+
+    public function test_planner_deadline_filters_match_dashboard_counts_and_exclude_other_planners(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $overdue = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::OnProgress, 'production_deadline' => today()->subDay()]);
+        $today = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::Revision, 'production_deadline' => today()]);
+        $lastDay = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::ToDo, 'production_deadline' => today()->addDays(7)]);
+        Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::OnProgress, 'production_deadline' => today()->addDays(8)]);
+        Content::factory()->create(['status' => ContentStatus::OnProgress, 'production_deadline' => today()]);
+        Content::factory()->create(['status' => ContentStatus::OnProgress, 'production_deadline' => today()->subDay()]);
+        foreach ([ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled] as $status) {
+            foreach ([today()->subDay(), today()] as $deadline) {
+                Content::factory()->create(['planner_id' => $planner->id, 'status' => $status, 'production_deadline' => $deadline]);
+            }
+        }
+
+        foreach (['due-soon' => [$today->id, $lastDay->id], 'overdue' => [$overdue->id]] as $scope => $expectedIds) {
+            $this->actingAs($planner)->get(route('content-planning.index', ['scope' => $scope]))
+                ->assertOk()
+                ->assertViewHas('contents', fn ($contents): bool => $contents->getCollection()->pluck('id')->sort()->values()->all() === $expectedIds);
+        }
+    }
+
     public function test_planner_dashboard_renders_empty_sections(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);

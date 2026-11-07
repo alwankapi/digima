@@ -89,7 +89,7 @@ class MyTasksController extends Controller
     public function show(Content $content): View
     {
         $this->owns($content);
-        $content->load(['campus', 'pillar', 'type', 'planner', 'editor', 'talent', 'platforms', 'reviewHistory.actor']);
+        $content->load(['campus', 'pillar', 'type', 'planner', 'editor', 'talent', 'platforms', 'reviewHistory.actor', 'linkUploads.platform']);
 
         return view('my-tasks.show', [
             'title' => 'Detail Tugas',
@@ -138,7 +138,7 @@ class MyTasksController extends Controller
             $locked->production_result_url = $request->validated('production_result_url');
             $locked->save();
             $this->log($request, 'updated_production', $locked);
-            $this->sendForReview($request, $locked);
+            $this->sendForReview($request, $locked, $request->validated('comment'));
         });
 
         return redirect()->route('my-tasks.show', $content)
@@ -149,19 +149,26 @@ class MyTasksController extends Controller
     {
         $this->owns($content);
 
-        DB::transaction(function () use ($request, $content): void {
+        $validated = $request->validate([
+            'comment' => ['nullable', 'string', 'max:5000'],
+        ], [
+            'comment.string' => 'Komentar harus berupa teks.',
+            'comment.max' => 'Komentar maksimal 5.000 karakter.',
+        ]);
+
+        DB::transaction(function () use ($request, $content, $validated): void {
             $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
             $this->owns($locked);
             abort_unless(in_array($locked->status, [ContentStatus::OnProgress, ContentStatus::Revision]), 422,
                 'Hanya konten dengan status On Progress atau Revision yang dapat dikirim ke review.');
-            $this->sendForReview($request, $locked);
+            $this->sendForReview($request, $locked, $validated['comment'] ?? null);
         });
 
         return redirect()->route('my-tasks.show', $content)
             ->with('success', 'Konten berhasil dikirim ke review.');
     }
 
-    private function sendForReview(Request $request, Content $content): void
+    private function sendForReview(Request $request, Content $content, ?string $comment = null): void
     {
         if (! $content->productionReady()) {
             throw ValidationException::withMessages([
@@ -172,7 +179,7 @@ class MyTasksController extends Controller
         $content->status = ContentStatus::ForReview;
         $content->production_uploaded = true;
         $content->save();
-        $this->log($request, 'submitted_for_review', $content);
+        $this->log($request, 'submitted_for_review', $content, $comment);
         $content->planner->notify(new ContentSubmittedForReview($content, $request->user()->name));
     }
 
@@ -182,14 +189,14 @@ class MyTasksController extends Controller
         abort_if($content->section === 'Marcom', 403, 'Konten Marcom tidak dapat diproses melalui produksi atau review Editor.');
     }
 
-    private function log(Request $request, string $action, Content $content): void
+    private function log(Request $request, string $action, Content $content, ?string $comment = null): void
     {
         ActivityLog::create([
             'actor_id' => $request->user()->id,
             'action' => $action,
             'subject_type' => 'content',
             'subject_id' => $content->id,
-            'properties' => ['content_code' => $content->content_code, 'production_result_url' => $content->production_result_url, 'production_location' => $content->production_location],
+            'properties' => ['content_code' => $content->content_code, 'production_result_url' => $content->production_result_url, 'production_location' => $content->production_location, 'comment' => $comment],
         ]);
     }
 }

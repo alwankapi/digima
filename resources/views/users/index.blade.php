@@ -84,7 +84,7 @@
                                 <td class="px-6 py-4">
                                     <a class="flex items-center gap-3" href="{{ route('users.show', $managedUser) }}">
                                         <span
-                                            class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">{{ $managedUser->initials() }}</span>
+                                            class="flex shrink-0 items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">{{ $managedUser->initials() }}</span>
                                         <span>
                                             <div class="font-semibold text-slate-900">{{ $managedUser->name }}</div>
                                             <div class="text-sm text-slate-500">{{ $managedUser->email }}</div>
@@ -92,10 +92,7 @@
                                     </a>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                        {{ $managedUser->role?->label() ?? 'Belum diatur' }}
-                                    </span>
+                                    <x-role-badge :role="$managedUser->role" />
                                 </td>
                                 <td class="px-6 py-4 text-sm text-slate-600">
                                     @if ($managedUser->role === \App\UserRole::AdminSocialMedia)

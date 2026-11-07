@@ -16,6 +16,14 @@
             'Canceled' => '#DD524C',
             'Approved' => '#7CC54F',
         ];
+        $kpiFilters = [
+            'Total Konten' => [],
+            'On Progress' => ['status' => 'on-progress'],
+            'Menunggu Review' => ['status' => 'for-review'],
+            'Revision' => ['status' => 'revision'],
+            'Deadline Mendekat' => ['scope' => 'due-soon'],
+            'Overdue' => ['scope' => 'overdue'],
+        ];
         $kpiStatusLabels = [
             'On Progress' => 'On Progress',
             'Menunggu Review' => 'For Review',
@@ -37,7 +45,7 @@
 
         <div class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
             @foreach ($dashboardData['plannerCounts'] as $label => $count)
-                <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <a href="{{ route('content-planning.index', $kpiFilters[$label]) }}" aria-label="{{ $label }}: {{ $count }} konten" class="block rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-600">
                     @if (isset($kpiStatusLabels[$label]))
                         <span class="inline-flex rounded-lg bg-[var(--status-color)]/10 p-2 text-[var(--status-color)]" style="--status-color: {{ $statusColors[$kpiStatusLabels[$label]] }}"><x-icon name="content-planning" /></span>
                     @else
@@ -46,7 +54,7 @@
                     <p class="mt-3 text-xs font-semibold text-slate-500">{{ $label }}</p>
                     <p class="mt-1 text-3xl font-bold text-slate-900">{{ $count }}</p>
                     <p class="mt-2 text-xs text-slate-500">{{ $label === 'Deadline Mendekat' ? 'Hari ini hingga 7 hari ke depan' : ($label === 'Overdue' ? 'Deadline lewat, belum selesai' : 'Konten yang Anda kelola') }}</p>
-                </div>
+                </a>
             @endforeach
         </div>
 
@@ -114,9 +122,15 @@
         @include('dashboard.planner-details')
 
         @if ($recentActivities && $recentActivities->isNotEmpty())
-            <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
-                <div class="border-b border-gray-100 px-5 py-4"><h2 class="text-sm font-bold text-slate-900">Aktivitas Terkini</h2><p class="mt-1 text-xs text-slate-500">Pembaruan terbaru di workspace Anda.</p></div>
-                <div class="p-5"><x-activity-feed :activities="$recentActivities" /></div>
+            <section aria-labelledby="planner-activity-heading" class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div class="flex items-center gap-2.5 border-b border-gray-100 px-4 py-3">
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><x-icon name="activity-history" class="size-4" /></span>
+                    <div class="min-w-0">
+                        <h2 id="planner-activity-heading" class="text-sm font-bold text-slate-900">Aktivitas Terkini</h2>
+                        <p class="text-[11px] leading-relaxed text-slate-500">Pembaruan terbaru di workspace Anda.</p>
+                    </div>
+                </div>
+                <x-activity-feed :activities="$recentActivities" :compact="true" />
             </section>
         @endif
     </div>

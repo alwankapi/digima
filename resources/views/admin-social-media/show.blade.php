@@ -1,5 +1,9 @@
 @extends('layouts.app')
-@section('description', 'Detail publikasi dan kelola link upload per platform.')
+@section('description', 'Informasi konten jadi, jadwal publikasi, dan Link Upload.')
+@php
+    $finishedContentUrl = $content->production_result_url ?: ($content->section !== 'DIGIMA' ? $content->asset_link : null);
+    $hasSafeFinishedContentUrl = $finishedContentUrl && in_array(strtolower(parse_url($finishedContentUrl, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true);
+@endphp
 @section('content')
 @if($content->status === \App\ContentStatus::Scheduled && $content->linkUploads->isEmpty())
 <div class="bg-amber-50 border-l-4 border-amber-500 text-amber-800 px-6 py-4 rounded-lg mb-6" role="alert">
@@ -7,44 +11,56 @@
     <span class="block mt-1">Masukkan minimal satu link publikasi agar status konten menjadi Uploaded. Link platform lainnya opsional.</span>
 </div>
 @endif
-<div class="flex flex-wrap gap-3 mb-6">
-<a class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" href="{{ route('admin-social-media.index') }}"><x-icon name="back"/> Kembali</a>
-<button type="button" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" onclick="document.getElementById('rescheduleDialog').showModal()"><x-icon name="publish-calendar"/> Ubah Tanggal Publikasi</button>
+<header class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div class="min-w-0 space-y-3">
+        <a class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-gray-50" href="{{ route('admin-social-media.index') }}"><x-icon name="back"/> Kembali ke Konten Publikasi</a>
+        <p class="text-xs text-slate-500">Konten Publikasi / Detail Publikasi</p>
+        <h1 class="break-words text-2xl font-bold text-slate-900">{{ $content->title }}</h1>
+        <div class="flex flex-wrap items-center gap-2">
+            <x-campus-label :campus="$content->campus" />
+            <span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{{ $content->section }}</span>
+            @foreach ([$content->pillar?->name, $content->type?->name] as $tag)
+                @if ($tag)<span class="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-slate-600">{{ $tag }}</span>@endif
+            @endforeach
+            <x-status-badge :status="$content->status"/>
+        </div>
+    </div>
+    <button type="button" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-gray-50" onclick="document.getElementById('rescheduleDialog').showModal()"><x-icon name="publish-calendar"/> {{ $content->status === \App\ContentStatus::Done ? 'Jadwalkan Publikasi' : 'Ubah Tanggal Publikasi' }}</button>
+</header>
+<div class="space-y-4">
+<article class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+<h2 class="mb-4 text-sm font-bold text-slate-900">Informasi Publikasi</h2>
+<dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+@foreach (['Kampus' => $content->campus?->code, 'Bagian' => $content->section, 'Content Pillar' => $content->pillar?->name, 'Jenis Konten' => $content->type?->name] as $label => $value)
+<div class="min-w-0 rounded-lg border border-gray-200 p-3">
+    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ $label }}</dt>
+    <dd class="mt-2 break-words text-sm font-semibold text-slate-900">{{ $value ?: 'Belum dipilih' }}</dd>
 </div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-<article class="bg-white border border-gray-200 rounded-xl shadow-sm">
-<div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between">
-<div>
-<h2 class="text-xl font-bold text-slate-900">{{ $content->title }}</h2> <x-content-origin :content="$content" />
+@endforeach
+<div class="min-w-0 rounded-lg border border-gray-200 p-3">
+    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Platform</dt>
+    <dd class="mt-2 flex flex-wrap gap-2">
+        @forelse ($content->platforms as $platform)
+            <span class="rounded-md border border-gray-200 bg-slate-50 px-2 py-1 text-xs text-slate-600">{{ $platform->name }}</span>
+        @empty
+            <span class="text-sm text-slate-500">Belum dipilih</span>
+        @endforelse
+    </dd>
 </div>
-<x-status-badge :status="$content->status"/>
+<div class="min-w-0 rounded-lg border border-gray-200 p-3">
+    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal Publikasi</dt>
+    <dd class="mt-2 text-sm font-semibold text-slate-900">{{ $content->publication_date?->translatedFormat('d F Y') ?? 'Belum dijadwalkan' }}</dd>
 </div>
-<dl class="px-6 py-4 space-y-4">
-<div>
-<dt class="text-sm font-semibold text-slate-700">Kampus & Bagian</dt>
-<dd class="text-sm text-slate-600 mt-1"><x-campus-label :campus="$content->campus" size="lg" /> · {{ $content->section }}</dd>
-</div>
-<div>
-<dt class="text-sm font-semibold text-slate-700">Content Pillar & Jenis</dt>
-<dd class="text-sm text-slate-600 mt-1">{{ $content->pillar?->name ?? 'Belum dipilih' }} · {{ $content->type?->name ?? 'Belum dipilih' }}</dd>
-</div>
-<div>
-<dt class="text-sm font-semibold text-slate-700">Platform</dt>
-<dd class="text-sm text-slate-600 mt-1">{{ $content->platforms->pluck('name')->join(', ') ?: 'Belum dipilih' }}</dd>
-</div>
-<div>
-<dt class="text-sm font-semibold text-slate-700">Tanggal Publikasi</dt>
-<dd class="text-sm text-slate-600 mt-1">{{ $content->publication_date?->translatedFormat('d F Y') ?? 'Belum dijadwalkan' }}</dd>
-</div>
-<div>
-<dt class="text-sm font-semibold text-slate-700">Link Asset</dt>
-<dd class="text-sm text-slate-600 mt-1">
-@if($content->asset_link)
-<a href="{{ $content->asset_link }}" target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-700 hover:underline break-all">{{ $content->asset_link }}</a>
-@else
-—
-@endif
-</dd>
+<div class="min-w-0 rounded-lg border border-gray-200 p-3 sm:col-span-2">
+    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Link Hasil Edit · konten jadi</dt>
+    <dd class="mt-2 text-sm">
+        @if ($hasSafeFinishedContentUrl)
+            <a href="{{ $finishedContentUrl }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">Buka Link Hasil Edit ↗</a>
+        @else
+            <span class="text-slate-500">Link Hasil Edit belum tersedia</span>
+        @endif
+        <p class="mt-2 text-xs leading-relaxed text-slate-500">Output hasil editing untuk persiapan publikasi. Link Asset bahan mentah tidak ditampilkan pada workspace publikasi.</p>
+    </dd>
 </div>
 @if($content->section === 'Task Force' && ($content->task_force_notes ?? $content->brief))
 <div>
@@ -52,27 +68,9 @@
 <dd class="text-sm text-slate-600 mt-1 whitespace-pre-wrap break-words">{{ $content->task_force_notes ?? $content->brief }}</dd>
 </div>
 @elseif($content->section !== 'Task Force' && $content->brief)
-<div>
-<dt class="text-sm font-semibold text-slate-700">Brief/Deskripsi</dt>
-<dd class="text-sm text-slate-600 mt-1">{{ $content->brief }}</dd>
-</div>
+
 @endif
-<div>
-<dt class="text-sm font-semibold text-slate-700">Content Planner</dt>
-<dd class="mt-1"><x-person :user="$content->planner"/></dd>
-</div>
-@if($content->editor)
-<div>
-<dt class="text-sm font-semibold text-slate-700">Editor</dt>
-<dd class="mt-1"><x-person :user="$content->editor"/></dd>
-</div>
-@endif
-@if($content->taskForce)
-<div>
-<dt class="text-sm font-semibold text-slate-700">Task Force</dt>
-<dd class="mt-1"><x-person :user="$content->taskForce"/></dd>
-</div>
-@endif
+
 </dl>
 </article>
 <article class="bg-white border border-gray-200 rounded-xl shadow-sm">
@@ -80,7 +78,7 @@
 <h2 class="text-xl font-bold text-slate-900">Link Upload</h2>
 </div>
 <div class="px-6 py-4">
-<p class="text-sm text-slate-600 mb-4">Minimal satu link publikasi wajib diisi agar status menjadi Uploaded. Setiap platform bisa memiliki lebih dari satu link. Tambahkan dan simpan link satu per satu.</p>
+<p class="mb-4 text-sm leading-relaxed text-slate-600">Link Upload adalah URL publikasi setelah konten diterbitkan. Satu link valid sudah cukup untuk mengubah status menjadi Uploaded; tidak wajib satu link per platform. Beberapa link dapat disimpan sesuai kebutuhan. Link Upload terpisah dari Link Hasil Edit dan Link Asset.</p>
 @foreach($publicationPlatforms as $platform)
 @php($platformLinks = $content->linkUploads->where('platform_id', $platform->id))
 <div class="p-4 bg-gray-50 rounded-lg mb-4">
@@ -89,11 +87,12 @@
 @if($platformLinks->isNotEmpty())
 <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-green-100 text-green-700 text-xs font-semibold">Sudah Upload</span>
 @else
-<span class="inline-flex items-center px-2.5 py-1 rounded-md bg-amber-100 text-amber-700 text-xs font-semibold">Belum Upload</span>
+<span class="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">Opsional</span>
 @endif
 </div>
 @foreach($platformLinks as $linkUpload)
-<div class="mb-3 p-3 bg-white rounded-lg border border-gray-200">
+<div class="mb-3 rounded-lg border border-gray-200 bg-white p-3">
+<div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-700">Link Upload {{ $loop->iteration }}</span><span class="rounded-md bg-green-50 px-2 py-1 text-xs font-semibold text-green-700">Tersimpan</span></div>
 <a href="{{ $linkUpload->link }}" target="_blank" rel="noopener" class="text-sm text-blue-600 hover:text-blue-700 hover:underline break-all">{{ $linkUpload->link }}</a>
 <p class="text-xs text-slate-500 mt-2">Diupload oleh {{ $linkUpload->uploader->name }} pada {{ $linkUpload->created_at->translatedFormat('d M Y H:i') }}</p>
 <details class="mt-2">

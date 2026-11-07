@@ -13,7 +13,7 @@
             <div class="px-6 py-4 border-b border-gray-200">
                 <div class="flex items-center gap-3">
                     <span
-                        class="flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-700 font-bold text-xl">{{ $managedUser->initials() }}</span>
+                        class="flex shrink-0 items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-700 font-bold text-xl">{{ $managedUser->initials() }}</span>
                     <div>
                         <h2 class="text-xl font-bold text-slate-900">{{ $managedUser->name }}</h2>
                         <p class="text-sm text-slate-500">{{ $managedUser->email }}</p>
@@ -24,10 +24,7 @@
                 <div class="flex justify-between py-2 border-b border-gray-100">
                     <dt class="text-sm font-semibold text-slate-700">Role</dt>
                     <dd>
-                        <span
-                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                            {{ $managedUser->role?->label() ?? 'Belum diatur' }}
-                        </span>
+                        <x-role-badge :role="$managedUser->role" />
                     </dd>
                 </div>
                 <div class="flex justify-between py-2 border-b border-gray-100">

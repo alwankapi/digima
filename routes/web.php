@@ -40,6 +40,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::post('/content-planning', [ContentPlanningController::class, 'store'])->name('content-planning.store');
         Route::post('/content-planning/{content}/filmed', [ContentPlanningController::class, 'filmed'])->name('content-planning.filmed');
         Route::post('/content-planning/{content}/cancel', [ContentPlanningController::class, 'cancel'])->name('content-planning.cancel');
+        Route::patch('/content-planning/{content}/priority', [ContentPlanningController::class, 'priority'])->name('content-planning.priority');
         Route::get('/content-planning/{content}', [ContentPlanningController::class, 'show'])->name('content-planning.show');
         Route::get('/content-planning/{content}/edit', [ContentPlanningController::class, 'edit'])->name('content-planning.edit');
         Route::patch('/content-planning/{content}', [ContentPlanningController::class, 'update'])->name('content-planning.update');

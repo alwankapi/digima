@@ -8,6 +8,7 @@ use App\Models\Content;
 use App\Models\User;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AdminSocialMediaDashboardTest extends TestCase
@@ -60,6 +61,56 @@ class AdminSocialMediaDashboardTest extends TestCase
             ->assertSee('Belum ada kampus ditugaskan')->assertSee('Tidak ada antrean publikasi')
             ->assertDontSee($content->title)
             ->assertViewHas('dashboardData', fn (array $data): bool => $data['counts'] === ['ready' => 0, 'scheduled' => 0, 'uploaded' => 0, 'overdue' => 0]);
+    }
+
+    #[DataProvider('campusIdentities')]
+    public function test_single_campus_dashboard_displays_assigned_identity(string $code, string $logo): void
+    {
+        $user = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $campus = Campus::factory()->create(['code' => $code, 'name' => 'Kampus '.$code]);
+        $user->campuses()->attach($campus);
+
+        $this->actingAs($user)->get(route('admin-social-media.dashboard'))
+            ->assertOk()
+            ->assertSee('Kampus '.$code)
+            ->assertSee(asset($logo), false)
+            ->assertSee('Workspace publikasi kampus Anda');
+    }
+
+    public static function campusIdentities(): array
+    {
+        return [
+            'UBSI' => ['UBSI', 'images/campuses/ubsi.png'],
+            'UNM' => ['UNM', 'images/campuses/unm.png'],
+            'CU' => ['CU', 'images/campuses/cu.png'],
+        ];
+    }
+
+    public function test_multiple_campuses_display_shared_workspace_with_each_assigned_identity(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $campuses = collect(['UBSI', 'UNM'])->map(fn (string $code): Campus => Campus::factory()->create(['code' => $code]));
+        $user->campuses()->attach($campuses->pluck('id'));
+
+        $this->actingAs($user)->get(route('admin-social-media.dashboard'))
+            ->assertOk()
+            ->assertSee('Satu ruang, semua kampus Anda.')
+            ->assertSee(asset('images/campuses/ubsi.png'), false)
+            ->assertSee(asset('images/campuses/unm.png'), false)
+            ->assertDontSee('Workspace publikasi kampus Anda');
+    }
+
+    public function test_unknown_campus_displays_name_without_borrowing_another_campus_logo(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $campus = Campus::factory()->create(['code' => 'NEW', 'name' => 'Kampus Baru']);
+        $user->campuses()->attach($campus);
+
+        $this->actingAs($user)->get(route('admin-social-media.dashboard'))
+            ->assertOk()
+            ->assertSee('Kampus Baru')
+            ->assertSee('Workspace publikasi kampus Anda')
+            ->assertDontSee('images/campuses/');
     }
 
     public function test_dashboard_requires_login_and_correct_role(): void

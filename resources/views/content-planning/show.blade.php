@@ -59,21 +59,7 @@
             $activeTab = 'review';
         }
     @endphp
-    <section class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-4">
-        <h2 class="text-2xl font-bold text-slate-900 break-words">{{ $content->title }}</h2>
-        <div class="flex flex-wrap items-center gap-2 mt-3">
-            <x-campus-label :campus="$content->campus" />
-            <x-content-origin :content="$content" />
-            <x-status-badge :status="$content->status" />
-            <x-priority-badge :content="$content" />
-        </div>
-        <div class="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-slate-500">
-            <span>Content Planner: <strong class="text-slate-700">{{ $content->planner?->name ?? '—' }}</strong></span>
-            <span>Editor: <strong class="text-slate-700">{{ $content->editor?->name ?? 'Belum ditugaskan' }}</strong></span>
-            <span>Deadline Produksi: <strong
-                    class="text-slate-700">{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</strong></span>
-        </div>
-    </section>
+    @include('content-planning.detail-summary')
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
         <nav class="flex overflow-x-auto border-b border-gray-200 px-3" aria-label="Tab detail konten">
             @foreach (['information' => 'Informasi Utama', 'review' => 'Review', 'history' => 'Activity History'] as $tab => $label)
@@ -124,41 +110,7 @@
                             khusus.</p>
                     </div>
                 @else
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                        {{-- Kolom kiri: dua kartu ditumpuk --}}
-                        <div class="min-w-0 lg:col-span-2">
-                            @include('content-planning.production-delivery')
-
-                            <div class="mt-6 rounded-xl border border-gray-200 p-5">
-                                <h3 class="font-bold text-slate-900 mb-4">Informasi Review</h3>
-                                <dl class="space-y-4 text-sm">
-                                    <div>
-                                        <dt class="text-slate-500 mb-1">Status Konten</dt>
-                                        <dd><x-status-badge :status="$content->status" /></dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-slate-500 mb-1">Editor</dt>
-                                        <dd>{{ $content->editor?->name ?? 'Belum ditugaskan' }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-slate-500 mb-1">Talent</dt>
-                                        <dd>{{ $content->talent?->name ?? '-' }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-slate-500 mb-1">Deadline Produksi</dt>
-                                        <dd>{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</dd>
-                                    </div>
-                                </dl>
-                            </div>
-                        </div>
-
-                        {{-- Kolom kanan: di paling atas, bebas memanjang ke bawah --}}
-                        <aside class="self-start">
-                            @include('content-planning.review-history')
-                        </aside>
-
-                    </div>
+                    @include('content-planning.detail-review')
                     @include('content-planning.review-decision')
                 @endif
             @else
@@ -189,7 +141,7 @@
         </div>
     </section>
 
-    <dialog id="rescheduleDialog" class="rounded-lg border border-gray-200 p-0 max-w-md">
+    <dialog id="rescheduleDialog" class="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-gray-300 p-0 backdrop:bg-black/50">
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-xl font-bold text-slate-900">Ubah Tanggal Publikasi</h2>
         </div>

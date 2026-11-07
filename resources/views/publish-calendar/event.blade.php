@@ -1,4 +1,4 @@
-<a class="block p-2 rounded-md border-l-4 hover:shadow-sm transition-all text-decoration-none {{ match ($content->status->value) {
+<a class="block min-w-0 overflow-hidden p-2 rounded-md border-l-4 hover:shadow-sm transition-all text-decoration-none {{ match ($content->status->value) {
     'to-do' => 'border-slate-400 bg-slate-50 hover:bg-slate-100',
     'filmed' => 'border-violet-500 bg-violet-50 hover:bg-violet-100',
     'canceled' => 'border-rose-500 bg-rose-50 hover:bg-rose-100',
@@ -18,10 +18,10 @@
         default => route('publish-calendar.show', $content),
     } }}"
     title="{{ $content->title }}">
-    <span class="text-xs font-semibold text-slate-900 block mb-1 line-clamp-1">{{ $content->title }}</span>
+    <span class="text-xs font-semibold text-slate-900 block mb-1 truncate">{{ $content->title }}</span>
     <x-content-origin :content="$content" />
-    <div class="flex items-center justify-between gap-1">
-        <span class="text-xs text-slate-600 truncate"><x-campus-label :campus="$content->campus" size="xs" /></span>
-        <x-status-badge :status="$content->status" />
+    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <span class="shrink-0 whitespace-nowrap text-xs text-slate-600"><x-campus-label :campus="$content->campus" size="xs" /></span>
+        <x-status-badge :status="$content->status" class="shrink-0 gap-1 px-1.5 py-0.5 text-[10px] leading-tight [&_svg]:size-3" />
     </div>
 </a>

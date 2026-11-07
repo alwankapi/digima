@@ -34,6 +34,7 @@ class EditorDashboardQuery
 
             return [
                 'id' => $content->id, 'title' => $content->title, 'campus' => $content->campus,
+                'createdAt' => $content->created_at?->timestamp ?? 0,
                 'source' => $content->section ?? 'Tidak ditentukan', 'status' => $content->editorStatus()->label(), 'statusKey' => $content->editorStatus()->value,
                 'badge' => $this->colors($content->editorStatus())[1], 'priority' => $content->is_priority,
                 'deadlineKey' => $deadline, 'deadline' => $content->production_deadline?->locale('id')->translatedFormat('d M Y') ?? 'Belum ditentukan',
@@ -68,7 +69,7 @@ class EditorDashboardQuery
             'total' => $records->count(), 'counts' => $counts,
             'updatedDate' => $today->locale('id')->translatedFormat('d F Y'),
             'revisions' => $records->where('statusKey', 'revision')->sortByDesc('feedbackTime')->values(),
-            'summary' => $records->where('statusKey', '!=', 'canceled')->sortBy(fn ($record) => [$record['rank'], $record['deadlineKey'] ?? '9999-12-31', $record['id']])->take(4)->values(),
+            'summary' => $records->where('statusKey', '!=', 'canceled')->sortByDesc(fn ($record) => [$record['createdAt'], $record['id']])->take(4)->values(),
         ];
     }
 

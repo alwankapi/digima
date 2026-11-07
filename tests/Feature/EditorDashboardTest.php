@@ -46,14 +46,15 @@ class EditorDashboardTest extends TestCase
         $today = $factory->create(['status' => ContentStatus::OnProgress, 'production_deadline' => '2026-10-15']);
         $edge = $factory->create(['status' => ContentStatus::ForReview, 'production_deadline' => '2026-10-22']);
         $later = $factory->create(['status' => ContentStatus::ToDo, 'production_deadline' => '2026-10-23']);
+        $completed = [];
         foreach ([ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled] as $status) {
-            $factory->create(['status' => $status, 'production_deadline' => '2026-10-14']);
+            $completed[] = $factory->create(['status' => $status, 'production_deadline' => '2026-10-14']);
         }
         $previousMonth = $factory->create(['draft_date' => '2026-09-30', 'production_deadline' => '2026-10-15']);
         $nextMonth = $factory->create(['draft_date' => '2026-11-01', 'production_deadline' => '2026-10-15']);
         Content::factory()->create(['title' => 'Tugas editor lain', 'draft_date' => '2026-10-15']);
         $this->actingAs($editor)->get('/editor/dashboard')->assertOk()->assertDontSee('Tugas editor lain')->assertDontSee('period=')->assertSee('Seluruh periode · diperbarui hari ini')
-            ->assertViewHas('dashboard', function (array $data) use ($late, $today, $edge, $previousMonth, $nextMonth): bool {
+            ->assertViewHas('dashboard', function (array $data) use ($late, $today, $edge, $previousMonth, $nextMonth, $completed): bool {
                 $this->assertSame(11, $data['total']);
                 $this->assertSame(1, $data['counts']['on-progress']);
                 $this->assertSame(1, $data['counts']['for-review']);
@@ -61,7 +62,7 @@ class EditorDashboardTest extends TestCase
                 $this->assertSame([$late->id], $data['overdue']->pluck('id')->all());
                 $this->assertSame([$today->id, $previousMonth->id, $nextMonth->id, $edge->id], $data['soon']->pluck('id')->all());
                 $this->assertCount(4, $data['summary']);
-                $this->assertSame([$late->id, $today->id, $previousMonth->id, $nextMonth->id], $data['summary']->take(4)->pluck('id')->all());
+                $this->assertSame([$nextMonth->id, $previousMonth->id, $completed[3]->id, $completed[2]->id], $data['summary']->pluck('id')->all());
                 $this->assertNotContains('canceled', $data['summary']->pluck('statusKey'));
                 $this->assertCount(3, $data['trend']);
 
@@ -127,6 +128,26 @@ class EditorDashboardTest extends TestCase
         $this->get($response->viewData('dashboard')['statuses']->first()['url'])->assertOk()
             ->assertViewHas('contents', function ($contents) use ($completedIds): bool {
                 $this->assertSame($completedIds, $contents->pluck('id')->sort()->values()->all()); // Approved filter includes Done/Scheduled/Uploaded
+
+                return true;
+            });
+    }
+
+    public function test_summary_shows_four_latest_created_tasks_regardless_of_deadline(): void
+    {
+        $editor = User::factory()->create(['role' => UserRole::Editor]);
+        $factory = Content::factory()->state(['editor_id' => $editor->id]);
+        $newest = $factory->create(['created_at' => '2026-10-15 00:00:00', 'production_deadline' => '2026-11-01']);
+        $oldest = $factory->create(['created_at' => '2026-10-10 00:00:00', 'production_deadline' => '2026-10-01']);
+        $third = $factory->create(['created_at' => '2026-10-13 00:00:00']);
+        $second = $factory->create(['created_at' => '2026-10-14 00:00:00']);
+        $fourth = $factory->create(['created_at' => '2026-10-12 00:00:00']);
+        $factory->create(['created_at' => '2026-10-15 00:10:00', 'status' => ContentStatus::Canceled]);
+        Content::factory()->create(['created_at' => '2026-10-15 00:20:00']);
+
+        $this->actingAs($editor)->get('/editor/dashboard')->assertOk()
+            ->assertViewHas('dashboard', function (array $data) use ($newest, $second, $third, $fourth): bool {
+                $this->assertSame([$newest->id, $second->id, $third->id, $fourth->id], $data['summary']->pluck('id')->all());
 
                 return true;
             });

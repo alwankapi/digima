@@ -79,7 +79,7 @@
                 @if (
                     !$content->exists ||
                         (in_array($content->section, ['DIGIMA', null], true) &&
-                            in_array($content->status, [\App\ContentStatus::Filmed, \App\ContentStatus::OnProgress], true)))
+                            in_array($content->status, [\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress], true)))
                     <div class="space-y-2" id="editorField">
                         <label class="block text-sm font-semibold text-slate-700">Tugaskan Editor (opsional)</label>
                         <select name="editor_id" id="editorSelect"

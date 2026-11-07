@@ -95,3 +95,23 @@
             {{ $content->production_notes ?: 'Belum ada catatan produksi.' }}</div>
     </div>
 </dl>
+<h3 class="mb-3 mt-6 flex items-center gap-2 text-sm font-extrabold text-blue-950">
+    <span class="h-4 w-1 rounded bg-blue-600"></span>
+    Link Publikasi
+</h3>
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    @forelse ($content->linkUploads as $linkUpload)
+        <div class="min-w-0 rounded-lg border border-blue-100 bg-blue-50/50 p-4">
+            <p class="mb-2 text-[10px] font-bold uppercase tracking-wide text-gray-500">{{ $linkUpload->platform?->name ?? 'Platform tidak tersedia' }}</p>
+            @if (filter_var($linkUpload->link, FILTER_VALIDATE_URL) &&
+                    in_array(strtolower(parse_url($linkUpload->link, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true))
+                <a href="{{ $linkUpload->link }}" target="_blank" rel="noopener noreferrer"
+                    class="break-all text-xs font-bold text-blue-700 hover:underline">{{ $linkUpload->link }}</a>
+            @else
+                <p class="break-all text-xs text-gray-700">Link publikasi tidak valid.</p>
+            @endif
+        </div>
+    @empty
+        <p class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-slate-500 sm:col-span-2 lg:col-span-3">Belum ada link publikasi.</p>
+    @endforelse
+</div>

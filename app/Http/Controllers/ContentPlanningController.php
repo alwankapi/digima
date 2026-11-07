@@ -121,7 +121,7 @@ class ContentPlanningController extends Controller
     public function show(Content $content): View
     {
         $this->canView($content);
-        $content->load(['campus', 'pillar', 'type', 'planner', 'editor', 'talent', 'platforms', 'reviewHistory.actor']);
+        $content->load(['campus', 'pillar', 'type', 'planner', 'editor', 'talent', 'platforms', 'reviewHistory.actor', 'linkUploads.platform']);
         $editors = User::query()
             ->where('role', UserRole::Editor)
             ->where('is_active', true)
@@ -171,6 +171,10 @@ class ContentPlanningController extends Controller
             $this->saveContent($content, $request);
             if ($request->filled('editor_id') && (int) $request->input('editor_id') !== $content->editor_id) {
                 abort_unless(in_array($content->section, ['DIGIMA', null], true), 422);
+                if ($content->status === ContentStatus::ToDo) {
+                    $content->status = ContentStatus::OnProgress;
+                    $content->is_priority = false;
+                }
                 $this->assign($request, $content);
             }
             $this->log($request, 'updated', $content);
@@ -190,6 +194,21 @@ class ContentPlanningController extends Controller
         });
 
         return back()->with('success', 'Konten ditandai sudah syuting.');
+    }
+
+    public function priority(Request $request, Content $content): RedirectResponse
+    {
+        $this->owns($content);
+        $validated = $request->validate(['is_priority' => ['required', 'boolean']]);
+
+        DB::transaction(function () use ($request, $content, $validated): void {
+            $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
+            abort_unless($locked->section !== 'Marcom' && $locked->status === ContentStatus::ToDo, 422);
+            $locked->update(['is_priority' => (bool) $validated['is_priority']]);
+            $this->log($request, 'updated', $locked);
+        });
+
+        return back()->with('success', 'Prioritas konten berhasil diperbarui.');
     }
 
     public function cancel(Request $request, Content $content): RedirectResponse

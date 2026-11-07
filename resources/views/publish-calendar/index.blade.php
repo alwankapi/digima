@@ -121,7 +121,7 @@
 
                 @while ($current <= $endOfCalendar)
                     <div
-                        class="relative bg-white p-2 min-h-[140px] border-l border-b border-r border-gray-200 {{ $current->month !== $date->month ? 'bg-gray-50 opacity-60' : '' }} {{ $current->isToday() ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : '' }}">
+                        class="relative min-w-0 bg-white p-2 min-h-[140px] border-l border-b border-r border-gray-200 {{ $current->month !== $date->month ? 'bg-gray-50 opacity-60' : '' }} {{ $current->isToday() ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : '' }}">
                         @php
                             $dateKey = $current->format('Y-m-d');
                             $dayUrl = route('publish-calendar.index', array_merge(request()->only(['search', 'campus', 'campus_id', 'status', 'section']), ['date' => $dateKey]));

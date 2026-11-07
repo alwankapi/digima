@@ -54,6 +54,12 @@
                         <option value="{{ $type->id }}" @selected(request('type') == $type->id)>{{ $type->name }}</option>
                     @endforeach
                 </select>
+                <select name="scope" aria-label="Filter deadline produksi"
+                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Semua deadline</option>
+                    <option value="due-soon" @selected(request('scope') === 'due-soon')>Deadline Mendekat</option>
+                    <option value="overdue" @selected(request('scope') === 'overdue')>Overdue</option>
+                </select>
                 <select name="status"
                     class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">Semua status</option>
@@ -72,28 +78,23 @@
             <table class="w-full text-left align-top">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tema
-                            Konten</th>
+                        <th class="px-6 py-3 whitespace-nowrap text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tema Konten</th>
                         <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Kampus
                         </th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Pillar
-                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Bagian</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Pillar</th>
                         <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Jenis</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Platform
-                        </th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Deadline
-                        </th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Status
-                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Deadline</th>
                         <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
                     @forelse($contents as $content)
                         <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 whitespace-nowrap">
                                 <a href="{{ route('content-planning.show', $content) }}" class="block">
-                                    <div class="flex flex-wrap items-center gap-2">
+                                    <div class="flex flex-nowrap items-center gap-2">
                                         <x-priority-badge :content="$content" />
                                         <strong class="text-slate-900">{{ $content->title }}</strong>
                                         <x-content-origin :content="$content" />
@@ -101,19 +102,40 @@
                                 </a>
                             </td>
                             <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
-                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar->name }}</td>
-                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type->name }}</td>
-                            <td class="px-6 py-4 text-sm text-slate-600">
-                                {{ $content->platforms->pluck('name')->join(', ') }}</td>
-                            <td class="px-6 py-4 text-sm text-slate-600">
-                                {{ $content->production_deadline->format('d M Y') }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->section ?? '—' }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? '—' }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? '—' }}</td>
                             <td class="px-6 py-4"><x-status-badge :status="$content->status" /></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                                {{ $content->production_deadline?->format('d M Y') ?? '—' }}</td>
                             <td class="px-6 py-4">
-                                <div class="flex gap-3">
-                                    <a href="{{ route('content-planning.show', $content) }}"
-                                        class="text-blue-600 hover:text-blue-700 text-sm font-medium">Detail</a>
-                                    <a href="{{ route('content-planning.edit', $content) }}"
-                                        class="text-blue-600 hover:text-blue-700 text-sm font-medium">Edit</a>
+                                <button type="button" popovertarget="content-actions-{{ $content->id }}"
+                                    aria-label="Aksi konten {{ $content->title }}"
+                                    class="inline-flex size-9 items-center justify-center rounded-lg border border-gray-200 text-slate-600 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-blue-500">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
+                                </button>
+                                <div id="content-actions-{{ $content->id }}" popover data-action-menu
+                                    class="fixed m-0 w-52 rounded-xl border border-gray-200 bg-white p-1.5 text-sm shadow-lg">
+                                    <a href="{{ route('content-planning.show', $content) }}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-gray-50">Detail Konten</a>
+                                    <a href="{{ route('content-planning.edit', $content) }}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-gray-50">Edit Konten</a>
+                                    @if ($content->section !== 'Marcom' && $content->status === \App\ContentStatus::ToDo)
+                                        <form method="POST" action="{{ route('content-planning.priority', $content) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="is_priority" value="{{ $content->is_priority ? '0' : '1' }}">
+                                            <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-slate-700 hover:bg-gray-50">{{ $content->is_priority ? 'Hapus Prioritas' : 'Jadikan Prioritas' }}</button>
+                                        </form>
+                                    @else
+                                        <button type="button" disabled class="w-full cursor-not-allowed rounded-lg px-3 py-2 text-left text-slate-400" title="Prioritas hanya tersedia untuk konten To Do selain Marcom">Jadikan Prioritas</button>
+                                    @endif
+                                    @if ($content->status !== \App\ContentStatus::Canceled)
+                                        <form method="POST" action="{{ route('content-planning.cancel', $content) }}" onsubmit="return confirm('Batalkan konten ini?')">
+                                            @csrf
+                                            <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50">Batalkan Konten</button>
+                                        </form>
+                                    @else
+                                        <button type="button" disabled class="w-full cursor-not-allowed rounded-lg px-3 py-2 text-left text-slate-400">Batalkan Konten</button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
