@@ -20,7 +20,7 @@
                 <div class="space-y-2 mb-6">
                     <label for="review_timestamp" class="block text-sm font-semibold text-slate-700">Timestamp Video
                         (opsional)</label>
-                    <input id="review_timestamp" name="review_timestamp" type="text"
+                    <input id="review_timestamp" name="review_timestamp" type="time"
                         value="{{ old('review_timestamp') }}" placeholder="01:25 atau 00:01:25" maxlength="8"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <p class="text-xs text-slate-500 mt-1">Timestamp sebagai rujukan komentar, bukan seek otomatis

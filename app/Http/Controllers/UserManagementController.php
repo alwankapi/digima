@@ -104,7 +104,7 @@ class UserManagementController extends Controller
     private function saveAccess(User $user, array $data): void
     {
         $user->forceFill(['role' => $data['role'], 'is_active' => $data['is_active'], 'affiliation' => in_array($data['role'], [UserRole::ContentPlanner->value, UserRole::Editor->value], true) ? ($data['affiliation'] ?? null) : null])->save();
-        $user->campuses()->sync($data['role'] === UserRole::AdminSocialMedia->value ? ($data['campuses'] ?? []) : []);
+        $user->campuses()->sync($data['role'] === UserRole::AdminSocialMedia->value && isset($data['campus']) ? [$data['campus']] : []);
     }
 
     /** @param array<string, mixed> $properties */

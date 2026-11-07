@@ -10,6 +10,13 @@
 
       $logoPath = public_path('images/digima-logo.png');
       $logo = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
+
+      // Load campus image
+      $campusCode = strtolower($content->campus->code);
+      $campusImagePath = public_path("images/campuses/{$campusCode}.png");
+      $campusIcon = file_exists($campusImagePath) 
+          ? 'data:image/png;base64,' . base64_encode(file_get_contents($campusImagePath))
+          : $userIcon;
 @endphp
 
 <!DOCTYPE html>
@@ -199,52 +206,29 @@
         <!-- JUDUL -->
         <h1>{{ $content->title }}</h1>
 
-        <!-- KAMPUS & CONTENT PILLAR -->
-        <table class="cards">
-            <tr>
-                <td class="custom">
-                    <div class="card">
-                        <p>Kampus</p>
-                        <p class="value-card">{{ $content->campus->name }}</p>
-                    </div>
-                </td>
-                <td class="custom">
-                    <div class="card">
-                        <p>Bagian</p>
-                        <p class="value-card">{{ $content->section }}</p>
-                    </div>
-                </td>
-                <td class="custom">
-                    <div class="card">
-                        <p>Content Pillar</p>
-                        <p class="value-card">{{ $content->pillar->name }}</p>
-                    </div>
-                </td>
-                <td class="custom">
-                    <div class="card">
-                        <p>Jenis Konten</p>
-                        <p class="value-card">{{ $content->type->name }}</p>
-                    </div>
-                </td>
-            </tr>
-        </table>
+        <!-- Kampus -->
+        <div class="section">
+            <p class="label">Kampus</p>
+
+            <div style="margin-top: 10px;">
+              <table class="person">
+                  <tr>
+                      <td class="icon-cell"><img src="{{ $campusIcon }}"></td>
+                      <td class="name">{{ $content->campus->name }}</td>
+                  </tr>
+              </table>
+            </div>
+        </div>
 
         <!-- TALENT & EDITOR -->
         <div class="section">
-            <p class="label">Talent &amp; Editor</p>
+            <p class="label">Talent</p>
 
             <div style="margin-top: 10px;">
               <table class="person">
                   <tr>
                       <td class="icon-cell"><img src="{{ $userIcon }}"></td>
                       <td class="name">{{ $content->talent?->name ?? '—' }}</td>
-                  </tr>
-              </table>
-
-              <table class="person">
-                  <tr>
-                      <td class="icon-cell"><img src="{{ $userIcon }}"></td>
-                      <td class="name">{{ $content->editor?->name ?? '—' }}</td>
                   </tr>
               </table>
             </div>
@@ -254,12 +238,6 @@
         <div class="section">
             <p class="label">Tanggal Draft Konten</p>
             <p class="value">{{ $content->draft_date->locale('id')->isoFormat('D MMMM YYYY') }}</p>
-        </div>
-
-        <!-- TANGGAL Deadline Produksi -->
-        <div class="section">
-            <p class="label">Tanggal Deadline Produksi</p>
-            <p class="value">{{ $content->production_deadline->locale('id')->isoFormat('D MMMM YYYY') }}</p>
         </div>
 
         <!-- BRIEF -->

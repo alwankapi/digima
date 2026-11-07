@@ -45,7 +45,7 @@
                 <div class="space-y-2">
                     <label for="role" class="block text-sm font-semibold text-slate-700">Role</label>
                     <select id="role" name="role" required data-role-select
-                        class="w-full px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         @foreach ($roles as $role)
                             <option value="{{ $role->value }}" @selected(old('role', $managedUser->role?->value) === $role->value)>
                                 {{ $role->label() }}
@@ -75,17 +75,10 @@
 
                 <!-- Akses Kampus -->
                 <div class="space-y-2" data-campus-field>
-                    <label for="campuses" class="block text-sm font-semibold text-slate-700">Akses Kampus</label>
-                    <x-campus-select :campuses="$campuses"><select id="campuses" name="campuses[]" multiple size="3"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        @foreach ($campuses as $campus)
-                            <option value="{{ $campus->id }}" @selected(in_array($campus->id, old('campuses', $managedUser->campuses->modelKeys())))>
-                                {{ $campus->code }} — {{ $campus->name }}
-                            </option>
-                        @endforeach
-                    </select></x-campus-select>
+                    <label class="block text-sm font-semibold text-slate-700">Akses Kampus</label>
+                    <x-campus-dropdown :campuses="$campuses" name="campus" :selected="$managedUser->campuses->first()?->id" />
                     <small class="text-xs text-slate-500">Wajib untuk Admin Social Media.</small>
-                    @error('campuses')
+                    @error('campus')
                         <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span>
                     @enderror
                 </div>
@@ -104,12 +97,24 @@
                 <!-- Password -->
                 <div class="space-y-2">
                     <label for="password" class="block text-sm font-semibold text-slate-700">
-                        {{ $managedUser->exists ? 'Kata Sandi Baru' : 'Kata Sandi' }}
+                        {{ $managedUser->exists ? 'Kata Sandi Baru (opsional)' : 'Kata Sandi' }}
                     </label>
-                    <input id="password" type="password" name="password" {{ $managedUser->exists ? '' : 'required' }}
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <div class="relative">
+                        <input id="password" type="password" name="password" {{ $managedUser->exists ? '' : 'required' }}
+                            class="w-full px-4 py-2 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <button type="button"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 border-0 rounded-md bg-transparent text-slate-400 flex items-center justify-center hover:bg-slate-50 hover:text-slate-600 cursor-pointer transition-colors"
+                            data-toggle-password="password" aria-label="Tampilkan kata sandi" aria-pressed="false"
+                            title="Tampilkan kata sandi">
+                            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"
+                                    stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                                <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6" />
+                            </svg>
+                        </button>
+                    </div>
                     <small class="text-xs text-slate-500">
-                        {{ $managedUser->exists ? 'Kosongkan jika tidak ingin mengganti kata sandi.' : 'Minimal 12 karakter.' }}
+                        {{ $managedUser->exists ? 'Kosongkan jika tidak ingin mengganti kata sandi.' : 'Minimal 8 karakter.' }}
                     </small>
                     @error('password')
                         <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span>
@@ -118,11 +123,24 @@
 
                 <!-- Konfirmasi Password -->
                 <div class="space-y-2">
-                    <label for="password_confirmation" class="block text-sm font-semibold text-slate-700">Konfirmasi Kata
-                        Sandi</label>
-                    <input id="password_confirmation" type="password" name="password_confirmation"
-                        {{ $managedUser->exists ? '' : 'required' }}
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <label for="password_confirmation" class="block text-sm font-semibold text-slate-700">
+                        Konfirmasi Kata Sandi{{ $managedUser->exists ? ' (opsional)' : '' }}
+                    </label>
+                    <div class="relative">
+                        <input id="password_confirmation" type="password" name="password_confirmation"
+                            {{ $managedUser->exists ? '' : 'required' }}
+                            class="w-full px-4 py-2 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <button type="button"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 border-0 rounded-md bg-transparent text-slate-400 flex items-center justify-center hover:bg-slate-50 hover:text-slate-600 cursor-pointer transition-colors"
+                            data-toggle-password="password_confirmation" aria-label="Tampilkan kata sandi"
+                            aria-pressed="false" title="Tampilkan kata sandi">
+                            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"
+                                    stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                                <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
 

@@ -11,7 +11,7 @@ class UpdateUserRequest extends StoreUserRequest
     {
         /** @var User $managedUser */
         $managedUser = $this->route('user');
-        $rules = $this->accountRules(['nullable', 'string', 'min:12', 'confirmed']);
+        $rules = $this->accountRules(['nullable', 'string', 'min:8', 'confirmed']);
         $rules['email'] = ['required', 'string', 'email', 'max:255', 'lowercase', Rule::unique('users')->ignore($managedUser->id)];
 
         return $rules;

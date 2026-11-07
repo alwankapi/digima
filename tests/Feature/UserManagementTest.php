@@ -32,7 +32,7 @@ class UserManagementTest extends TestCase
             'password_confirmation' => 'kata-sandi-rahasia',
             'role' => UserRole::AdminSocialMedia->value,
             'is_active' => true,
-            'campuses' => [$campus->id],
+            'campus' => $campus->id,
         ])->assertRedirect(route('users.index'));
 
         $user = User::where('email', 'dina@example.test')->sole();
@@ -48,7 +48,7 @@ class UserManagementTest extends TestCase
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
         $editor = User::factory()->create(['role' => UserRole::Editor]);
 
-        $this->actingAs($admin)->post(route('users.store'), ['name' => 'Tanpa Kampus', 'email' => 'tanpa@example.test', 'password' => 'kata-sandi-rahasia', 'password_confirmation' => 'kata-sandi-rahasia', 'role' => UserRole::AdminSocialMedia->value, 'is_active' => true])->assertSessionHasErrors('campuses');
+        $this->actingAs($admin)->post(route('users.store'), ['name' => 'Tanpa Kampus', 'email' => 'tanpa@example.test', 'password' => 'kata-sandi-rahasia', 'password_confirmation' => 'kata-sandi-rahasia', 'role' => UserRole::AdminSocialMedia->value, 'is_active' => true])->assertSessionHasErrors('campus');
         $this->actingAs($editor)->get(route('users.index'))->assertForbidden();
         $this->actingAs($editor)->get(route('users.create'))->assertForbidden();
     }

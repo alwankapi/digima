@@ -15,7 +15,7 @@ class StoreUserRequest extends FormRequest
 
     public function rules(): array
     {
-        return $this->accountRules(['required', 'string', 'min:12', 'confirmed']);
+        return $this->accountRules(['required', 'string', 'min:8', 'confirmed']);
     }
 
     protected function accountRules(array $passwordRules): array
@@ -26,8 +26,7 @@ class StoreUserRequest extends FormRequest
             'password' => $passwordRules,
             'role' => ['required', Rule::enum(UserRole::class)],
             'is_active' => ['required', 'boolean'],
-            'campuses' => ['nullable', 'array', 'required_if:role,'.UserRole::AdminSocialMedia->value],
-            'campuses.*' => ['integer', Rule::exists('campuses', 'id')],
+            'campus' => ['nullable', 'integer', 'required_if:role,'.UserRole::AdminSocialMedia->value, Rule::exists('campuses', 'id')],
             'affiliation' => ['nullable', 'string', Rule::in(['Rankpillar']), 'prohibited_unless:role,'.UserRole::ContentPlanner->value.','.UserRole::Editor->value],
         ];
     }
@@ -42,6 +41,6 @@ class StoreUserRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['campuses.required_if' => 'Pilih minimal satu kampus untuk Admin Social Media.', 'password.min' => 'Kata sandi minimal 12 karakter.', 'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.', 'affiliation.prohibited_unless' => 'Afiliasi hanya tersedia untuk Content Planner atau Editor.'];
+        return ['campus.required_if' => 'Pilih kampus untuk Admin Social Media.', 'password.min' => 'Kata sandi minimal 8 karakter.', 'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.', 'affiliation.prohibited_unless' => 'Afiliasi hanya tersedia untuk Content Planner atau Editor.'];
     }
 }
