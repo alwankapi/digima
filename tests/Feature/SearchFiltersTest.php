@@ -74,7 +74,13 @@ class SearchFiltersTest extends TestCase
         $response = $this->actingAs($user)->get(route($route, ['search' => $search]));
 
         $response->assertOk()->assertViewHas('contents', fn ($contents) => $contents->pluck('id')->all() === ($search === 'absent' ? [] : [$match->id]));
-        $response->assertSee('data-auto-filter', false)->assertDontSee('Terapkan Filter');
+        if ($route === 'content-planning.index') {
+            $response->assertDontSee('data-auto-filter', false)
+                ->assertSee('type="submit" data-filter-done', false);
+        } else {
+            $response->assertSee('data-auto-filter', false);
+        }
+        $response->assertDontSee('Terapkan Filter');
     }
 
     public function test_user_search_matches_partial_name_and_email_without_case_sensitivity(): void

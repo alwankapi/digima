@@ -25,9 +25,7 @@
                     </div>
                     
                     {{-- Comment text --}}
-                    <p class="text-[11px] text-slate-700 leading-relaxed whitespace-pre-wrap break-words mb-1.5">
-                        {{ $review->properties['comment'] ?? 'Tidak ada komentar tersimpan untuk keputusan ini.' }}
-                    </p>
+                    <p class="mb-2 text-xs leading-relaxed text-slate-700 whitespace-pre-line [overflow-wrap:anywhere]">{{ $review->properties['comment'] ?? 'Tidak ada komentar tersimpan untuk keputusan ini.' }}</p>
                     
                     {{-- Timestamp video if exists --}}
                     @if ($review->properties['timestamp'] ?? null)

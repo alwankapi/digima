@@ -28,7 +28,50 @@ class ContentPlanningController extends Controller
 {
     public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'period' => ['nullable', 'in:weekly,monthly,yearly,custom'],
+            'start_date' => ['exclude_unless:period,custom', 'required', 'date_format:Y-m-d'],
+            'end_date' => ['exclude_unless:period,custom', 'required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'campus' => ['nullable', 'integer', 'min:1'],
+            'pillar' => ['nullable', 'integer', 'min:1'],
+            'type' => ['nullable', 'integer', 'min:1'],
+            'section' => ['nullable', 'in:DIGIMA,Task Force,Marcom,none'],
+            'platform' => ['nullable', 'integer', 'min:1'],
+            'status' => ['nullable', 'in:'.implode(',', array_column(ContentStatus::cases(), 'value'))],
+            'editor' => ['nullable', 'integer', 'min:1'],
+            'priority' => ['nullable', 'boolean'],
+        ]);
         $query = Content::query()->with(['campus', 'pillar', 'type', 'planner', 'editor', 'platforms'])->where('planner_id', $request->user()->id)->latest();
+        $period = $filters['period'] ?? null;
+        $range = match ($period) {
+            'weekly' => [today()->startOfWeek(), today()->endOfWeek()],
+            'monthly' => [today()->startOfMonth(), today()->endOfMonth()],
+            'yearly' => [today()->startOfYear(), today()->endOfYear()],
+            'custom' => [$filters['start_date'], $filters['end_date']],
+            default => null,
+        };
+        if ($range !== null) {
+            $query->whereDate('draft_date', '>=', $range[0])->whereDate('draft_date', '<=', $range[1]);
+        }
+        if ($section = $filters['section'] ?? null) {
+            $section === 'none' ? $query->whereNull('section') : $query->where('section', $section);
+        }
+        if ($platform = $filters['platform'] ?? null) {
+            $query->whereHas('platforms', fn ($platforms) => $platforms->whereKey($platform));
+        }
+        if ($editor = $filters['editor'] ?? null) {
+            $query->where('editor_id', $editor);
+        }
+        if (isset($filters['priority'])) {
+            $query->where('is_priority', (bool) $filters['priority']);
+        }
+        $overdueQuery = Content::query()->where('planner_id', $request->user()->id)
+            ->where('production_deadline', '<', today())
+            ->whereNotIn('status', [ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled]);
+        $overdueCount = (clone $overdueQuery)->count();
+        if ($request->string('scope')->toString() === 'overdue') {
+            $query->whereIn('id', $overdueQuery->select('id'));
+        }
         $search = trim($request->string('search')->toString());
         if ($search !== '') {
             $query->whereLike('title', "%{$search}%");
@@ -46,7 +89,7 @@ class ContentPlanningController extends Controller
             $query->where('status', $status);
         }
 
-        return view('content-planning.index', ['title' => 'Content Planning', 'page' => 'content-planning', 'contents' => $query->paginate(12)->withQueryString(), 'campuses' => Campus::orderBy('code')->get(), 'pillars' => ContentPillar::orderBy('name')->get(), 'types' => ContentType::orderBy('name')->get(), 'counts' => Content::query()->where('planner_id', $request->user()->id)->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status')]);
+        return view('content-planning.index', ['title' => 'Content Planning', 'page' => 'content-planning', 'overdueCount' => $overdueCount, 'platforms' => Platform::orderBy('name')->get(), 'editors' => User::where('role', UserRole::Editor)->orderBy('name')->get(), 'contents' => $query->paginate(12)->withQueryString(), 'campuses' => Campus::orderBy('code')->get(), 'pillars' => ContentPillar::orderBy('name')->get(), 'types' => ContentType::orderBy('name')->get(), 'counts' => Content::query()->where('planner_id', $request->user()->id)->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status')]);
     }
 
     public function create(): View

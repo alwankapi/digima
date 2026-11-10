@@ -17,27 +17,20 @@
                     <p class="text-xs text-slate-500 mt-1">Minta Revisi wajib memiliki komentar; Approve boleh tanpa
                         komentar. Foto/poster: sebutkan bagian seperti judul bagian atas atau logo kanan bawah.</p>
                 </div>
-                <div class="space-y-2 mb-6">
-                    <label for="review_timestamp" class="block text-sm font-semibold text-slate-700">Timestamp Video
-                        (opsional)</label>
-                    <input id="review_timestamp" name="review_timestamp" type="time"
-                        value="{{ old('review_timestamp') }}" placeholder="01:25 atau 00:01:25" maxlength="8"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <p class="text-xs text-slate-500 mt-1">Timestamp sebagai rujukan komentar, bukan seek otomatis
-                        player.</p>
-                    @error('review_timestamp')
-                        <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
-                    @enderror
-                </div>
                 @error('decision')
                     <span class="text-sm text-red-600 mb-4 block">{{ $message }}</span>
                 @enderror
-                <div class="flex items-center justify-end gap-3">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                     <button type="submit" name="decision" value="revise"
-                        class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors">Minta
-                        Revisi</button>
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2 border border-orange-300 rounded-lg text-orange-800 font-semibold hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 transition-colors">
+                        <x-icon name="revision" class="w-5 h-5 shrink-0" />
+                        <span>Minta Revisi</span>
+                    </button>
                     <button type="submit" name="decision" value="approve"
-                        class="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">Approve</button>
+                        class="inline-flex items-center justify-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-colors">
+                        <x-icon name="check" class="w-5 h-5 shrink-0" />
+                        <span>Approve</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -48,7 +41,7 @@
             <h2 class="text-lg font-bold text-slate-900">Menunggu Hasil Revisi</h2>
         </div>
         <div class="p-6">
-            <p class="text-sm text-slate-600">Revisi sudah diminta. Komentar, timestamp, dan tombol keputusan tersedia
+            <p class="text-sm text-slate-600">Revisi sudah diminta. Komentar dan tombol keputusan tersedia
                 kembali setelah Editor mengirim hasil revisi melalui Kirim untuk Review.</p>
         </div>
     </section>

@@ -13,6 +13,7 @@ use App\Models\Talent;
 use App\Models\User;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -24,6 +25,117 @@ class ContentPlanningTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+    }
+
+    public function test_overdue_card_counts_and_filters_only_planners_active_past_due_content(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 10)->setTime(12, 0));
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $overdue = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::Revision, 'production_deadline' => today()->subDay()]);
+        Content::factory()->create(['production_deadline' => today()->subDay()]);
+        Content::factory()->create(['planner_id' => $planner->id, 'production_deadline' => today()]);
+        Content::factory()->create(['planner_id' => $planner->id, 'production_deadline' => today()->addDay()]);
+        foreach ([ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled] as $status) {
+            Content::factory()->create(['planner_id' => $planner->id, 'status' => $status, 'production_deadline' => today()->subDay()]);
+        }
+
+        $this->actingAs($planner)->get(route('content-planning.index'))
+            ->assertOk()->assertViewHas('overdueCount', 1)
+            ->assertSee(route('content-planning.index', ['scope' => 'overdue']), false)
+            ->assertDontSee('href="'.route('content-planning.index', ['status' => 'revision']).'"', false);
+        $this->get(route('content-planning.index', ['scope' => 'overdue']))
+            ->assertOk()->assertViewHas('overdueCount', 1)
+            ->assertViewHas('contents', fn ($contents) => $contents->pluck('id')->all() === [$overdue->id]);
+    }
+
+    #[DataProvider('draftPeriods')]
+    public function test_period_filters_use_draft_dates_and_include_range_boundaries(string $period, string $start, string $end): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 10)->setTime(12, 0));
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $first = Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => $start, 'production_deadline' => '2027-01-01']);
+        $last = Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => $end]);
+        Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => Carbon::parse($start)->subDay()]);
+        Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => Carbon::parse($end)->addDay()]);
+        Content::factory()->create(['draft_date' => $start]);
+        $filters = ['period' => $period];
+        if ($period === 'custom') {
+            $filters += ['start_date' => $start, 'end_date' => $end];
+        }
+
+        $this->actingAs($planner)->get(route('content-planning.index', $filters))
+            ->assertOk()->assertViewHas('contents', fn ($contents) => $contents->pluck('id')->sort()->values()->all() === [$first->id, $last->id]);
+    }
+
+    public static function draftPeriods(): array
+    {
+        return [
+            'week' => ['weekly', '2026-11-09', '2026-11-15'],
+            'month' => ['monthly', '2026-11-01', '2026-11-30'],
+            'year' => ['yearly', '2026-01-01', '2026-12-31'],
+            'custom' => ['custom', '2026-09-05', '2026-09-08'],
+        ];
+    }
+
+    public function test_filters_combine_and_each_excludes_nonmatching_content(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $editor = User::factory()->create(['role' => UserRole::Editor]);
+        $platform = Platform::factory()->create();
+        $match = Content::factory()->create(['planner_id' => $planner->id, 'editor_id' => $editor->id, 'is_priority' => true]);
+        $match->platforms()->attach($platform);
+        $filters = ['campus' => $match->campus_id, 'pillar' => $match->content_pillar_id, 'type' => $match->content_type_id, 'section' => 'DIGIMA', 'platform' => $platform->id, 'status' => 'to-do', 'editor' => $editor->id, 'priority' => '1'];
+        $attributes = $match->only(['planner_id', 'campus_id', 'content_pillar_id', 'content_type_id', 'section', 'status', 'editor_id', 'is_priority']);
+        foreach ([
+            ['campus_id' => Campus::factory()->create()->id],
+            ['content_pillar_id' => ContentPillar::factory()->create()->id],
+            ['content_type_id' => ContentType::factory()->create()->id],
+            ['section' => 'Marcom'], ['status' => ContentStatus::Filmed],
+            ['editor_id' => null], ['is_priority' => false],
+            ['planner_id' => User::factory()->create()->id],
+        ] as $difference) {
+            Content::factory()->create(array_replace($attributes, $difference))->platforms()->attach($platform);
+        }
+        Content::factory()->create($attributes);
+
+        $this->actingAs($planner)->get(route('content-planning.index', $filters))
+            ->assertOk()->assertViewHas('contents', fn ($contents) => $contents->pluck('id')->all() === [$match->id])
+            ->assertSeeInOrder(['Periode (Tanggal Draft)', 'Kampus', 'Bagian', 'Content Pillar', 'Jenis Konten', 'Platform', 'Status', 'Editor', 'Priority']);
+    }
+
+    public function test_non_priority_and_no_section_filters_include_matching_content(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $match = Content::factory()->create(['planner_id' => $planner->id, 'section' => null, 'is_priority' => false]);
+        Content::factory()->create(['planner_id' => $planner->id, 'section' => null, 'is_priority' => true]);
+        Content::factory()->create(['planner_id' => $planner->id, 'section' => 'DIGIMA', 'is_priority' => false]);
+
+        $this->actingAs($planner)->get(route('content-planning.index', ['section' => 'none', 'priority' => '0']))
+            ->assertOk()->assertViewHas('contents', fn ($contents) => $contents->pluck('id')->all() === [$match->id]);
+    }
+
+    #[DataProvider('invalidPlanningFilters')]
+    public function test_invalid_filters_return_validation_errors(array $filters, string $field): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+
+        $this->actingAs($planner)->getJson(route('content-planning.index', $filters))
+            ->assertUnprocessable()->assertJsonValidationErrors($field);
+    }
+
+    public static function invalidPlanningFilters(): array
+    {
+        return [
+            'period' => [['period' => 'daily'], 'period'],
+            'missing start' => [['period' => 'custom', 'end_date' => '2026-11-10'], 'start_date'],
+            'missing end' => [['period' => 'custom', 'start_date' => '2026-11-10'], 'end_date'],
+            'invalid date' => [['period' => 'custom', 'start_date' => '2026-02-30', 'end_date' => '2026-11-10'], 'start_date'],
+            'reversed dates' => [['period' => 'custom', 'start_date' => '2026-11-10', 'end_date' => '2026-11-09'], 'end_date'],
+            'section' => [['section' => 'invalid'], 'section'],
+            'platform' => [['platform' => 'invalid'], 'platform'],
+            'editor' => [['editor' => '-1'], 'editor'],
+            'priority' => [['priority' => 'invalid'], 'priority'],
+        ];
     }
 
     #[DataProvider('contentOrigins')]

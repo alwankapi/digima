@@ -2,18 +2,23 @@
 @section('description', 'Kelola perencanaan konten, penugasan Editor, prioritas syuting, dan progres produksi.')
 @section('content')
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
-        <a class="block bg-white border {{ request('status') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
+        <a class="block bg-white border {{ request('status') || request('scope') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
             href="{{ route('content-planning.index') }}">
             <div class="text-sm font-medium text-slate-600 mb-1">Total Konten</div>
             <div class="text-3xl font-bold text-blue-600">{{ $counts->sum() }}</div>
         </a>
-        @foreach ([\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress, \App\ContentStatus::ForReview, \App\ContentStatus::Revision] as $status)
+        @foreach ([\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress, \App\ContentStatus::ForReview] as $status)
             <a class="block bg-white border {{ request('status') === $status->value ? 'border-blue-500' : 'border-gray-200' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
                 href="{{ route('content-planning.index', ['status' => $status->value]) }}">
                 <div class="mb-2"><x-status-badge :status="$status" /></div>
                 <div class="text-3xl font-bold text-slate-900">{{ $counts[$status->value] ?? 0 }}</div>
             </a>
         @endforeach
+        <a class="block bg-white border {{ request('scope') === 'overdue' ? 'border-blue-500' : 'border-gray-200' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
+            href="{{ route('content-planning.index', ['scope' => 'overdue']) }}">
+            <div class="mb-2"><span class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">Overdue</span></div>
+            <div class="text-3xl font-bold text-slate-900">{{ $overdueCount }}</div>
+        </a>
     </div>
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
         <div class="flex flex-wrap items-center justify-between px-6 py-4 border-b border-gray-200">
@@ -29,7 +34,10 @@
             </div>
         </div>
         <div class="p-6">
-            <form method="GET" data-auto-filter data-filter-popover class="mb-6">
+            <form method="GET" data-filter-popover class="mb-6">
+                @if (request('scope') === 'overdue')
+                    <input type="hidden" name="scope" value="overdue" data-filter-label="KPI">
+                @endif
                 <div class="flex items-center gap-3">
                     <input name="search" value="{{ request('search') }}" placeholder="Cari tema konten..."
                         aria-label="Cari tema konten"
@@ -45,8 +53,28 @@
                             <span data-filter-count hidden class="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs leading-5 text-white"></span>
                         </button>
                         <div id="content-filter-panel" data-filter-panel hidden role="region" aria-label="Filter konten"
-                            class="absolute right-0 top-full z-30 mt-2 w-[340px] max-w-[calc(100vw-4rem)] rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
-                            <div class="grid grid-cols-2 gap-3">
+                            class="absolute right-0 top-full z-30 mt-2 w-[600px] max-w-[calc(100vw-4rem)] rounded-xl border border-blue-500 bg-white p-4 shadow-lg">
+                            <div class="grid max-h-[60vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3">
+                                <label for="filter-period" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Periode (Tanggal Draft)</span>
+                                    <select data-filter-label="Periode" id="filter-period" name="period" class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        <option value="">Semua periode</option>
+                                        <option value="weekly" @selected(request('period') === 'weekly')>Mingguan</option>
+                                        <option value="monthly" @selected(request('period') === 'monthly')>Bulanan</option>
+                                        <option value="yearly" @selected(request('period') === 'yearly')>Tahunan</option>
+                                        <option value="custom" @selected(request('period') === 'custom')>Custom</option>
+                                    </select>
+                                </label>
+                                <div data-custom-period class="order-last col-span-full grid grid-cols-2 gap-3" @if(request('period') !== 'custom') hidden @endif>
+                                    <label for="filter-start-date" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                        <span>Tanggal Awal</span>
+                                        <input type="date" data-filter-label="Tanggal Awal" id="filter-start-date" name="start_date" value="{{ request('start_date') }}" @disabled(request('period') !== 'custom') class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                    </label>
+                                    <label for="filter-end-date" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                        <span>Tanggal Akhir</span>
+                                        <input type="date" data-filter-label="Tanggal Akhir" id="filter-end-date" name="end_date" value="{{ request('end_date') }}" @disabled(request('period') !== 'custom') class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                    </label>
+                                </div>
                                 <label for="filter-campus" class="grid gap-1.5 text-sm font-medium text-slate-700">
                                     <span>Kampus</span>
                                     <select data-filter-label="Kampus" id="filter-campus" name="campus"
@@ -55,6 +83,16 @@
                                         @foreach ($campuses as $campus)
                                             <option value="{{ $campus->id }}" @selected(request('campus') == $campus->id)>{{ $campus->code }}</option>
                                         @endforeach
+                                    </select>
+                                </label>
+                                <label for="filter-section" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Bagian</span>
+                                    <select data-filter-label="Bagian" id="filter-section" name="section" class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        <option value="">Semua bagian</option>
+                                        @foreach (['DIGIMA', 'Task Force', 'Marcom'] as $section)
+                                            <option value="{{ $section }}" @selected(request('section') === $section)>{{ $section }}</option>
+                                        @endforeach
+                                        <option value="none" @selected(request('section') === 'none')>Tanpa bagian</option>
                                     </select>
                                 </label>
                                 <label for="filter-pillar" class="grid gap-1.5 text-sm font-medium text-slate-700">
@@ -77,16 +115,16 @@
                                         @endforeach
                                     </select>
                                 </label>
-                                <label for="filter-scope" class="grid gap-1.5 text-sm font-medium text-slate-700">
-                                    <span>Deadline</span>
-                                    <select data-filter-label="Deadline" id="filter-scope" name="scope" aria-label="Filter deadline produksi"
-                                        class="w-full min-w-0 text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                        <option value="">Semua deadline</option>
-                                        <option value="due-soon" @selected(request('scope') === 'due-soon')>Deadline Mendekat</option>
-                                        <option value="overdue" @selected(request('scope') === 'overdue')>Overdue</option>
+                                <label for="filter-platform" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Platform</span>
+                                    <select data-filter-label="Platform" id="filter-platform" name="platform" class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        <option value="">Semua platform</option>
+                                        @foreach ($platforms as $platform)
+                                            <option value="{{ $platform->id }}" @selected(request('platform') == $platform->id)>{{ $platform->name }}</option>
+                                        @endforeach
                                     </select>
                                 </label>
-                                <label for="filter-status" class="col-span-2 grid gap-1.5 text-sm font-medium text-slate-700">
+                                <label for="filter-status" class="grid gap-1.5 text-sm font-medium text-slate-700">
                                     <span>Status</span>
                                     <select data-filter-label="Status" id="filter-status" name="status"
                                         class="w-full min-w-0 text-sm px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
@@ -96,10 +134,27 @@
                                         @endforeach
                                     </select>
                                 </label>
+                                <label for="filter-editor" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Editor</span>
+                                    <select data-filter-label="Editor" id="filter-editor" name="editor" class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        <option value="">Semua editor</option>
+                                        @foreach ($editors as $editor)
+                                            <option value="{{ $editor->id }}" @selected(request('editor') == $editor->id)>{{ $editor->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label for="filter-priority" class="grid gap-1.5 text-sm font-medium text-slate-700">
+                                    <span>Priority</span>
+                                    <select data-filter-label="Priority" id="filter-priority" name="priority" class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        <option value="">Semua priority</option>
+                                        <option value="1" @selected(request('priority') === '1')>Prioritas</option>
+                                        <option value="0" @selected(request('priority') === '0')>Non-prioritas</option>
+                                    </select>
+                                </label>
                             </div>
                             <div class="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
                                 <button type="button" data-filter-reset class="rounded-lg px-2 py-2 text-sm font-medium text-slate-500 hover:text-slate-900">Reset</button>
-                                <button type="button" data-filter-done class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500">Selesai</button>
+                                <button type="submit" data-filter-done class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500">Selesai</button>
                             </div>
                         </div>
                     </div>

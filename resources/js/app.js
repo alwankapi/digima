@@ -13,10 +13,19 @@ document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
     };
     const clearFilters = () => {
         fields.forEach(field => { field.value = ''; });
-        filterForm.requestSubmit();
+        renderFilters();
     };
     const renderFilters = () => {
-        const activeFields = fields.filter(field => field.value !== '');
+        const customPeriod = filterForm.querySelector('[data-custom-period]');
+        if (customPeriod) {
+            const isCustom = filterForm.elements.period.value === 'custom';
+            customPeriod.hidden = !isCustom;
+            customPeriod.querySelectorAll('input').forEach(input => {
+                input.disabled = !isCustom;
+                input.required = isCustom;
+            });
+        }
+        const activeFields = fields.filter(field => !field.disabled && field.value !== '');
         badge.textContent = String(activeFields.length);
         badge.hidden = activeFields.length === 0;
         chips.hidden = activeFields.length === 0;
@@ -25,12 +34,16 @@ document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.className = 'inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100';
-            const label = `${field.dataset.filterLabel}: ${field.selectedOptions[0].textContent}`;
+            const label = `${field.dataset.filterLabel}: ${field.selectedOptions ? field.selectedOptions[0].textContent : field.value}`;
             chip.textContent = `${label} ×`;
             chip.setAttribute('aria-label', `Hapus filter ${label}`);
             chip.addEventListener('click', () => {
                 field.value = '';
-                filterForm.requestSubmit();
+                if (field.name === 'start_date' || field.name === 'end_date') {
+                    filterForm.elements.period.value = '';
+                }
+                renderFilters();
+                setOpen(true);
             });
             chips.append(chip);
         });
@@ -39,12 +52,15 @@ document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
             clear.type = 'button';
             clear.className = 'rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-900';
             clear.textContent = 'Hapus semua';
-            clear.addEventListener('click', clearFilters);
+            clear.addEventListener('click', () => {
+                clearFilters();
+                setOpen(false);
+                filterForm.requestSubmit();
+            });
             chips.append(clear);
         }
     };
     toggle.addEventListener('click', () => setOpen(panel.hidden));
-    filterForm.querySelector('[data-filter-done]').addEventListener('click', () => setOpen(false, true));
     filterForm.querySelector('[data-filter-reset]').addEventListener('click', clearFilters);
     document.addEventListener('click', event => {
         if (!container.contains(event.target)) setOpen(false);
@@ -65,17 +81,38 @@ document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
 /* ==========================================================================
    Auto filter form
    ========================================================================== */
-document.querySelectorAll('form[data-auto-filter]').forEach(filterForm => {
+document.querySelectorAll('form[data-auto-filter], form[data-filter-popover]').forEach(filterForm => {
     let timer;
 
     const submitFilters = () => {
         clearTimeout(timer);
+        if (filterForm.matches('[data-filter-popover]')) {
+            const url = new URL(window.location.href);
+            const search = filterForm.elements.search.value;
+            if (search) {
+                url.searchParams.set('search', search);
+            } else {
+                url.searchParams.delete('search');
+            }
+            url.searchParams.delete('page');
+            window.location.assign(url.href);
+            return;
+        }
+        const customPeriod = filterForm.querySelector('[data-custom-period]');
+        if (customPeriod) {
+            const isCustom = filterForm.elements.period.value === 'custom';
+            const dates = [...customPeriod.querySelectorAll('input')];
+            dates.forEach(input => { input.disabled = !isCustom; });
+            if (isCustom && dates.some(input => !input.value)) return;
+        }
         filterForm.requestSubmit();
     };
 
-    filterForm
-        .querySelectorAll('select, input[type="date"]')
-        .forEach(input => input.addEventListener('change', submitFilters));
+    if (filterForm.matches('[data-auto-filter]')) {
+        filterForm
+            .querySelectorAll('select, input[type="date"]')
+            .forEach(input => input.addEventListener('change', submitFilters));
+    }
 
     filterForm.querySelectorAll('input[name="search"]').forEach(input => {
         input.addEventListener('input', event => {
