@@ -38,6 +38,10 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             'page' => 'asset-library',
         ])->name('asset-library.index');
         Route::get('/content-planning', [ContentPlanningController::class, 'index'])->name('content-planning.index');
+        Route::get('/content-planning/export/excel', [ContentPlanningController::class, 'exportExcel'])->name('content-planning.export.excel');
+        Route::get('/content-planning/export/pdf', [ContentPlanningController::class, 'exportPdf'])->name('content-planning.export.pdf');
+        Route::post('/content-planning/import', [ContentPlanningController::class, 'importExcel'])->name('content-planning.import');
+        Route::get('/content-planning/template', [ContentPlanningController::class, 'downloadTemplate'])->name('content-planning.template');
         Route::get('/content-planning/create', [ContentPlanningController::class, 'create'])->name('content-planning.create');
         Route::post('/content-planning', [ContentPlanningController::class, 'store'])->name('content-planning.store');
         Route::post('/content-planning/{content}/filmed', [ContentPlanningController::class, 'filmed'])->name('content-planning.filmed');

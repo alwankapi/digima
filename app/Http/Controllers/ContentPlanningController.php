@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\ContentStatus;
+use App\Exports\ContentExport;
+use App\Exports\ContentTemplateExport;
 use App\Http\Requests\ReviewContentRequest;
 use App\Http\Requests\StoreContentRequest;
 use App\Http\Requests\UpdateContentRequest;
+use App\Imports\ContentImport;
 use App\Models\ActivityLog;
 use App\Models\Campus;
 use App\Models\Content;
@@ -19,10 +22,15 @@ use App\Notifications\ContentRevisionRequested;
 use App\Notifications\EditorAssigned;
 use App\PublicationSchedule;
 use App\UserRole;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ContentPlanningController extends Controller
 {
@@ -90,6 +98,74 @@ class ContentPlanningController extends Controller
         }
 
         return view('content-planning.index', ['title' => 'Content Planning', 'page' => 'content-planning', 'overdueCount' => $overdueCount, 'platforms' => Platform::orderBy('name')->get(), 'editors' => User::where('role', UserRole::Editor)->orderBy('name')->get(), 'contents' => $query->paginate(12)->withQueryString(), 'campuses' => Campus::orderBy('code')->get(), 'pillars' => ContentPillar::orderBy('name')->get(), 'types' => ContentType::orderBy('name')->get(), 'counts' => Content::query()->where('planner_id', $request->user()->id)->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status')]);
+    }
+
+    public function exportExcel(Request $request): BinaryFileResponse
+    {
+        $query = $this->buildQuery($request);
+
+        return Excel::download(new ContentExport($query), 'content-planning-'.now()->format('Y-m-d-His').'.xlsx');
+    }
+
+    public function exportPdf(Request $request): Response
+    {
+        $query = $this->buildQuery($request);
+        $contents = $query->get();
+
+        $pdf = Pdf::loadView('content-planning.pdf', [
+            'contents' => $contents,
+            'filters' => $this->getFilterLabels($request),
+            'exported_at' => now(),
+        ]);
+
+        $pdf->setPaper('a4', 'landscape');
+
+        return $pdf->download('content-planning-'.now()->format('Y-m-d-His').'.pdf');
+    }
+
+    public function importExcel(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls|max:2048',
+        ], [
+            'file.required' => 'File Excel wajib dipilih',
+            'file.mimes' => 'File harus berformat Excel (.xlsx atau .xls)',
+            'file.max' => 'Ukuran file maksimal 2MB',
+        ]);
+
+        try {
+            $import = new ContentImport($request->user());
+            Excel::import($import, $request->file('file'));
+
+            $successCount = $import->getSuccessCount();
+            $errors = $import->getErrors();
+
+            if ($successCount > 0 && empty($errors)) {
+                return redirect()->route('content-planning.index')
+                    ->with('success', "Berhasil mengimpor {$successCount} konten");
+            }
+
+            if ($successCount > 0 && ! empty($errors)) {
+                $errorMessage = "Berhasil mengimpor {$successCount} konten. ".count($errors).' baris gagal: '.implode('; ', array_slice($errors, 0, 3));
+                if (count($errors) > 3) {
+                    $errorMessage .= '... dan '.(count($errors) - 3).' error lainnya';
+                }
+
+                return redirect()->route('content-planning.index')
+                    ->with('warning', $errorMessage);
+            }
+
+            return redirect()->route('content-planning.index')
+                ->with('error', 'Gagal mengimpor data: '.implode('; ', array_slice($errors, 0, 3)));
+        } catch (\Exception $e) {
+            return redirect()->route('content-planning.index')
+                ->with('error', 'Gagal mengimpor file: '.$e->getMessage());
+        }
+    }
+
+    public function downloadTemplate(): BinaryFileResponse
+    {
+        return Excel::download(new ContentTemplateExport, 'template-content-planning.xlsx');
     }
 
     public function create(): View
@@ -491,5 +567,82 @@ class ContentPlanningController extends Controller
     private function log(Request $request, string $action, Content $content): void
     {
         ActivityLog::create(['actor_id' => $request->user()->id, 'action' => $action, 'subject_type' => 'content', 'subject_id' => $content->id, 'properties' => ['content_code' => $content->content_code]]);
+    }
+
+    private function buildQuery(Request $request): Builder
+    {
+        $query = Content::query()->with(['campus', 'pillar', 'type', 'planner', 'editor', 'platforms'])->where('planner_id', $request->user()->id)->latest();
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
+            $query->whereLike('title', "%{$search}%");
+        }
+        if ($request->integer('campus') > 0) {
+            $query->where('campus_id', $request->integer('campus'));
+        }
+        if ($request->integer('pillar') > 0) {
+            $query->where('content_pillar_id', $request->integer('pillar'));
+        }
+        if ($request->integer('type') > 0) {
+            $query->where('content_type_id', $request->integer('type'));
+        }
+        if ($status = ContentStatus::tryFrom($request->string('status')->toString())) {
+            $query->where('status', $status);
+        }
+        if ($request->string('scope')->toString() === 'due-soon') {
+            $query->whereNotNull('production_deadline')
+                ->whereBetween('production_deadline', [now(), now()->addWeek()])
+                ->whereNotIn('status', [ContentStatus::Done, ContentStatus::Canceled]);
+        }
+        if ($request->string('scope')->toString() === 'overdue') {
+            $query->whereNotNull('production_deadline')
+                ->where('production_deadline', '<', now())
+                ->whereNotIn('status', [ContentStatus::Done, ContentStatus::Canceled, ContentStatus::Scheduled, ContentStatus::Uploaded]);
+        }
+
+        return $query;
+    }
+
+    private function getFilterLabels(Request $request): array
+    {
+        $labels = [];
+
+        if ($search = trim($request->string('search')->toString())) {
+            $labels[] = 'Pencarian: '.$search;
+        }
+
+        if ($campusId = $request->integer('campus')) {
+            $campus = Campus::find($campusId);
+            if ($campus) {
+                $labels[] = 'Kampus: '.$campus->code;
+            }
+        }
+
+        if ($pillarId = $request->integer('pillar')) {
+            $pillar = ContentPillar::find($pillarId);
+            if ($pillar) {
+                $labels[] = 'Content Pillar: '.$pillar->name;
+            }
+        }
+
+        if ($typeId = $request->integer('type')) {
+            $type = ContentType::find($typeId);
+            if ($type) {
+                $labels[] = 'Jenis Konten: '.$type->name;
+            }
+        }
+
+        if ($status = ContentStatus::tryFrom($request->string('status')->toString())) {
+            $labels[] = 'Status: '.$status->label();
+        }
+
+        if ($scope = $request->string('scope')->toString()) {
+            $labels[] = match ($scope) {
+                'due-soon' => 'Deadline Mendekat',
+                'overdue' => 'Overdue',
+                default => null,
+            };
+        }
+
+        return array_filter($labels);
     }
 }

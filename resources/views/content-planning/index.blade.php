@@ -26,7 +26,48 @@
                 <h2 class="text-lg font-bold text-slate-900">Daftar Konten</h2>
                 <p class="text-sm text-slate-500 mt-1">{{ $contents->total() }} konten sesuai kriteria saat ini.</p>
             </div>
-            <div>
+            <div class="flex items-center gap-2">
+                <button type="button" popovertarget="import-dialog" aria-label="Import data"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-slate-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    Import
+                </button>
+                <div class="relative">
+                    <button type="button" popovertarget="export-menu" aria-label="Export data"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-slate-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Export
+                    </button>
+                    <div id="export-menu" popover data-action-menu class="fixed m-0 w-48 rounded-xl border border-gray-200 bg-white p-1.5 text-sm shadow-lg">
+                        <a href="{{ route('content-planning.export.excel', request()->query()) }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-gray-50">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <line x1="16" y1="13" x2="8" y2="13" />
+                                <line x1="16" y1="17" x2="8" y2="17" />
+                                <polyline points="10 9 9 9 8 9" />
+                            </svg>
+                            Export Excel
+                        </a>
+                        <a href="{{ route('content-planning.export.pdf', request()->query()) }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-gray-50">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <line x1="16" y1="13" x2="8" y2="13" />
+                                <line x1="16" y1="17" x2="8" y2="17" />
+                            </svg>
+                            Export PDF
+                        </a>
+                    </div>
+                </div>
                 <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
                     href="{{ route('content-planning.create') }}">
                     <x-icon name="plus" /> Buat Konten
@@ -263,4 +304,6 @@
             </table>
         </div>
     </section>
+
+    @include('content-planning._import-dialog')
 @endsection

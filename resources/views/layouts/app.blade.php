@@ -83,8 +83,36 @@
             </header>
             <main id="main-content" class="{{ ($editorDashboard ?? false) ? 'p-3.5 min-[601px]:p-7' : 'p-4 md:p-7' }} pb-10 max-w-[1800px]">
                 @if (session('success'))
-                    <div class="bg-green-50 text-green-800 border border-green-200 rounded-lg px-4 py-3 mb-5"
-                        role="status">{{ session('success') }}</div>
+                    <div class="bg-green-50 text-green-800 border border-green-200 rounded-lg px-4 py-3 mb-5 flex items-start gap-3"
+                        role="status">
+                        <svg class="size-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+                @if (session('error'))
+                    <div class="bg-red-50 text-red-800 border border-red-200 rounded-lg px-4 py-3 mb-5 flex items-start gap-3"
+                        role="alert">
+                        <svg class="size-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                        </svg>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                @endif
+                @if (session('warning'))
+                    <div class="bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-4 py-3 mb-5 flex items-start gap-3"
+                        role="alert">
+                        <svg class="size-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        <span>{{ session('warning') }}</span>
+                    </div>
                 @endif
                 
                 @if ($errors->any())

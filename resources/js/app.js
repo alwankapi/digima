@@ -125,6 +125,16 @@ document.querySelectorAll('form[data-auto-filter], form[data-filter-popover]').f
 });
 
 /* ==========================================================================
+   Import dialog opener
+   ========================================================================== */
+document.querySelectorAll('[popovertarget="import-dialog"]').forEach(button => {
+    button.addEventListener('click', () => {
+        const dialog = document.getElementById('import-dialog');
+        dialog?.showModal();
+    });
+});
+
+/* ==========================================================================
    Action menu (popover)
    ========================================================================== */
 document.querySelectorAll('[data-action-menu]').forEach(actionMenu => {
