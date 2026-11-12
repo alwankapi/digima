@@ -20,10 +20,10 @@ class EditorDashboardQuery
     }
 
     /** @return array<string, mixed> */
-    public function get(User $user): array
+    public function get(User $user, array $filters = []): array
     {
         $today = CarbonImmutable::today('Asia/Jakarta');
-        $contents = $this->base($user)
+        $contents = DashboardFilters::apply($this->base($user), $filters)
             ->with(['campus', 'reviewHistory' => fn ($query) => $query->where('action', 'requested_revision')->with('actor')])->get();
         $records = $contents->map(function (Content $content) use ($today): array {
             $deadline = $content->production_deadline?->toDateString();

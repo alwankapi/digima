@@ -39,13 +39,15 @@
             </div>
             <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
                 <span class="rounded-lg bg-blue-50 p-2 text-blue-600"><x-icon name="publish-calendar" /></span>
-                <div><p class="text-xs text-slate-500">Seluruh periode · diperbarui hari ini</p><p class="text-sm font-semibold text-slate-900">{{ now()->translatedFormat('d F Y') }}</p></div>
+                <div><p class="text-xs text-slate-500">{{ ['monthly' => 'Bulanan', 'weekly' => 'Mingguan', 'yearly' => 'Tahunan', 'custom' => 'Custom'][$filters['period']] }} · tanggal draft</p><p class="text-sm font-semibold text-slate-900">{{ now()->translatedFormat('d F Y') }}</p></div>
             </div>
         </div>
 
+        @include('dashboard.planner-filters')
+
         <div class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
             @foreach ($dashboardData['plannerCounts'] as $label => $count)
-                <a href="{{ route('content-planning.index', $kpiFilters[$label]) }}" aria-label="{{ $label }}: {{ $count }} konten" class="block rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-600">
+                <a href="{{ route('content-planning.index', array_merge($filters, $kpiFilters[$label])) }}" aria-label="{{ $label }}: {{ $count }} konten" class="block rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-600">
                     @if (isset($kpiStatusLabels[$label]))
                         <span class="inline-flex rounded-lg bg-[var(--status-color)]/10 p-2 text-[var(--status-color)]" style="--status-color: {{ $statusColors[$kpiStatusLabels[$label]] }}"><x-icon name="content-planning" /></span>
                     @else
@@ -61,7 +63,7 @@
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <section class="min-w-0 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <h2 class="text-sm font-bold text-slate-900">Distribusi Status Konten</h2>
-                <p class="mt-1 text-xs text-slate-500">Jumlah konten menurut status workflow, seluruh periode.</p>
+                <p class="mt-1 text-xs text-slate-500">Jumlah konten menurut status workflow, sesuai filter dashboard.</p>
                 <div class="mt-5 space-y-3">
                     @foreach ($contentStatusChart['categories'] as $index => $status)
                         <div class="flex items-center gap-3 text-xs">

@@ -13,6 +13,7 @@ document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
     };
     const clearFilters = () => {
         fields.forEach(field => { field.value = ''; });
+        if (filterForm.hasAttribute('data-dashboard-filters')) filterForm.elements.period.value = 'monthly';
         renderFilters();
     };
     const renderFilters = () => {
@@ -24,6 +25,10 @@ document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
                 input.disabled = !isCustom;
                 input.required = isCustom;
             });
+        }
+        if (filterForm.hasAttribute('data-dashboard-filters')) {
+            filterForm.elements.end_date.min = filterForm.elements.start_date.value;
+            return;
         }
         const activeFields = fields.filter(field => !field.disabled && field.value !== '');
         badge.textContent = String(activeFields.length);
@@ -38,9 +43,9 @@ document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
             chip.textContent = `${label} ×`;
             chip.setAttribute('aria-label', `Hapus filter ${label}`);
             chip.addEventListener('click', () => {
-                field.value = '';
+                field.value = field.name === 'period' && filterForm.hasAttribute('data-dashboard-filters') ? 'monthly' : '';
                 if (field.name === 'start_date' || field.name === 'end_date') {
-                    filterForm.elements.period.value = '';
+                    filterForm.elements.period.value = filterForm.hasAttribute('data-dashboard-filters') ? 'monthly' : '';
                 }
                 renderFilters();
                 setOpen(true);
@@ -61,7 +66,7 @@ document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
         }
     };
     toggle.addEventListener('click', () => setOpen(panel.hidden));
-    filterForm.querySelector('[data-filter-reset]').addEventListener('click', clearFilters);
+    filterForm.querySelector('[data-filter-reset]')?.addEventListener('click', clearFilters);
     document.addEventListener('click', event => {
         if (!container.contains(event.target)) setOpen(false);
     });

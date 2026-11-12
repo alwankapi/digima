@@ -34,7 +34,7 @@ class EditorDashboardTest extends TestCase
         $this->actingAs($editor)->get('/editor/dashboard')->assertOk()
             ->assertSee('Tidak ada tugas yang ditugaskan kepada Anda')
             ->assertSee('Tidak ada deadline yang perlu ditindaklanjuti')
-            ->assertSee('Tidak ada tugas berstatus Revision')->assertDontSee('Filter Dashboard');
+            ->assertSee('Tidak ada tugas berstatus Revision')->assertSee('Filter Dashboard')->assertSee('Export PDF');
         $this->get('/workspace/editor/dashboard')->assertOk();
     }
 
@@ -53,7 +53,7 @@ class EditorDashboardTest extends TestCase
         $previousMonth = $factory->create(['draft_date' => '2026-09-30', 'production_deadline' => '2026-10-15']);
         $nextMonth = $factory->create(['draft_date' => '2026-11-01', 'production_deadline' => '2026-10-15']);
         Content::factory()->create(['title' => 'Tugas editor lain', 'draft_date' => '2026-10-15']);
-        $this->actingAs($editor)->get('/editor/dashboard')->assertOk()->assertDontSee('Tugas editor lain')->assertDontSee('period=')->assertSee('Seluruh periode · diperbarui hari ini')
+        $this->actingAs($editor)->get('/editor/dashboard?period=yearly')->assertOk()->assertDontSee('Tugas editor lain')->assertSee('period=yearly')->assertSee('Tahunan · tanggal draft')
             ->assertViewHas('dashboard', function (array $data) use ($late, $today, $edge, $previousMonth, $nextMonth, $completed): bool {
                 $this->assertSame(11, $data['total']);
                 $this->assertSame(1, $data['counts']['on-progress']);

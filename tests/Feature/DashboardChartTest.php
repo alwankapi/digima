@@ -118,7 +118,7 @@ class DashboardChartTest extends TestCase
         $this->actingAs($planner)->get(route('content-planner.dashboard'))
             ->assertOk()->assertViewIs('dashboard.content-planner')
             ->assertSee('Beban Kerja Editor')->assertSee('Tren Deadline Produksi')
-            ->assertDontSee('Filter Dashboard')->assertDontSee('Konten planner lain')
+            ->assertSee('Filter Dashboard')->assertDontSee('Konten planner lain')
             ->assertViewHas('dashboardData', function (array $data) use ($editor): bool {
                 $this->assertSame(7, $data['plannerCounts']['Total Konten']);
                 $this->assertSame(1, $data['plannerCounts']['Overdue']);
@@ -147,7 +147,7 @@ class DashboardChartTest extends TestCase
             'Deadline Mendekat' => ['scope' => 'due-soon'],
             'Overdue' => ['scope' => 'overdue'],
         ] as $label => $filters) {
-            $response->assertSee('href="'.route('content-planning.index', $filters).'" aria-label="'.$label.': 0 konten"', false);
+            $response->assertSee('href="'.e(route('content-planning.index', array_merge(['period' => 'monthly'], $filters))).'" aria-label="'.$label.': 0 konten"', false);
         }
     }
 

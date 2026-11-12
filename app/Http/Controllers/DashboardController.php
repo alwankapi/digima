@@ -3,22 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\ContentStatus;
+use App\DashboardFilters;
+use App\EditorDashboardQuery;
 use App\Models\ActivityLog;
 use App\Models\Content;
 use App\Models\ContentPillar;
 use App\Models\User;
 use App\UserRole;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    private array $plannerFilters = [];
+
     public function index(Request $request): View
     {
         $user = $request->user();
+        $this->plannerFilters = $user->role === UserRole::TaskForce ? [] : DashboardFilters::validate($request);
         $dashboardData = $this->getDashboardData($user);
         $recentActivities = $user->role === UserRole::AdminSocialMedia ? collect() : $this->getRecentActivities($user);
 
@@ -28,6 +35,8 @@ class DashboardController extends Controller
             UserRole::AdminSocialMedia => 'dashboard.admin-social-media',
             default => 'dashboard.index',
         }, [
+            'filters' => $this->plannerFilters,
+            ...($user->role === UserRole::TaskForce ? [] : DashboardFilters::options($user)),
             'title' => 'Dashboard',
             'page' => 'dashboard',
             'dashboardData' => $dashboardData,
@@ -43,10 +52,36 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function exportPdf(Request $request): Response
+    {
+        abort_if($request->user()->role === UserRole::TaskForce, 403);
+
+        $data = $this->index($request)->getData();
+        if ($request->user()->role !== UserRole::ContentPlanner) {
+            $data['reportTitle'] = $request->user()->role->label();
+            if ($request->user()->role === UserRole::Editor) {
+                $data = app(EditorDashboardController::class)->index($request, app(EditorDashboardQuery::class))->getData() + $data;
+            }
+
+            return Pdf::loadView('dashboard.role-pdf', $data)->setPaper('a4', 'landscape')
+                ->download($request->user()->role->value.'-'.now()->format('Y-m-d').'.pdf');
+        }
+        $data['plannerName'] = $request->user()->name;
+
+        return Pdf::loadView('dashboard.content-planner-pdf', $data)
+            ->setPaper('a4', 'landscape')
+            ->download('content-planner-'.now()->format('Y-m-d').'.pdf');
+    }
+
+    private function applyPlannerFilters(Builder $query): Builder
+    {
+        return DashboardFilters::apply($query, $this->plannerFilters);
+    }
+
     /** @return array{categories: list<string>, data: list<int>}|null */
     private function getContentChart(User $user): ?array
     {
-        $query = Content::query();
+        $query = $this->applyPlannerFilters(Content::query());
 
         if ($user->role === UserRole::ContentPlanner) {
             $query->where('planner_id', $user->id);
@@ -78,7 +113,7 @@ class DashboardController extends Controller
     /** @return array{categories: list<string>, data: list<int>}|null */
     private function getContentStatusChart(User $user): ?array
     {
-        $query = Content::query();
+        $query = $this->applyPlannerFilters(Content::query());
 
         if ($user->role === UserRole::ContentPlanner) {
             $query->where('planner_id', $user->id);
@@ -103,7 +138,7 @@ class DashboardController extends Controller
     /** @return array{categories: list<string>, data: list<int>}|null */
     private function getContentCampusChart(User $user): ?array
     {
-        $query = Content::query();
+        $query = $this->applyPlannerFilters(Content::query());
 
         if ($user->role === UserRole::ContentPlanner) {
             $query->where('planner_id', $user->id);
@@ -132,7 +167,7 @@ class DashboardController extends Controller
     /** @return array{categories: list<string>, data: list<int>}|null */
     private function getContentSectionChart(User $user): ?array
     {
-        $query = Content::query();
+        $query = $this->applyPlannerFilters(Content::query());
 
         if ($user->role === UserRole::ContentPlanner) {
             $query->where('planner_id', $user->id);
@@ -159,7 +194,7 @@ class DashboardController extends Controller
     /** @return array{categories: list<string>, data: list<int>}|null */
     private function getContentPillarChart(User $user): ?array
     {
-        $query = Content::query();
+        $query = $this->applyPlannerFilters(Content::query());
 
         if ($user->role === UserRole::ContentPlanner) {
             $query->where('planner_id', $user->id);
@@ -188,7 +223,7 @@ class DashboardController extends Controller
     /** @return array{categories: list<string>, scheduled: list<int>, uploaded: list<int>}|null */
     private function getPublicationChart(User $user): ?array
     {
-        $query = Content::query();
+        $query = $this->applyPlannerFilters(Content::query());
 
         if ($user->role === UserRole::ContentPlanner) {
             $query->where('planner_id', $user->id);
@@ -228,7 +263,7 @@ class DashboardController extends Controller
     /** Query dasar dengan pembatasan role yang sama seperti semua chart. */
     private function scopedContentQuery(User $user): ?Builder
     {
-        $query = Content::query();
+        $query = $this->applyPlannerFilters(Content::query());
 
         if ($user->role === UserRole::ContentPlanner) {
             $query->where('planner_id', $user->id);
@@ -248,6 +283,12 @@ class DashboardController extends Controller
             'key' => ['required', 'string', 'max:100'],
             'series' => ['nullable', 'in:scheduled,uploaded'],
         ]);
+
+        $request->validate(['filters' => ['sometimes', 'array']]);
+        if ($request->has('filters')) {
+            $filterRequest = $request->duplicate($request->input('filters'));
+            $this->plannerFilters = DashboardFilters::validate($filterRequest);
+        }
 
         $query = $this->scopedContentQuery($request->user());
         abort_if($query === null, 403);
@@ -386,7 +427,7 @@ class DashboardController extends Controller
 
     private function getUpcomingDeadlines(User $user, ?int $limit = null)
     {
-        $query = Content::query()
+        $query = $this->applyPlannerFilters(Content::query())
             ->with(['campus', 'pillar', 'type', 'planner', 'editor']);
 
         if ($user->role === UserRole::ContentPlanner) {
@@ -414,7 +455,7 @@ class DashboardController extends Controller
         $nextWeek = $today->clone()->addDays(7);
 
         if ($user->role === UserRole::ContentPlanner) {
-            $query = Content::query()->where('planner_id', $user->id);
+            $query = $this->applyPlannerFilters(Content::query())->where('planner_id', $user->id);
             $all = $query->with(['campus', 'pillar', 'type', 'planner', 'editor'])->get();
             $completedStatuses = [ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled];
             $active = $all->whereNotIn('status', $completedStatuses);
@@ -476,7 +517,7 @@ class DashboardController extends Controller
 
             return compact('counts', 'recent');
         } elseif ($user->role === UserRole::SuperAdmin) {
-            $all = Content::query()->get();
+            $all = $this->applyPlannerFilters(Content::query())->get();
             $counts = [
                 'total' => $all->count(),
                 'in_production' => $all->whereIn('status', [ContentStatus::Filmed, ContentStatus::OnProgress, ContentStatus::Revision])->count(),
@@ -489,7 +530,7 @@ class DashboardController extends Controller
                     ->count(),
             ];
 
-            $recent = Content::query()->with(['campus', 'pillar', 'type', 'planner', 'editor'])
+            $recent = $this->applyPlannerFilters(Content::query())->with(['campus', 'pillar', 'type', 'planner', 'editor'])
                 ->latest('updated_at')
                 ->limit(5)
                 ->get();
@@ -499,7 +540,7 @@ class DashboardController extends Controller
 
         if ($user->role === UserRole::AdminSocialMedia) {
             $campuses = $user->campuses()->orderBy('code')->get();
-            $query = Content::query()->whereIn('campus_id', $campuses->modelKeys())
+            $query = $this->applyPlannerFilters(Content::query())->whereIn('campus_id', $campuses->modelKeys())
                 ->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded]);
             $statusCounts = (clone $query)->toBase()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
             $counts = [

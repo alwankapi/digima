@@ -1,6 +1,9 @@
 @extends('layouts.app')
 @section('content')
 <div class="space-y-4">
+        @if(auth()->user()->role !== \App\UserRole::TaskForce)
+            @include('dashboard.planner-filters')
+        @endif
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Production Workspace</p>
@@ -9,7 +12,7 @@
         </div>
         <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
             <span class="rounded-lg bg-blue-50 p-2 text-blue-600"><x-icon name="publish-calendar" /></span>
-            <div><p class="text-xs text-slate-500">Seluruh periode · diperbarui hari ini</p><p class="text-sm font-semibold text-slate-900">{{ $dashboard['updatedDate'] }}</p></div>
+            <div><p class="text-xs text-slate-500">{{ ['monthly' => 'Bulanan', 'weekly' => 'Mingguan', 'yearly' => 'Tahunan', 'custom' => 'Custom'][$filters['period']] }} · tanggal draft</p><p class="text-sm font-semibold text-slate-900">{{ $dashboard['updatedDate'] }}</p></div>
         </div>
     </div>
     <section aria-label="Ringkasan angka tugas" class="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">

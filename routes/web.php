@@ -33,6 +33,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::prefix('/workspace/content-planner')->middleware('role:content-planner')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('content-planner.dashboard');
+        Route::get('/dashboard/export/pdf', [DashboardController::class, 'exportPdf'])->name('content-planner.dashboard.pdf');
         Route::view('/asset-library', 'asset-library.index', [
             'title' => 'Asset Library',
             'page' => 'asset-library',
@@ -67,6 +68,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         ->middleware('role:content-planner,admin-social-media,task-force,super-admin')
         ->name('publish-calendar.reschedule');
 
+    Route::get('/editor/dashboard/export/pdf', [DashboardController::class, 'exportPdf'])
+        ->middleware('role:editor')->name('editor.dashboard.pdf');
+
     Route::get('/editor/dashboard', [EditorDashboardController::class, 'index'])
         ->middleware('role:editor')->name('editor.dashboard');
 
@@ -82,6 +86,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::prefix('/workspace/admin-social-media')->middleware('role:admin-social-media')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin-social-media.dashboard');
+        Route::get('/dashboard/export/pdf', [DashboardController::class, 'exportPdf'])->name('admin-social-media.dashboard.pdf');
         Route::get('/publication', [AdminSocialMediaController::class, 'index'])->name('admin-social-media.index');
         Route::get('/publication/{content}', [AdminSocialMediaController::class, 'show'])->name('admin-social-media.show');
         Route::post('/publication/{content}/link-upload', [LinkUploadController::class, 'store'])->name('link-upload.store');
@@ -99,6 +104,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     Route::prefix('/workspace/super-admin')->middleware('role:super-admin')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('super-admin.dashboard');
+        Route::get('/dashboard/export/pdf', [DashboardController::class, 'exportPdf'])->name('super-admin.dashboard.pdf');
         Route::get('/dashboard/chart-detail', [DashboardController::class, 'chartDetail'])->name('dashboard.chart-detail');
         Route::get('/content-planning/{content}', [ContentPlanningController::class, 'show'])->name('super-admin.content-planning.show');
         Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');

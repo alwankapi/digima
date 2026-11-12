@@ -4,6 +4,9 @@
 
 @section('content')
     <div class="space-y-6">
+        @if(auth()->user()->role !== \App\UserRole::TaskForce)
+            @include('dashboard.planner-filters')
+        @endif
         {{-- Stats Cards --}}
         @if (!empty($dashboardData['counts']))
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -402,9 +405,10 @@
                 document.body.style.overflow = 'hidden';
 
                 try {
-                    const params = new URLSearchParams({
-                        type,
-                        key
+                    const params = new URLSearchParams({ type, key });
+                    const dashboardFilters = {{ Illuminate\Support\Js::from($filters) }};
+                    Object.entries(dashboardFilters).forEach(([name, value]) => {
+                        if (value !== null) params.set(`filters[${name}]`, value);
                     });
                     if (series) params.set('series', series.toLowerCase());
 

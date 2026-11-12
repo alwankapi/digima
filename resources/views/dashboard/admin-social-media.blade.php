@@ -14,7 +14,10 @@
         $defaultTheme = $campusThemes['UBSI'];
         $theme = $campusThemes[strtoupper($identityCampus?->code ?? '')] ?? $defaultTheme;
     @endphp
-    <div class="space-y-6">
+    <div class="space-y-4">
+        @if(auth()->user()->role !== \App\UserRole::TaskForce)
+            @include('dashboard.planner-filters')
+        @endif
         <section class="relative isolate overflow-hidden rounded-2xl bg-linear-to-br {{ $theme['banner'] }} p-5 text-white shadow-sm sm:p-7" aria-labelledby="workspace-heading">
             <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full border-[40px] border-white/5"></div>
             @if (isset($theme['glow']))
@@ -35,7 +38,7 @@
                         </div>
                     @else
                         <h2 id="workspace-heading" class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{{ $campuses->isNotEmpty() ? 'Satu ruang, semua kampus Anda.' : 'Workspace Admin Sosial Media' }}</h2>
-                        <p class="mt-2 max-w-xl text-sm text-white/75">Pantau konten siap tayang dan publikasi kampus yang Anda kelola.</p>
+                        <p class="mt-2 max-w-xl text-sm text-white/75">{{ $campuses->isEmpty() ? 'Belum ada kampus ditugaskan. Hubungi Super Admin untuk mengatur akses workspace.' : 'Pantau konten siap tayang dan publikasi kampus yang Anda kelola.' }}</p>
                     @endif
                     <div class="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
                         <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5"><x-icon name="publication" class="size-3.5" /> {{ $campuses->count() }} kampus penugasan</span>
@@ -46,6 +49,19 @@
             </div>
         </section>
 
+
+        <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+            <div>
+                <p class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="size-1.5 rounded-full bg-blue-600"></span>Publication Operations</p>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-blue-950">Dashboard</h1>
+                <p class="mt-2 text-sm text-slate-500">Pantau jadwal publikasi, antrean unggah, dan konten yang memerlukan tindak lanjut.</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
+                <span class="rounded-lg bg-blue-50 p-2 text-blue-600"><x-icon name="publish-calendar" /></span>
+                <div><p class="text-[10px] text-slate-500">Ringkasan publikasi · seluruh periode</p><p class="mt-1 text-xs font-bold text-blue-950">{{ now()->translatedFormat('d F Y') }}</p></div>
+            </div>
+        </header>
+
         <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
             @foreach ([
                 'ready' => ['Siap Publikasi', 'Konten Done, siap ditindaklanjuti', 'done', 'bg-blue-50 text-blue-600'],
@@ -53,39 +69,25 @@
                 'uploaded' => ['Sudah Diunggah', 'Konten Uploaded, seluruh periode', 'publication', 'bg-teal-50 text-teal-600'],
                 'overdue' => ['Lewat Jadwal', 'Tanggal publikasi lewat, belum Uploaded', 'overdue', 'bg-red-50 text-red-600'],
             ] as $key => [$label, $description, $icon, $color])
-                <div class="rounded-xl border border-gray-200 border-t-4 {{ $theme['accent'] }} bg-white p-4 shadow-sm sm:p-5">
+                <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
                     <span class="inline-flex rounded-lg p-2 {{ $color }}"><x-icon :name="$icon" /></span>
                     <p class="mt-3 text-xs font-semibold text-slate-500">{{ $label }}</p>
-                    <p class="mt-1 text-3xl font-bold text-slate-900">{{ $dashboardData['counts'][$key] }}</p>
+                    <p class="mt-1 text-3xl font-extrabold tracking-tight text-blue-950">{{ $dashboardData['counts'][$key] }}</p>
                     <p class="mt-2 text-xs text-slate-500">{{ $description }}</p>
                 </div>
             @endforeach
         </div>
 
-        <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 class="text-sm font-bold text-slate-900">Workspace Kampus</h2><p class="mt-1 text-xs text-slate-500">Akses publikasi sesuai kampus penugasan Anda.</p></div>
-                <span class="rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{{ $dashboardData['campuses']->count() }} kampus</span>
+        @if ($dashboardData['counts']['overdue'] > 0)
+        <aside class="flex items-start gap-3 rounded-xl border border-orange-200 bg-orange-50 p-4">
+            <span class="rounded-lg bg-orange-100 p-2 text-orange-700"><x-icon name="overdue" /></span>
+            <div>
+                <h2 class="text-xs font-bold text-orange-900">Perlu Tindakan — Publikasi Konten</h2>
+                <p class="mt-1 text-xs text-orange-900">{{ $dashboardData['counts']['overdue'] }} konten melewati tanggal publikasi. Periksa jadwal dan lengkapi Link Upload setelah konten diunggah.</p>
+                <div class="mt-3 flex flex-wrap gap-4 text-xs font-semibold"><a href="{{ route('admin-social-media.index', ['status' => 'scheduled', 'missing_upload' => 1]) }}" class="hover:underline">Periksa Link Upload</a><a href="{{ route('publish-calendar.index') }}" class="hover:underline">Buka Publish Calendar ↗</a></div>
             </div>
-            <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-                @forelse ($dashboardData['campuses'] as $campus)
-                    @php $campusTheme = $campusThemes[strtoupper($campus->code)] ?? $defaultTheme; @endphp
-                    <a href="{{ route('admin-social-media.index', ['campus' => $campus->id]) }}" class="group flex flex-col gap-4 rounded-xl border border-gray-200 border-t-4 {{ $campusTheme['accent'] }} p-4 transition {{ $campusTheme['hover'] }} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="rounded-lg border border-gray-100 bg-white p-2 font-bold text-slate-900"><x-campus-label :campus="$campus" size="lg" /></span>
-                            <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $campusTheme['badge'] }}">Kampus penugasan</span>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <h3 class="break-words text-sm font-bold text-slate-900">{{ $campus->name }}</h3>
-                            <p class="mt-1 text-xs text-slate-500">{{ $dashboardData['campusCounts'][$campus->id] ?? 0 }} konten publikasi</p>
-                        </div>
-                        <span class="flex items-center justify-between gap-2 border-t border-gray-100 pt-3 text-xs font-bold {{ $campusTheme['link'] }}">Buka workspace <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span></span>
-                    </a>
-                @empty
-                    <p class="col-span-full rounded-lg border border-dashed border-gray-200 p-6 text-center text-sm text-slate-500">Belum ada kampus ditugaskan. Hubungi Super Admin untuk mengatur akses workspace.</p>
-                @endforelse
-            </div>
-        </section>
+        </aside>
+        @endif
 
         @include('dashboard.social-media-publications')
     </div>

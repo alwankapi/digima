@@ -38,9 +38,11 @@ class AdminSocialMediaDashboardTest extends TestCase
 
         $this->actingAs($user)->get(route('admin-social-media.dashboard'))
             ->assertOk()->assertViewIs('dashboard.admin-social-media')
-            ->assertSee('Workspace Kampus')->assertSee($ready->title)->assertSee($campus->name)
+            ->assertSee('Perlu Tindakan — Publikasi Konten')
+            ->assertSee('1 konten melewati tanggal publikasi.')
+            ->assertDontSee('Workspace Kampus')->assertSee($ready->title)->assertSee($campus->name)
+            ->assertSeeInOrder(['Siap Publikasi', 'Monitoring Publikasi', 'Jadwal Mendatang'])
             ->assertDontSee($production->title)->assertDontSee($foreign->title)
-            ->assertSee(route('admin-social-media.index', ['campus' => $campus->id]), false)
             ->assertViewHas('dashboardData', function (array $data) use ($campus, $late, $today, $lastDay): bool {
                 $this->assertSame(['ready' => 2, 'scheduled' => 3, 'uploaded' => 1, 'overdue' => 1], $data['counts']);
                 $this->assertEquals(6, $data['campusCounts'][$campus->id]);
@@ -60,6 +62,7 @@ class AdminSocialMediaDashboardTest extends TestCase
         $this->actingAs($user)->get(route('admin-social-media.dashboard'))->assertOk()
             ->assertSee('Belum ada kampus ditugaskan')->assertSee('Tidak ada antrean publikasi')
             ->assertDontSee($content->title)
+            ->assertDontSee('Perlu Tindakan — Publikasi Konten')
             ->assertViewHas('dashboardData', fn (array $data): bool => $data['counts'] === ['ready' => 0, 'scheduled' => 0, 'uploaded' => 0, 'overdue' => 0]);
     }
 
@@ -86,7 +89,7 @@ class AdminSocialMediaDashboardTest extends TestCase
         ];
     }
 
-    public function test_multiple_campuses_display_shared_workspace_with_each_assigned_identity(): void
+    public function test_multiple_campuses_display_shared_workspace_without_campus_panel(): void
     {
         $user = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
         $campuses = collect(['UBSI', 'UNM'])->map(fn (string $code): Campus => Campus::factory()->create(['code' => $code]));
@@ -95,8 +98,8 @@ class AdminSocialMediaDashboardTest extends TestCase
         $this->actingAs($user)->get(route('admin-social-media.dashboard'))
             ->assertOk()
             ->assertSee('Satu ruang, semua kampus Anda.')
-            ->assertSee(asset('images/campuses/ubsi.png'), false)
-            ->assertSee(asset('images/campuses/unm.png'), false)
+            ->assertSee('2 kampus penugasan')
+            ->assertDontSee('Workspace Kampus')
             ->assertDontSee('Workspace publikasi kampus Anda');
     }
 

@@ -17,7 +17,7 @@
 <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
         <div><h2 class="text-sm font-bold text-slate-900">Konten Saya</h2><p class="mt-1 text-xs text-slate-500">Konten Terbaru · 5 konten terakhir diperbarui.</p></div>
-        <a href="{{ route('content-planning.index') }}" class="text-xs font-semibold text-blue-600 hover:underline">Lihat semua konten</a>
+        <a href="{{ route('content-planning.index', $filters) }}" class="text-xs font-semibold text-blue-600 hover:underline">Lihat semua konten</a>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full whitespace-nowrap text-left text-xs">
