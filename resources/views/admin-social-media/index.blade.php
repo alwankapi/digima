@@ -81,7 +81,7 @@
 <tr class="hover:bg-gray-50 transition-colors">
 <td class="px-6 py-4"><div class="flex flex-wrap items-center gap-2"><a href="{{ route('admin-social-media.show', $content) }}" class="font-bold text-slate-900 transition-colors hover:text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">{{ $content->title }}</a> <x-content-origin :content="$content" /></div></td>
 <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
-<td class="px-6 py-4 text-sm text-slate-600">{{ $content->section }}</td>
+<td class="px-6 py-4"><x-section-badge :section="$content->section" /></td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? 'Belum dipilih' }}</td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? 'Belum dipilih' }}</td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->platforms->pluck('name')->join(', ') }}</td>

@@ -11,7 +11,7 @@
             @forelse ($dashboardData['queue'] as $content)
                 <tr class="hover:bg-blue-50/30">
                     <td class="px-5 py-4"><a href="{{ route('admin-social-media.show', $content) }}" class="font-bold text-blue-950 hover:underline">{{ $content->title }}</a><p class="mt-1 text-[10px] text-slate-500">{{ $content->platforms->pluck('name')->join(', ') ?: 'Platform belum ditentukan' }}</p></td>
-                    <td class="px-4 py-4"><span class="rounded-md bg-blue-50 px-2 py-1 font-bold text-blue-700">{{ $content->campus->code }}</span><p class="mt-2 whitespace-nowrap text-[10px] text-slate-500">{{ $content->section }}</p></td>
+                    <td class="px-4 py-4"><span class="rounded-md bg-blue-50 px-2 py-1 font-bold text-blue-700">{{ $content->campus->code }}</span><p class="mt-2 whitespace-nowrap text-[10px] text-slate-500"><x-section-badge :section="$content->section" class="text-[10px] px-1.5 py-0.5" /></p></td>
                     <td class="whitespace-nowrap px-4 py-4 {{ $content->publication_date?->lt(today()) ? 'font-semibold text-red-600' : 'text-slate-500' }}">{{ $content->publication_date?->translatedFormat('d M Y') ?? 'Belum dijadwalkan' }}</td>
                     <td class="px-4 py-4"><x-status-badge :status="$content->status" /></td>
                     <td class="px-4 py-4"><a href="{{ route('admin-social-media.show', $content) }}" class="inline-flex whitespace-nowrap rounded-lg border border-gray-200 px-3 py-2 font-semibold hover:bg-blue-50">Lihat Detail</a></td>

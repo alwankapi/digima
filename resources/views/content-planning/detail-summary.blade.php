@@ -2,6 +2,7 @@
     <h2 class="text-2xl font-bold text-slate-900 break-words">{{ $content->title }}</h2>
     <div class="flex flex-wrap items-center gap-2 mt-3">
         <x-campus-label :campus="$content->campus" />
+        <x-section-badge :section="$content->section" />
         <x-content-origin :content="$content" />
         <x-status-badge :status="$displayStatus ?? $content->status" />
         <x-priority-badge :content="$content" />

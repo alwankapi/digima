@@ -49,7 +49,13 @@ class ContentPlanningController extends Controller
             'editor' => ['nullable', 'integer', 'min:1'],
             'priority' => ['nullable', 'boolean'],
         ]);
-        $query = Content::query()->with(['campus', 'pillar', 'type', 'planner', 'editor', 'platforms'])->where('planner_id', $request->user()->id)->latest();
+        $query = Content::query()
+            ->with(['campus', 'pillar', 'type', 'planner', 'editor', 'taskForce', 'platforms'])
+            ->where(function (Builder $q) use ($request): void {
+                $q->where('planner_id', $request->user()->id)
+                    ->orWhere('section', 'Task Force');
+            })
+            ->latest();
         $period = $filters['period'] ?? null;
         $range = match ($period) {
             'weekly' => [today()->startOfWeek(), today()->endOfWeek()],
@@ -73,7 +79,11 @@ class ContentPlanningController extends Controller
         if (isset($filters['priority'])) {
             $query->where('is_priority', (bool) $filters['priority']);
         }
-        $overdueQuery = Content::query()->where('planner_id', $request->user()->id)
+        $overdueQuery = Content::query()
+            ->where(function (Builder $q) use ($request): void {
+                $q->where('planner_id', $request->user()->id)
+                    ->orWhere('section', 'Task Force');
+            })
             ->where('production_deadline', '<', today())
             ->whereNotIn('status', [ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled]);
         $overdueCount = (clone $overdueQuery)->count();
@@ -97,7 +107,9 @@ class ContentPlanningController extends Controller
             $query->where('status', $status);
         }
 
-        return view('content-planning.index', ['title' => 'Content Planning', 'page' => 'content-planning', 'overdueCount' => $overdueCount, 'platforms' => Platform::orderBy('name')->get(), 'editors' => User::where('role', UserRole::Editor)->orderBy('name')->get(), 'contents' => $query->paginate(12)->withQueryString(), 'campuses' => Campus::orderBy('code')->get(), 'pillars' => ContentPillar::orderBy('name')->get(), 'types' => ContentType::orderBy('name')->get(), 'counts' => Content::query()->where('planner_id', $request->user()->id)->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status')]);
+        return view('content-planning.index', ['title' => 'Content Planning', 'page' => 'content-planning', 'overdueCount' => $overdueCount, 'platforms' => Platform::orderBy('name')->get(), 'editors' => User::where('role', UserRole::Editor)->orderBy('name')->get(), 'contents' => $query->paginate(12)->withQueryString(), 'campuses' => Campus::orderBy('code')->get(), 'pillars' => ContentPillar::orderBy('name')->get(), 'types' => ContentType::orderBy('name')->get(), 'counts' => Content::query()->where(function (Builder $q) use ($request): void {
+            $q->where('planner_id', $request->user()->id)->orWhere('section', 'Task Force');
+        })->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status')]);
     }
 
     public function exportExcel(Request $request): BinaryFileResponse
@@ -528,7 +540,7 @@ class ContentPlanningController extends Controller
         $user = auth()->user();
 
         abort_unless(
-            $user->role === UserRole::SuperAdmin || $content->planner_id === $user->id,
+            $user->role === UserRole::SuperAdmin || $content->planner_id === $user->id || $content->section === 'Task Force',
             403
         );
     }
@@ -571,7 +583,13 @@ class ContentPlanningController extends Controller
 
     private function buildQuery(Request $request): Builder
     {
-        $query = Content::query()->with(['campus', 'pillar', 'type', 'planner', 'editor', 'platforms'])->where('planner_id', $request->user()->id)->latest();
+        $query = Content::query()
+            ->with(['campus', 'pillar', 'type', 'planner', 'editor', 'taskForce', 'platforms'])
+            ->where(function (Builder $q) use ($request): void {
+                $q->where('planner_id', $request->user()->id)
+                    ->orWhere('section', 'Task Force');
+            })
+            ->latest();
         $search = trim($request->string('search')->toString());
         if ($search !== '') {
             $query->whereLike('title', "%{$search}%");

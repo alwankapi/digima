@@ -33,6 +33,7 @@ class DashboardController extends Controller
             UserRole::ContentPlanner => 'dashboard.content-planner',
             UserRole::Editor => 'dashboard.editor',
             UserRole::AdminSocialMedia => 'dashboard.admin-social-media',
+            UserRole::TaskForce => 'dashboard.task-force',
             default => 'dashboard.index',
         }, [
             'filters' => $this->plannerFilters,
@@ -560,6 +561,51 @@ class DashboardController extends Controller
                 ->orderBy('publication_date')->orderBy('id')->limit(6)->get();
 
             return compact('counts', 'campuses', 'campusCounts', 'upcoming', 'queue');
+        }
+
+        if ($user->role === UserRole::TaskForce) {
+            $query = Content::query()
+                ->where('task_force_id', $user->id)
+                ->where('section', 'Task Force');
+
+            $all = $query->get();
+            $statusCounts = $all->groupBy('status')->map->count();
+
+            $counts = [
+                'total' => $all->count(),
+                'done' => (int) ($statusCounts[ContentStatus::Done->value] ?? 0),
+                'scheduled' => (int) ($statusCounts[ContentStatus::Scheduled->value] ?? 0),
+                'uploaded' => (int) ($statusCounts[ContentStatus::Uploaded->value] ?? 0),
+                'upcoming' => (clone $query)->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled])
+                    ->whereBetween('publication_date', [$today, $nextWeek->copy()->endOfDay()])
+                    ->count(),
+                'overdue' => (clone $query)->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled])
+                    ->whereDate('publication_date', '<', $today)
+                    ->count(),
+            ];
+
+            $campusCounts = (clone $query)->with('campus')
+                ->get()
+                ->groupBy('campus_id')
+                ->map(fn ($items) => [
+                    'count' => $items->count(),
+                    'campus' => $items->first()->campus,
+                ])
+                ->sortByDesc('count');
+
+            $upcoming = (clone $query)->with(['campus', 'platforms'])
+                ->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled])
+                ->whereBetween('publication_date', [$today, $nextWeek->copy()->endOfDay()])
+                ->orderBy('publication_date')
+                ->limit(5)
+                ->get();
+
+            $recent = (clone $query)->with(['campus', 'platforms'])
+                ->latest('updated_at')
+                ->limit(6)
+                ->get();
+
+            return compact('counts', 'campusCounts', 'upcoming', 'recent');
         }
 
         return ['counts' => [], 'recent' => collect()];

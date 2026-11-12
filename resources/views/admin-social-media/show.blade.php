@@ -18,7 +18,7 @@
         <h1 class="break-words text-2xl font-bold text-slate-900">{{ $content->title }}</h1>
         <div class="flex flex-wrap items-center gap-2">
             <x-campus-label :campus="$content->campus" />
-            <span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{{ $content->section }}</span>
+            <x-section-badge :section="$content->section" />
             @foreach ([$content->pillar?->name, $content->type?->name] as $tag)
                 @if ($tag)<span class="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-slate-600">{{ $tag }}</span>@endif
             @endforeach

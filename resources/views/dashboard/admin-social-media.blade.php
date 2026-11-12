@@ -52,7 +52,6 @@
 
         <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
             <div>
-                <p class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500"><span class="size-1.5 rounded-full bg-blue-600"></span>Publication Operations</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-blue-950">Dashboard</h1>
                 <p class="mt-2 text-sm text-slate-500">Pantau jadwal publikasi, antrean unggah, dan konten yang memerlukan tindak lanjut.</p>
             </div>

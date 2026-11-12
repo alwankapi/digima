@@ -252,7 +252,7 @@
                                 </a>
                             </td>
                             <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
-                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->section ?? '—' }}</td>
+                            <td class="px-6 py-4"><x-section-badge :section="$content->section" /></td>
                             <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? '—' }}</td>
                             <td class="px-6 py-4"><x-status-badge :status="$content->status" /></td>
