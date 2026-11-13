@@ -7,6 +7,7 @@ use App\Models\ContentPillar;
 use App\Models\ContentType;
 use App\Models\Platform;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,18 +45,23 @@ class DashboardFilters
         ];
     }
 
-    public static function apply(Builder $query, array $filters): Builder
+    public static function range(array $filters): array
+    {
+        return match ($filters['period'] ?? 'monthly') {
+            'weekly' => [today()->startOfWeek(), today()->endOfWeek()->startOfDay()],
+            'yearly' => [today()->startOfYear(), today()->endOfYear()->startOfDay()],
+            'custom' => [Carbon::parse($filters['start_date']), Carbon::parse($filters['end_date'])],
+            default => [today()->startOfMonth(), today()->endOfMonth()->startOfDay()],
+        };
+    }
+
+    public static function apply(Builder $query, array $filters, string $dateColumn = 'draft_date'): Builder
     {
         if ($filters === []) {
             return $query;
         }
-        [$start, $end] = match ($filters['period']) {
-            'weekly' => [today()->startOfWeek(), today()->endOfWeek()],
-            'yearly' => [today()->startOfYear(), today()->endOfYear()],
-            'custom' => [$filters['start_date'], $filters['end_date']],
-            default => [today()->startOfMonth(), today()->endOfMonth()],
-        };
-        $query->whereDate('draft_date', '>=', $start)->whereDate('draft_date', '<=', $end);
+        [$start, $end] = self::range($filters);
+        $query->whereDate($dateColumn, '>=', $start)->whereDate($dateColumn, '<=', $end);
         foreach (['campus' => 'campus_id', 'pillar' => 'content_pillar_id', 'type' => 'content_type_id', 'status' => 'status', 'editor' => 'editor_id'] as $filter => $column) {
             if ($value = $filters[$filter] ?? null) {
                 $query->where('contents.'.$column, $value);

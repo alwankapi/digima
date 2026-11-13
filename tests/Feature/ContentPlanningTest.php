@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\ContentStatus;
+use App\Exports\ContentExport;
 use App\Models\ActivityLog;
 use App\Models\Campus;
 use App\Models\Content;
@@ -14,6 +15,7 @@ use App\Models\User;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -25,6 +27,62 @@ class ContentPlanningTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+    }
+
+    public function test_task_force_content_is_hidden_from_planner_lists_counts_details_and_exports(): void
+    {
+        $this->freezeTime();
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $taskForce = User::factory()->create(['role' => UserRole::TaskForce]);
+        $own = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::ToDo, 'production_deadline' => today()->subDay()]);
+        $hidden = Content::factory()->create([
+            'planner_id' => $taskForce->id,
+            'task_force_id' => $taskForce->id,
+            'section' => 'Task Force',
+            'status' => ContentStatus::ToDo,
+            'production_deadline' => today()->subDay(),
+        ]);
+
+        $this->actingAs($planner)->get(route('content-planning.index'))
+            ->assertOk()
+            ->assertViewHas('contents', fn ($contents) => $contents->pluck('id')->all() === [$own->id])
+            ->assertViewHas('counts', fn ($counts) => $counts->all() === [ContentStatus::ToDo->value => 1])
+            ->assertViewHas('overdueCount', 1);
+        $this->get(route('content-planning.index', ['scope' => 'overdue']))
+            ->assertOk()->assertViewHas('contents', fn ($contents) => $contents->pluck('id')->all() === [$own->id]);
+        $this->get(route('content-planning.index', ['section' => 'Task Force']))
+            ->assertOk()->assertViewHas('contents', fn ($contents) => $contents->isEmpty());
+        $this->get(route('content-planning.show', $hidden))->assertForbidden();
+
+        Excel::fake();
+        $this->get(route('content-planning.export.excel'))->assertOk();
+        Excel::assertDownloaded(
+            'content-planning-'.now()->format('Y-m-d-His').'.xlsx',
+            fn (ContentExport $export) => $export->query()->pluck('id')->all() === [$own->id]
+        );
+    }
+
+    public function test_planner_can_reach_all_content_counted_by_kpi_through_pagination(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        Content::factory()->count(15)->create(['planner_id' => $planner->id]);
+        $taskForce = User::factory()->create(['role' => UserRole::TaskForce]);
+        Content::factory()->count(3)->create([
+            'planner_id' => $taskForce->id,
+            'task_force_id' => $taskForce->id,
+            'section' => 'Task Force',
+        ]);
+
+        $this->actingAs($planner)->get(route('content-planning.index'))
+            ->assertOk()
+            ->assertViewHas('counts', fn ($counts) => $counts->sum() === 15)
+            ->assertViewHas('contents', fn ($contents) => $contents->total() === 15 && $contents->count() === 10)
+            ->assertSee('href="'.route('content-planning.index', ['page' => 2]).'"', false);
+        $this->get(route('content-planning.index', ['page' => 2]))
+            ->assertOk()
+            ->assertViewHas('counts', fn ($counts) => $counts->sum() === 15)
+            ->assertViewHas('contents', fn ($contents) => $contents->total() === 15 && $contents->count() === 5
+                && $contents->every(fn (Content $content) => $content->planner_id === $planner->id));
     }
 
     public function test_overdue_card_counts_and_filters_only_planners_active_past_due_content(): void

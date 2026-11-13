@@ -303,6 +303,11 @@
                 </tbody>
             </table>
         </div>
+        @if ($contents->hasPages())
+            <div class="content-planning-pagination px-6 py-4 border-t border-gray-200">
+                {{ $contents->links() }}
+            </div>
+        @endif
     </section>
 
     @include('content-planning._import-dialog')

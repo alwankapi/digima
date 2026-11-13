@@ -83,12 +83,12 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             @if ($contentChart !== null)
-                <div class="bg-white border border-gray-200 rounded-xl shadow-sm" style="grid-column: span 2 / span 2">
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
                     <div class="px-6 py-4">
-                        <h2 class="text-lg font-bold text-slate-900">Konten 7 Hari Terakhir</h2>
-                        <p class="text-sm text-slate-500 mt-1">Jumlah konten yang dibuat per hari, termasuk hari ini.</p>
+                        <h2 class="text-sm font-bold text-slate-900">Tren Jumlah Konten</h2>
+                        <p class="text-sm text-slate-500 mt-1">Berdasarkan Tanggal Draft Konten dalam periode aktif.</p>
                     </div>
                     <div id="content-chart" style="width: 100%; height: 300px"></div>
                 </div>
@@ -97,8 +97,8 @@
             @if ($contentStatusChart !== null)
                 <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
                     <div class="px-6 py-4">
-                        <h2 class="text-lg font-bold text-slate-900">Konten per Status</h2>
-                        <p class="text-sm text-slate-500 mt-1">Jumlah konten berdasarkan status saat ini, seluruh periode.
+                        <h2 class="text-sm font-bold text-slate-900">Distribusi Status Konten</h2>
+                        <p class="text-sm text-slate-500 mt-1">Jumlah record pada masing-masing status workflow.
                         </p>
                     </div>
                     <div id="content-status-chart" style="width: 100%; height: 300px"></div>
@@ -110,21 +110,20 @@
             @if ($contentCampusChart !== null)
                 <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
                     <div class="px-6 py-4">
-                        <h2 class="text-lg font-bold text-slate-900">Konten per Kampus</h2>
-                        <p class="text-sm text-slate-500 mt-1">Jumlah konten berdasarkan kampus, seluruh periode.</p>
+                        <h2 class="text-sm font-bold text-slate-900">Distribusi Konten per Kampus</h2>
+                        <p class="text-sm text-slate-500 mt-1">Perbandingan volume konten lintas kampus dalam periode aktif.</p>
                     </div>
-                    <div id="content-campus-chart" style="width: 100%; height: 350px"></div>
+                    <div id="content-campus-chart" class="h-64 w-full"></div>
                 </div>
             @endif
 
             @if ($contentSectionChart !== null && $contentPillarChart !== null)
                 <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
                     <div class="px-6 py-4">
-                        <h2 class="text-lg font-bold text-slate-900">Konten per Bagian & Pillar</h2>
-                        <p class="text-sm text-slate-500 mt-1">Jumlah konten berdasarkan bagian dan content pillar, seluruh
-                            periode.</p>
+                        <h2 class="text-sm font-bold text-slate-900">Analisis Konten</h2>
+                        <p class="text-sm text-slate-500 mt-1">Distribusi berdasarkan Bagian dan Content Pillar.</p>
                     </div>
-                    <div class="grid grid-cols-2 gap-4 px-6 pb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 pb-6">
                         <div>
                             <h3 class="text-sm font-semibold text-slate-700 mb-2">Berdasarkan Bagian</h3>
                             <div id="content-section-chart" style="width: 100%; height: 300px"></div>
@@ -140,23 +139,32 @@
             @if ($publicationChart !== null)
                 <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
                     <div class="px-6 py-4">
-                        <h2 class="text-lg font-bold text-slate-900">Publikasi Konten 30 Hari Terakhir</h2>
+                        <h2 class="text-sm font-bold text-slate-900">Monitoring Publikasi</h2>
                         <p class="text-sm text-slate-500 mt-1">Konten dengan status Scheduled dan Uploaded berdasarkan
-                            tanggal publikasi.</p>
+                            tanggal publikasi dalam periode aktif.</p>
                     </div>
-                    <div id="publication-chart" style="width: 100%; height: 350px"></div>
+                    <div class="grid grid-cols-2 gap-3 px-6 pb-4">
+                        @foreach (['scheduled' => 'Terjadwal', 'uploaded' => 'Sudah Diunggah'] as $status => $label)
+                            <div class="rounded-lg border border-gray-200 p-3">
+                                <p class="text-xs text-slate-500">{{ $label }}</p>
+                                <strong class="text-2xl text-slate-900">{{ array_sum($publicationChart[$status]) }}</strong>
+                                <p class="text-xs text-slate-500">Status {{ ucfirst($status) }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div id="publication-chart" class="h-64 w-full"></div>
                 </div>
             @endif
 
             {{-- Upcoming Deadlines --}}
-            @if ($upcomingDeadlines && $upcomingDeadlines->isNotEmpty())
+            @if ($upcomingDeadlines !== null)
                 <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
                     <div class="px-6 py-4 border-b border-gray-200">
-                        <h2 class="text-lg font-bold text-slate-900">Monitoring Deadline Produksi</h2>
+                        <h2 class="text-sm font-bold text-slate-900">Monitoring Deadline Produksi</h2>
                         <p class="text-sm text-slate-500 mt-1">Konten yang perlu segera diselesaikan</p>
                     </div>
                     <div class="divide-y divide-gray-200">
-                        @foreach ($upcomingDeadlines as $content)
+                        @forelse ($upcomingDeadlines as $content)
                             <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex-1 min-w-0">
@@ -186,13 +194,13 @@
                                             </span>
                                         </div>
                                     </div>
-                                    <div class="flex-shrink-0 text-right">
+                                    <div class="shrink-0 text-right">
                                         <div
-                                            class="text-sm font-semibold {{ $content->production_deadline->isPast() ? 'text-red-600' : ($content->production_deadline->isToday() || $content->production_deadline->diffInDays(now()) <= 2 ? 'text-amber-600' : 'text-slate-900') }}">
+                                            class="text-sm font-semibold {{ $content->production_deadline->lt(today()) ? 'text-red-600' : ($content->production_deadline->isToday() || $content->production_deadline->diffInDays(now()) <= 2 ? 'text-amber-600' : 'text-slate-900') }}">
                                             {{ $content->production_deadline->format('d M Y') }}
                                         </div>
                                         <div class="text-xs text-slate-500 mt-0.5">
-                                            @if ($content->production_deadline->isPast())
+                                            @if ($content->production_deadline->lt(today()))
                                                 <span class="text-red-600 font-medium">Terlambat
                                                     {{ $content->production_deadline->diffForHumans() }}</span>
                                             @elseif ($content->production_deadline->isToday())
@@ -204,7 +212,9 @@
                                     </div>
                                 </div>
                             </div>
-                        @endforeach
+                        @empty
+                            <p class="p-6 text-sm text-slate-500">Tidak ada deadline untuk filter ini.</p>
+                        @endforelse
                     </div>
                     @if ($allDeadlines && $allDeadlines->count() > 5)
                         <div class="px-6 py-3 border-t border-gray-200 bg-gray-50">
@@ -238,11 +248,18 @@
         @endif
 
         {{-- Recent Content --}}
-        @if (!empty($dashboardData['recent']) && $dashboardData['recent']->isNotEmpty())
+        @if (isset($dashboardData['recent']))
             <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h2 class="text-lg font-bold text-slate-900">Konten Terbaru</h2>
-                    <p class="text-sm text-slate-500 mt-1">Konten yang baru diperbarui</p>
+                <div class="flex items-start justify-between gap-4 px-6 py-4 border-b border-gray-200">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Monitoring Konten</h2>
+                        <p class="text-sm text-slate-500 mt-1">Pratinjau 5 konten terakhir diperbarui sesuai filter laporan. Detail bersifat baca-saja.</p>
+                    </div>
+                    <button type="button" onclick="openChartModal({ title: '', type: 'monitoring', key: 'all', label: 'Monitoring Konten' })"
+                        aria-haspopup="dialog" aria-controls="chartDetailModal"
+                        class="shrink-0 rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">
+                        Lihat Semua
+                    </button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full">
@@ -253,15 +270,21 @@
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
                                     Kampus</th>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
-                                    Pillar</th>
+                                    Bagian</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Content Pillar</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Jenis Konten</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Content Planner</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Editor</th>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
                                     Status</th>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
-                                    Deadline</th>
+                                    Deadline Produksi</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Priority</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
-                            @foreach ($dashboardData['recent'] as $content)
+                            @forelse ($dashboardData['recent'] as $content)
                                 <tr class="hover:bg-gray-50 transition-colors">
                                     <td class="px-6 py-4">
                                         <a href="{{ route('super-admin.content-planning.show', $content->id) }}"
@@ -276,15 +299,23 @@
                                             <x-campus-label :campus="$content->campus" size="sm" />
                                         </span>
                                     </td>
+                                    <td class="px-6 py-4 text-sm text-slate-600">{{ $content->section ?? '—' }}</td>
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar->name ?? '—' }}</td>
+                                    <td class="px-6 py-4 text-sm">{{ $content->type?->name ?? '—' }}</td>
+                                    <td class="px-6 py-4 text-sm">{{ $content->planner?->name ?? '—' }}</td>
+                                    <td class="px-6 py-4 text-sm">{{ $content->editor?->name ?? '—' }}</td>
                                     <td class="px-6 py-4">
                                         <x-status-badge :status="$content->status" />
                                     </td>
                                     <td class="px-6 py-4 text-sm text-slate-600">
                                         {{ $content->production_deadline?->format('d M Y') ?? '—' }}
                                     </td>
+                                    <td class="px-6 py-4 text-xs text-amber-700">{{ $content->is_priority ? 'Priority' : '—' }}</td>
+                                    <td class="px-6 py-4"><a class="text-sm font-semibold text-blue-600 hover:underline" href="{{ route('super-admin.content-planning.show', $content) }}">Lihat Detail</a></td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="11" class="p-6 text-center text-sm text-slate-500">Tidak ada konten untuk filter ini.</td></tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -344,6 +375,7 @@
             // ===== Chart detail modal =====
             const CHART_DETAIL_URL = @json(route('dashboard.chart-detail'));
             let chartModalRequestId = 0;
+            let chartModalTrigger = null;
 
             const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
                 '&': '&amp;',
@@ -401,7 +433,9 @@
                 setChartModalState(
                     '<div class="py-12 text-center text-slate-400">Memuat data...</div>'
                 );
+                chartModalTrigger = document.activeElement;
                 document.getElementById('chartDetailModal').classList.remove('hidden');
+                document.getElementById('chartDetailModal').querySelector('button').focus();
                 document.body.style.overflow = 'hidden';
 
                 try {
@@ -455,14 +489,28 @@
             }
 
             function closeChartModal() {
+                if (document.getElementById('chartDetailModal').classList.contains('hidden')) return;
                 chartModalRequestId++;
                 document.getElementById('chartDetailModal').classList.add('hidden');
                 document.body.style.overflow = '';
+                chartModalTrigger?.focus();
             }
 
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') {
-                    closeChartModal();
+                const modal = document.getElementById('chartDetailModal');
+                if (modal.classList.contains('hidden')) return;
+                if (e.key === 'Escape') closeChartModal();
+                if (e.key === 'Tab') {
+                    const controls = modal.querySelectorAll('button, a[href]');
+                    const first = controls[0];
+                    const last = controls[controls.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault();
+                        first.focus();
+                    }
                 }
             });
 
@@ -509,6 +557,8 @@
                             style: {
                                 fontFamily: 'inherit'
                             },
+                            spacingTop: 15,
+                            spacingBottom: 15,
                         },
                         title: {
                             text: null
@@ -518,12 +568,13 @@
                             title: {
                                 text: null
                             },
-                            lineColor: '#F1F5F9',
+                            lineColor: '#E2E8F0',
                             tickLength: 0,
                             labels: {
                                 style: {
-                                    fontSize: '13px',
+                                    fontSize: '12px',
                                     color: '#64748B',
+                                    fontWeight: '500',
                                 },
                             },
                         },
@@ -537,8 +588,9 @@
                             gridLineWidth: 1,
                             labels: {
                                 style: {
-                                    fontSize: '13px',
-                                    color: '#64748B',
+                                    fontSize: '12px',
+                                    color: '#94A3B8',
+                                    fontWeight: '500',
                                 },
                             },
                         },
@@ -552,63 +604,67 @@
                             shared: true,
                             valueSuffix: ' konten',
                             valueDecimals: 0,
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            borderWidth: 0,
+                            borderRadius: 8,
+                            shadow: {
+                                color: 'rgba(0, 0, 0, 0.15)',
+                                offsetX: 0,
+                                offsetY: 4,
+                                opacity: 0.8,
+                                width: 8
+                            },
+                            style: {
+                                color: '#F8FAFC',
+                                fontSize: '13px',
+                                fontWeight: '500',
+                            },
                         },
                         plotOptions: {
-                            column: {
-                                borderWidth: 0,
-                                borderRadius: 4,
-                                pointWidth: 22,
-                                color: '#E4EBFD',
-                                enableMouseTracking: false,
-                                states: {
-                                    inactive: {
-                                        opacity: 1
-                                    }
-                                },
-                            },
-                            line: {
+                            area: {
                                 cursor: 'pointer',
                                 point: {
                                     events: {
                                         click: chartClick('Konten', 'daily', contentKeys)
                                     }
                                 },
-                                color: '#4668DB',
-                                lineWidth: 4,
-                                zIndex: 2,
+                                lineWidth: 3,
                                 marker: {
-                                    enabled: true,
-                                    radius: 6,
-                                    fillColor: '#4668DB',
+                                    radius: 4,
                                     lineWidth: 2,
                                     lineColor: '#FFFFFF',
+                                    states: {
+                                        hover: {
+                                            radius: 7,
+                                            lineWidth: 3,
+                                        }
+                                    }
                                 },
-                                dataLabels: {
-                                    enabled: true,
-                                    y: -8,
-                                    style: {
-                                        fontSize: '13px',
-                                        fontWeight: 'bold',
-                                        color: '#334155',
-                                        textOutline: 'none',
-                                    },
-                                },
-                            },
+                                states: {
+                                    hover: {
+                                        lineWidthPlus: 1,
+                                    }
+                                }
+                            }
                         },
                         series: [{
-                                type: 'column',
-                                name: 'Latar',
-                                data: contentData,
-                                zIndex: 1,
-                                showInLegend: false,
+                            type: 'area',
+                            name: 'Konten dibuat',
+                            data: contentData,
+                            color: '#3B82F6',
+                            fillColor: {
+                                linearGradient: {
+                                    x1: 0,
+                                    y1: 0,
+                                    x2: 0,
+                                    y2: 1
+                                },
+                                stops: [
+                                    [0, 'rgba(59, 130, 246, 0.3)'],
+                                    [1, 'rgba(59, 130, 246, 0.01)']
+                                ]
                             },
-                            {
-                                type: 'line',
-                                name: 'Konten dibuat',
-                                data: contentData,
-                                zIndex: 2,
-                            },
-                        ],
+                        }],
                     });
                 @endif
 
@@ -663,7 +719,7 @@
                                 labels: {
                                     style: {
                                         color: '#475569',
-                                        fontSize: '10px'
+                                        fontSize: '11px', fontWeight: '500'
                                     }
                                 },
                             },
@@ -691,6 +747,21 @@
                         tooltip: {
                             valueSuffix: ' konten',
                             valueDecimals: 0,
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            borderWidth: 0,
+                            borderRadius: 8,
+                            shadow: {
+                                color: 'rgba(0, 0, 0, 0.15)',
+                                offsetX: 0,
+                                offsetY: 4,
+                                opacity: 0.8,
+                                width: 8
+                            },
+                            style: {
+                                color: '#F8FAFC',
+                                fontSize: '13px',
+                                fontWeight: '500',
+                            },
                         },
                         plotOptions: {
                             bar: {
@@ -703,6 +774,11 @@
                                 },
                                 borderWidth: 0,
                                 borderRadius: '50%',
+                                states: {
+                                    hover: {
+                                        brightness: 0.15,
+                                    }
+                                }
                             }
                         },
                         series: [{
@@ -785,6 +861,21 @@
                         tooltip: {
                             valueSuffix: ' konten',
                             valueDecimals: 0,
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            borderWidth: 0,
+                            borderRadius: 8,
+                            shadow: {
+                                color: 'rgba(0, 0, 0, 0.15)',
+                                offsetX: 0,
+                                offsetY: 4,
+                                opacity: 0.8,
+                                width: 8
+                            },
+                            style: {
+                                color: '#F8FAFC',
+                                fontSize: '13px',
+                                fontWeight: '500',
+                            },
                         },
                         plotOptions: {
                             column: {
@@ -795,7 +886,7 @@
                                     }
                                 },
                                 borderWidth: 0,
-                                borderRadius: 4,
+                                borderRadius: 6,
                                 groupPadding: 0.28,
                                 pointPadding: 0,
                                 colorByPoint: true,
@@ -803,12 +894,17 @@
                                 dataLabels: {
                                     enabled: true,
                                     style: {
-                                        fontSize: '14px',
-                                        fontWeight: 'bold',
-                                        color: '#334155',
+                                        fontSize: '13px',
+                                        fontWeight: '700',
+                                        color: '#1E293B',
                                         textOutline: 'none',
                                     },
                                 },
+                                states: {
+                                    hover: {
+                                        brightness: 0.1,
+                                    }
+                                }
                             },
                         },
                         series: [{
@@ -1055,6 +1151,21 @@
                             shared: true,
                             valueSuffix: ' konten',
                             valueDecimals: 0,
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            borderWidth: 0,
+                            borderRadius: 8,
+                            shadow: {
+                                color: 'rgba(0, 0, 0, 0.15)',
+                                offsetX: 0,
+                                offsetY: 4,
+                                opacity: 0.8,
+                                width: 8
+                            },
+                            style: {
+                                color: '#F8FAFC',
+                                fontSize: '13px',
+                                fontWeight: '500',
+                            },
                         },
                         plotOptions: {
                             column: {
@@ -1067,7 +1178,7 @@
                                 grouping: false,
                                 pointWidth: 22,
                                 borderWidth: 0,
-                                borderRadius: 3,
+                                borderRadius: 4,
                                 dataLabels: {
                                     enabled: false
                                 },
@@ -1075,6 +1186,9 @@
                                     inactive: {
                                         opacity: 1
                                     },
+                                    hover: {
+                                        brightness: 0.1,
+                                    }
                                 },
                             },
                         },
@@ -1105,7 +1219,7 @@
                     class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
                     <div class="bg-white px-6 py-4 border-b border-gray-200">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-lg font-bold text-slate-900" id="modal-title">Semua Deadline Produksi</h3>
+                            <h3 class="text-sm font-bold text-slate-900" id="modal-title">Semua Deadline Produksi</h3>
                             <button type="button" onclick="closeDeadlineModal()"
                                 class="text-gray-400 hover:text-gray-500 focus:outline-none">
                                 <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1152,13 +1266,13 @@
                                                 @endif
                                             </div>
                                         </div>
-                                        <div class="flex-shrink-0 text-right">
+                                        <div class="shrink-0 text-right">
                                             <div
-                                                class="text-sm font-semibold {{ $content->production_deadline->isPast() ? 'text-red-600' : ($content->production_deadline->isToday() || $content->production_deadline->diffInDays(now()) <= 2 ? 'text-amber-600' : 'text-slate-900') }}">
+                                                class="text-sm font-semibold {{ $content->production_deadline->lt(today()) ? 'text-red-600' : ($content->production_deadline->isToday() || $content->production_deadline->diffInDays(now()) <= 2 ? 'text-amber-600' : 'text-slate-900') }}">
                                                 {{ $content->production_deadline->format('d M Y') }}
                                             </div>
                                             <div class="text-xs text-slate-500 mt-0.5">
-                                                @if ($content->production_deadline->isPast())
+                                                @if ($content->production_deadline->lt(today()))
                                                     <span class="text-red-600 font-medium">Terlambat
                                                         {{ $content->production_deadline->diffForHumans() }}</span>
                                                 @elseif ($content->production_deadline->isToday())

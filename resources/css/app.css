@@ -2,6 +2,7 @@
 @import 'tailwindcss';
 @import './notifications.css';
 
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
 @source "../views/**/*.blade.php";
 @source "../js/**/*.js";
 
@@ -198,6 +199,34 @@
     margin: 0;
   }
   
+}
+
+@layer utilities {
+  .content-planning-pagination nav a {
+    color: #3D79B8;
+    background-color: #f0fdfa;
+    border-color: #89b7e8;
+  }
+
+  .content-planning-pagination nav a:hover {
+    color: #c1d6ee;
+    background-color: #99c0ea;
+  }
+
+  .content-planning-pagination nav a:focus-visible {
+    outline: 2px solid #3D79B8;
+    outline-offset: 2px;
+  }
+
+  .content-planning-pagination [aria-current="page"] > span {
+    color: #fff;
+    background-color: #3D79B8;
+    border-color: #3D79B8;
+  }
+
+}
+
+@layer components {
   /* Responsive table wrapper */
   .table-wrapper {
     overflow-x: auto;

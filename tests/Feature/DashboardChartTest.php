@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\ContentStatus;
+use App\Models\Campus;
 use App\Models\Content;
+use App\Models\ContentPillar;
+use App\Models\ContentType;
 use App\Models\User;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,14 +23,14 @@ class DashboardChartTest extends TestCase
         $this->travelTo(now()->setDate(2026, 10, 24)->setTime(12, 0));
     }
 
-    public function test_chart_counts_seven_days_including_empty_days_and_excludes_outside_dates(): void
+    public function test_chart_counts_custom_period_by_draft_date_including_empty_days(): void
     {
         $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
         foreach (['2026-10-17 23:59:59', '2026-10-18 00:00:00', '2026-10-24 09:00:00', '2026-10-24 23:59:59', '2026-10-25 00:00:00'] as $date) {
-            Content::factory()->create(['created_at' => $date]);
+            Content::factory()->create(['draft_date' => substr($date, 0, 10), 'created_at' => '2026-09-01']);
         }
 
-        $response = $this->actingAs($user)->get(route('super-admin.dashboard'));
+        $response = $this->actingAs($user)->get(route('super-admin.dashboard', ['period' => 'custom', 'start_date' => '2026-10-18', 'end_date' => '2026-10-24']));
 
         $response->assertOk()->assertSee('id="content-chart"', false)
             ->assertViewHas('contentChart', function (array $chart): bool {
@@ -183,13 +186,87 @@ class DashboardChartTest extends TestCase
             ->assertSee('Tidak ada deadline yang mendesak.');
     }
 
-    public function test_empty_dashboard_shows_seven_zero_values(): void
+    public function test_empty_dashboard_shows_zero_values_for_month(): void
     {
         $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
 
         $this->actingAs($user)->get(route('super-admin.dashboard'))
             ->assertOk()
-            ->assertViewHas('contentChart', fn (array $chart): bool => $chart['data'] === [0, 0, 0, 0, 0, 0, 0])
+            ->assertViewHas('contentChart', fn (array $chart): bool => $chart['data'] === array_fill(0, 31, 0))
             ->assertViewHas('contentStatusChart', fn (array $chart): bool => $chart['data'] === [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    }
+
+    public function test_super_admin_trend_covers_each_selected_period(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        Content::factory()->create(['draft_date' => '2026-10-20', 'created_at' => '2025-01-01']);
+        foreach (['weekly' => 7, 'monthly' => 31, 'yearly' => 365] as $period => $days) {
+            $this->actingAs($user)->get(route('super-admin.dashboard', ['period' => $period]))
+                ->assertOk()->assertViewHas('contentChart', function (array $chart) use ($days): bool {
+                    $this->assertCount($days, $chart['data']);
+                    $this->assertSame(1, array_sum($chart['data']));
+
+                    return true;
+                });
+        }
+    }
+
+    public function test_monitoring_shows_five_latest_updates_and_all_filtered_records_in_modal(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        $contents = Content::factory()->count(101)->recycle([
+            Campus::factory()->create(),
+            ContentPillar::factory()->create(),
+            ContentType::factory()->create(),
+            $user,
+        ])->create([
+            'status' => ContentStatus::Revision,
+            'updated_at' => now()->subDay(),
+        ]);
+        $contents->first()->forceFill(['updated_at' => now()])->save();
+        Content::factory()->create(['status' => ContentStatus::Done]);
+        $filters = ['status' => ContentStatus::Revision->value];
+        $expected = [$contents[0]->id, $contents[100]->id, $contents[99]->id, $contents[98]->id, $contents[97]->id];
+
+        $this->actingAs($user)->get(route('super-admin.dashboard', $filters))
+            ->assertOk()->assertSee('Lihat Semua')
+            ->assertViewHas('dashboardData', fn (array $data): bool => $data['recent']->pluck('id')->all() === $expected);
+
+        $this->getJson(route('dashboard.chart-detail', ['type' => 'monitoring', 'key' => 'all', 'filters' => $filters]))
+            ->assertOk()->assertJsonPath('total', 101)->assertJsonCount(101, 'items')
+            ->assertJsonPath('items.0.id', $expected[0])->assertJsonPath('items.1.id', $expected[1]);
+    }
+
+    public function test_monitoring_handles_empty_and_small_results(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        $this->actingAs($user)->get(route('super-admin.dashboard'))
+            ->assertOk()->assertViewHas('dashboardData', fn (array $data): bool => $data['recent']->isEmpty());
+        $this->getJson(route('dashboard.chart-detail', ['type' => 'monitoring', 'key' => 'all']))
+            ->assertOk()->assertJsonCount(0, 'items');
+
+        $content = Content::factory()->create();
+        $this->get(route('super-admin.dashboard'))
+            ->assertOk()->assertViewHas('dashboardData', fn (array $data): bool => $data['recent']->pluck('id')->all() === [$content->id]);
+    }
+
+    public function test_monitoring_rejects_non_super_admin(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $this->actingAs($user)->getJson(route('dashboard.chart-detail', ['type' => 'monitoring', 'key' => 'all']))
+            ->assertForbidden();
+    }
+
+    public function test_publication_uses_publication_date_not_draft_date(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
+        Content::factory()->create(['draft_date' => '2026-09-01', 'publication_date' => '2026-10-30', 'status' => ContentStatus::Scheduled]);
+        $this->actingAs($user)->get(route('super-admin.dashboard'))
+            ->assertOk()->assertViewHas('publicationChart', function (array $chart): bool {
+                $this->assertCount(31, $chart['scheduled']);
+                $this->assertSame(1, $chart['scheduled'][29]);
+
+                return true;
+            });
     }
 }

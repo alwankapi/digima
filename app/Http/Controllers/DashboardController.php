@@ -92,6 +92,20 @@ class DashboardController extends Controller
             return null;
         }
 
+        if ($user->role === UserRole::SuperAdmin) {
+            [$start, $end] = DashboardFilters::range($this->plannerFilters);
+            $counts = $query->selectRaw('DATE(draft_date) as date, COUNT(*) as total')
+                ->groupByRaw('DATE(draft_date)')->pluck('total', 'date');
+            $chart = ['categories' => [], 'keys' => [], 'data' => []];
+            for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
+                $chart['categories'][] = $date->translatedFormat('d M Y');
+                $chart['keys'][] = $date->toDateString();
+                $chart['data'][] = (int) ($counts[$date->toDateString()] ?? 0);
+            }
+
+            return $chart;
+        }
+
         $start = now()->startOfDay()->subDays(6);
         $counts = $query->where('created_at', '>=', $start)
             ->where('created_at', '<', $start->copy()->addDays(7))
@@ -224,7 +238,9 @@ class DashboardController extends Controller
     /** @return array{categories: list<string>, scheduled: list<int>, uploaded: list<int>}|null */
     private function getPublicationChart(User $user): ?array
     {
-        $query = $this->applyPlannerFilters(Content::query());
+        $query = $user->role === UserRole::SuperAdmin
+            ? DashboardFilters::apply(Content::query(), $this->plannerFilters, 'publication_date')
+            : $this->applyPlannerFilters(Content::query());
 
         if ($user->role === UserRole::ContentPlanner) {
             $query->where('planner_id', $user->id);
@@ -236,6 +252,10 @@ class DashboardController extends Controller
 
         $start = now()->startOfDay()->subDays(29);
         $end = now()->endOfDay();
+        if ($user->role === UserRole::SuperAdmin) {
+            [$start, $end] = DashboardFilters::range($this->plannerFilters);
+            $end = $end->endOfDay();
+        }
 
         $data = $query->whereIn('status', [ContentStatus::Scheduled, ContentStatus::Uploaded])
             ->where('publication_date', '>=', $start)
@@ -249,7 +269,7 @@ class DashboardController extends Controller
 
         $chart = ['categories' => [], 'keys' => [], 'scheduled' => [], 'uploaded' => []];
 
-        for ($day = 0; $day < 30; $day++) {
+        for ($day = 0; $day <= (int) $start->diffInDays($end); $day++) {
             $date = $start->copy()->addDays($day);
             $dateString = $date->toDateString();
             $chart['categories'][] = $date->translatedFormat('d M');
@@ -280,7 +300,7 @@ class DashboardController extends Controller
     public function chartDetail(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'type' => ['required', 'in:daily,status,campus,section,pillar,publication,card'],
+            'type' => ['required', 'in:daily,status,campus,section,pillar,publication,card,monitoring'],
             'key' => ['required', 'string', 'max:100'],
             'series' => ['nullable', 'in:scheduled,uploaded'],
         ]);
@@ -291,7 +311,9 @@ class DashboardController extends Controller
             $this->plannerFilters = DashboardFilters::validate($filterRequest);
         }
 
-        $query = $this->scopedContentQuery($request->user());
+        $query = $request->user()->role === UserRole::SuperAdmin && $validated['type'] === 'publication'
+            ? DashboardFilters::apply(Content::query(), $this->plannerFilters, 'publication_date')
+            : $this->scopedContentQuery($request->user());
         abort_if($query === null, 403);
 
         $type = $validated['type'];
@@ -309,7 +331,7 @@ class DashboardController extends Controller
                 break;
 
             case 'daily':
-                $query->whereDate('created_at', $date);
+                $query->whereDate($request->user()->role === UserRole::SuperAdmin ? 'draft_date' : 'created_at', $date);
                 $subtitle = 'Tanggal Draft Konten '.$date->translatedFormat('d M Y');
                 break;
 
@@ -348,10 +370,15 @@ class DashboardController extends Controller
 
         $total = (clone $query)->count();
 
+        if ($type === 'monitoring') {
+            abort_unless($request->user()->role === UserRole::SuperAdmin, 403);
+            $subtitle = 'Seluruh konten sesuai filter laporan. Detail bersifat baca-saja.';
+            $query->latest('updated_at')->orderByDesc('id');
+        } else {
+            $query->orderBy('production_deadline')->orderBy('id')->limit(100);
+        }
+
         $items = $query->with(['campus', 'pillar'])
-            ->orderBy('production_deadline')
-            ->orderBy('id')
-            ->limit(100)
             ->get()
             ->map(fn (Content $content): array => [
                 'id' => $content->id,
@@ -532,7 +559,7 @@ class DashboardController extends Controller
             ];
 
             $recent = $this->applyPlannerFilters(Content::query())->with(['campus', 'pillar', 'type', 'planner', 'editor'])
-                ->latest('updated_at')
+                ->latest('updated_at')->orderByDesc('id')
                 ->limit(5)
                 ->get();
 
