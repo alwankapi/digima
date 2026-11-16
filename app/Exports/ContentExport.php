@@ -50,9 +50,9 @@ class ContentExport implements FromQuery, WithHeadings, WithMapping
             $content->status->label(),
             $content->is_priority ? 'Ya' : 'Tidak',
             $content->draft_date?->format('d M Y') ?? '—',
-            $content->production_deadline?->format('d M Y') ?? '—',
+            $content->production_deadline ? $content->production_deadline->format('d M Y, H:i').' WIB' : '—',
             $content->shooting_date?->format('d M Y') ?? '—',
-            $content->publication_date?->format('d M Y') ?? '—',
+            $content->publication_date ? $content->publication_date->format('d M Y, H:i').' WIB' : '—',
         ];
     }
 }

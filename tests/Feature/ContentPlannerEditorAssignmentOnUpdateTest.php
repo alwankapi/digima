@@ -148,7 +148,7 @@ class ContentPlannerEditorAssignmentOnUpdateTest extends TestCase
         ]);
         $data = $this->payload($content, $editor->id);
         $data['asset_link'] = 'https://example.com/asset';
-        $data['publication_date'] = now()->addWeek()->format('Y-m-d');
+        $data['publication_date'] = now()->addWeek()->format('Y-m-d\TH:i');
 
         $this->actingAs($planner)->get(route('content-planning.edit', $content))
             ->assertOk()->assertDontSee('name="editor_id"', false);
@@ -165,7 +165,7 @@ class ContentPlannerEditorAssignmentOnUpdateTest extends TestCase
             'section' => $content->section, 'content_pillar_id' => $content->content_pillar_id,
             'content_type_id' => $content->content_type_id, 'editor_id' => $editorId,
             'draft_date' => $content->draft_date->format('Y-m-d'),
-            'production_deadline' => $content->production_deadline->format('Y-m-d'),
+            'production_deadline' => $content->production_deadline->format('Y-m-d\TH:i'),
         ];
     }
 }

@@ -1,4 +1,5 @@
 import './notifications.js';
+import './datetime-picker.js';
 document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
     const container = filterForm.querySelector('[data-filter-container]');
     const toggle = filterForm.querySelector('[data-filter-toggle]');

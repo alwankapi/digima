@@ -85,7 +85,7 @@
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? 'Belum dipilih' }}</td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? 'Belum dipilih' }}</td>
 <td class="px-6 py-4 text-sm text-slate-600">{{ $content->platforms->pluck('name')->join(', ') }}</td>
-<td class="px-6 py-4 text-sm text-slate-600">{{ $content->publication_date?->translatedFormat('d M Y') ?? 'Belum dijadwalkan' }}</td>
+<td class="px-6 py-4 text-sm text-slate-600">{{ $content->publication_date ? $content->publication_date->translatedFormat('d M Y, H:i') . ' WIB' : 'Belum dijadwalkan' }}</td>
 <td class="px-6 py-4">
 <div class="flex flex-col gap-1">
 <x-status-badge :status="$content->status"/>

@@ -32,15 +32,15 @@ class ContentRescheduled extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'description' => 'Tanggal publikasi diubah oleh '.$this->rescheduledBy.' ke '.$this->newDate->format('d/m/Y'),
+            'description' => 'Tanggal publikasi diubah oleh '.$this->rescheduledBy.' ke '.$this->newDate->format('d/m/Y H:i').' WIB',
             'url' => self::contentUrl($notifiable, $this->content->id),
             'title' => 'Tanggal publikasi diubah',
             'message' => sprintf(
                 '%s mengubah tanggal publikasi "%s" dari %s ke %s.',
                 $this->rescheduledBy,
                 $this->content->title,
-                $this->oldDate?->format('d/m/Y') ?? '(belum ada)',
-                $this->newDate->format('d/m/Y')
+                $this->oldDate ? $this->oldDate->format('d/m/Y H:i').' WIB' : '(belum ada)',
+                $this->newDate->format('d/m/Y H:i').' WIB'
             ),
             'type' => 'content_rescheduled',
             'content_id' => $this->content->id,

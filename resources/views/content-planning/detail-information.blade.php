@@ -17,8 +17,8 @@
         'Editor' => $content->editor?->name ?? 'Belum ditugaskan',
         'Content Planner' => $content->planner?->name,
         'Tanggal Draft' => $content->draft_date?->translatedFormat('d F Y'),
-        'Deadline Produksi' => $content->production_deadline?->translatedFormat('d F Y'),
-        'Tanggal Publikasi' => $content->publication_date?->translatedFormat('d F Y'),
+        'Deadline Produksi' => $content->production_deadline ? $content->production_deadline->translatedFormat('d F Y, H:i') . ' WIB' : null,
+        'Tanggal Publikasi' => $content->publication_date ? $content->publication_date->translatedFormat('d F Y, H:i') . ' WIB' : null,
     ] as $label => $value)
         <div class="min-w-0 rounded-lg border border-gray-200 bg-gray-50/50 p-3">
             <dt class="mb-2 block text-[10px] font-bold uppercase tracking-wide text-gray-500">{{ $label }}</dt>

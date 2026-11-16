@@ -66,7 +66,7 @@ class DigimaWorkflowTest extends TestCase
         $admin->campuses()->attach($content->campus_id);
         $platforms = Platform::factory()->count(2)->create();
         $content->platforms()->attach($platforms->modelKeys());
-        $this->actingAs($admin)->post(route('publish-calendar.reschedule', $content), ['publication_date' => '2027-01-01'])->assertRedirect();
+        $this->actingAs($admin)->post(route('publish-calendar.reschedule', $content), ['publication_date' => '2027-01-01T10:00'])->assertRedirect();
         $this->assertSame(ContentStatus::Scheduled, $content->fresh()->status);
         $this->get(route('admin-social-media.show', $content))->assertOk()->assertSee('Penting: link publikasi belum diisi.');
         $this->post(route('link-upload.store', $content), ['platform_id' => $platforms->first()->id, 'link' => ''])->assertSessionHasErrors('link');
@@ -81,7 +81,7 @@ class DigimaWorkflowTest extends TestCase
     {
         $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
         $content = Content::factory()->create(['status' => ContentStatus::Done]);
-        $this->actingAs($admin)->post(route('publish-calendar.reschedule', $content), ['publication_date' => '2027-01-01'])->assertForbidden();
+        $this->actingAs($admin)->post(route('publish-calendar.reschedule', $content), ['publication_date' => '2027-01-01T10:00'])->assertForbidden();
         $this->assertNull($content->fresh()->publication_date);
     }
 }

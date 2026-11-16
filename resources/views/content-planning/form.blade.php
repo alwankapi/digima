@@ -15,7 +15,7 @@
             @endif
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Tema Konten</label>
+                    <label class="block text-sm font-semibold text-slate-700">Tema Konten *</label>
                     <input name="title" value="{{ old('title', $content->title) }}" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     @error('title')
@@ -23,7 +23,7 @@
                     @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Kampus</label>
+                    <label class="block text-sm font-semibold text-slate-700">Kampus *</label>
                     <x-campus-select :campuses="$campuses"><select name="campus_id" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Pilih kampus</option>
@@ -46,7 +46,7 @@
                 </div>
                 @endif
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Content Pillar</label>
+                    <label class="block text-sm font-semibold text-slate-700">Content Pillar *</label>
                     <select name="content_pillar_id" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Pilih Content Pillar</option>
@@ -56,7 +56,7 @@
                     </select>
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Jenis Konten</label>
+                    <label class="block text-sm font-semibold text-slate-700">Jenis Konten *</label>
                     <select name="content_type_id" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Pilih Jenis Konten</option>
@@ -99,23 +99,32 @@
                     </div>
                 @endif
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Tanggal Draft</label>
+                    <label class="block text-sm font-semibold text-slate-700">Tanggal Draft *</label>
                     <input type="date" name="draft_date"
                         value="{{ old('draft_date', $content->draft_date?->format('Y-m-d')) }}" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Deadline Produksi</label>
-                    <input type="date" name="production_deadline"
-                        value="{{ old('production_deadline', $content->production_deadline?->format('Y-m-d')) }}" required
+                    <label class="block text-sm font-semibold text-slate-700">Deadline Produksi (WIB) *</label>
+                    <input type="text" name="production_deadline" required data-datetime-picker
+                        value="{{ old('production_deadline', $content->production_deadline?->format('Y-m-d\TH:i')) }}"
+                        placeholder="Pilih tanggal dan jam"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    @error('production_deadline')
+                        <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
+                    @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Tanggal Publikasi</label>
-                    <input type="date" name="publication_date"
-                        value="{{ old('publication_date', $content->publication_date?->format('Y-m-d')) }}"
+                    <label class="block text-sm font-semibold text-slate-700">Tanggal Publikasi (WIB)</label>
+                    <input type="text" name="publication_date" data-datetime-picker
+                        value="{{ old('publication_date', $content->publication_date?->format('Y-m-d\TH:i')) }}"
+                        placeholder="Pilih tanggal dan jam"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    @error('publication_date')
+                        <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
+                    @enderror
                 </div>
+
                 @if ($content->status === \App\ContentStatus::ToDo)
                     <div class="space-y-2">
                         <input type="hidden" name="is_priority" value="0">
@@ -200,6 +209,9 @@
             const editorField = document.getElementById('editorField');
             const editorSelect = document.getElementById('editorSelect');
 
+            const deadlineInput = document.querySelector('[name="production_deadline"]');
+            const publicationInput = document.querySelector('[name="publication_date"]');
+
             function toggleMarcomFields() {
                 const marcom = sectionSelect.value === 'Marcom';
                 if (editorField) {
@@ -208,7 +220,6 @@
                     if (marcom) editorSelect.value = '';
                 }
                 document.querySelector('[name="asset_link"]').required = marcom;
-                document.querySelector('[name="publication_date"]').required = marcom;
                 document.querySelector('[name="asset_link"]').previousElementSibling.textContent = marcom ? 'Link Content/Asset *' : 'Link Asset';
                 document.querySelector('[name="production_notes"]').previousElementSibling.textContent = marcom ? 'Catatan (opsional)' : 'Catatan Produksi';
                 document.querySelectorAll('[name="is_priority"]').forEach(function(input) {
@@ -220,12 +231,16 @@
                     input.closest('.space-y-2').hidden = marcom;
                     input.disabled = marcom;
                 });
-                ['draft_date', 'production_deadline'].forEach(function(name) {
-                    const input = document.querySelector('[name="' + name + '"]');
-                    input.required = !marcom;
-                    input.disabled = marcom;
-                    input.closest('.space-y-2').hidden = marcom;
-                });
+                const draftDate = document.querySelector('[name="draft_date"]');
+                draftDate.required = !marcom;
+                draftDate.disabled = marcom;
+                draftDate.closest('.space-y-2').hidden = marcom;
+                
+                deadlineInput.required = !marcom;
+                deadlineInput.disabled = marcom;
+                deadlineInput.closest('.space-y-2').hidden = marcom;
+                
+                publicationInput.required = marcom;
             }
             sectionSelect.addEventListener('change', toggleMarcomFields);
             toggleMarcomFields();

@@ -20,7 +20,7 @@ class Content extends Model
 
     protected function casts(): array
     {
-        return ['draft_date' => 'date', 'production_deadline' => 'date', 'shooting_date' => 'date', 'publication_date' => 'date', 'reference_links' => 'array', 'status' => ContentStatus::class, 'is_priority' => 'boolean', 'production_uploaded' => 'boolean'];
+        return ['draft_date' => 'date', 'production_deadline' => 'datetime', 'shooting_date' => 'date', 'publication_date' => 'datetime', 'reference_links' => 'array', 'status' => ContentStatus::class, 'is_priority' => 'boolean', 'production_uploaded' => 'boolean'];
     }
 
     public function campus(): BelongsTo

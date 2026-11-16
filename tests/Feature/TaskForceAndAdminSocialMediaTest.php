@@ -78,7 +78,7 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
             'content_pillar_id' => $pillar->id,
             'content_type_id' => $type->id,
             'asset_link' => 'https://drive.google.com/test',
-            'publication_date' => now()->addDays(7)->toDateString(),
+            'publication_date' => now()->addDays(7)->format('Y-m-d\TH:i'),
             'platforms' => [$platform->id],
             'task_force_notes' => 'Catatan konten jadi',
         ])->assertRedirect(route('task-force.index'));
@@ -122,7 +122,7 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
             'title' => 'Konten tanpa klasifikasi',
             'campus_id' => $campus->id,
             'asset_link' => 'https://drive.google.com/file/d/final/view',
-            'publication_date' => now()->toDateString(),
+            'publication_date' => now()->format('Y-m-d\TH:i'),
             'task_force_notes' => 'Tolong publikasikan sore hari.',
             'brief' => 'Brief tidak boleh disimpan.',
         ], $metadata))->assertRedirect(route('task-force.index'))->assertSessionHasNoErrors();
@@ -158,7 +158,7 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
             'title' => 'Konten tidak valid',
             'campus_id' => $campus->id,
             'asset_link' => 'https://drive.google.com/file/d/final/view',
-            'publication_date' => now()->toDateString(),
+            'publication_date' => now()->format('Y-m-d\TH:i'),
             'content_pillar_id' => -1,
             'content_type_id' => -1,
             'platforms' => [-1],
@@ -175,7 +175,7 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
             'title' => 'Tanpa catatan',
             'campus_id' => $campus->id,
             'asset_link' => 'https://drive.google.com/file/d/final/view',
-            'publication_date' => now()->toDateString(),
+            'publication_date' => now()->format('Y-m-d\TH:i'),
         ])->assertSessionHasNoErrors()->assertRedirect();
         $content = Content::where('title', 'Tanpa catatan')->sole();
         $this->assertNull($content->task_force_notes);
@@ -215,7 +215,7 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
             'content_pillar_id' => $pillar->id,
             'content_type_id' => $type->id,
             'asset_link' => 'https://drive.google.com/test',
-            'publication_date' => now()->addDays(7)->toDateString(),
+            'publication_date' => now()->addDays(7)->format('Y-m-d\TH:i'),
             'platforms' => [$platform->id],
         ])->assertRedirect();
 

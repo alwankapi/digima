@@ -49,7 +49,7 @@
 </div>
 <div class="min-w-0 rounded-lg border border-gray-200 p-3">
     <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tanggal Publikasi</dt>
-    <dd class="mt-2 text-sm font-semibold text-slate-900">{{ $content->publication_date?->translatedFormat('d F Y') ?? 'Belum dijadwalkan' }}</dd>
+    <dd class="mt-2 text-sm font-semibold text-slate-900">{{ $content->publication_date ? $content->publication_date->translatedFormat('d F Y, H:i') . ' WIB' : 'Belum dijadwalkan' }}</dd>
 </div>
 <div class="min-w-0 rounded-lg border border-gray-200 p-3 sm:col-span-2">
     <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Link Hasil Edit · konten jadi</dt>
@@ -138,8 +138,8 @@
 <form method="POST" action="{{ route('publish-calendar.reschedule', $content) }}" class="p-6">
 @csrf
 <div class="space-y-2">
-<label class="block text-sm font-medium text-slate-700">Tanggal Publikasi Baru</label>
-<input type="date" name="publication_date" value="{{ $content->publication_date?->format('Y-m-d') }}" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+<label class="block text-sm font-medium text-slate-700">Tanggal Publikasi Baru (WIB)</label>
+<input type="datetime-local" name="publication_date" value="{{ $content->publication_date?->format('Y-m-d\TH:i') }}" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
 </div>
 <div class="flex gap-3 mt-6">
 <button type="button" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" onclick="document.getElementById('rescheduleDialog').close()">Batal</button>

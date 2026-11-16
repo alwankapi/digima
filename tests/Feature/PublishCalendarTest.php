@@ -146,12 +146,12 @@ class PublishCalendarTest extends TestCase
                 'task_force_id' => $user->id,
                 'campus_id' => $campus->id,
                 'section' => 'Task Force',
-                'publication_date' => '2026-10-15',
+                'publication_date' => '2026-10-15T10:00',
                 'status' => ContentStatus::Scheduled,
             ];
             $contents = Content::factory()->count(3)->create($attributes);
-            $otherDate = Content::factory()->create(array_merge($attributes, ['publication_date' => '2026-10-16']));
-            $hidden = Content::factory()->create(['publication_date' => '2026-10-15', 'status' => ContentStatus::Scheduled]);
+            $otherDate = Content::factory()->create(array_merge($attributes, ['publication_date' => '2026-10-16T10:00']));
+            $hidden = Content::factory()->create(['publication_date' => '2026-10-15T10:00', 'status' => ContentStatus::Scheduled]);
 
             $response = $this->actingAs($user)->get(route('publish-calendar.index', ['date' => '2026-10-15']))
                 ->assertOk()->assertDontSee($otherDate->title);
@@ -178,7 +178,7 @@ class PublishCalendarTest extends TestCase
     public function test_daily_list_preserves_filters(): void
     {
         $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
-        $content = Content::factory()->create(['publication_date' => '2026-10-15', 'status' => ContentStatus::Scheduled]);
+        $content = Content::factory()->create(['publication_date' => '2026-10-15T10:00', 'status' => ContentStatus::Scheduled]);
         $this->actingAs($user)->get(route('publish-calendar.index', ['date' => '2026-10-15', 'status' => 'uploaded']))
             ->assertOk()->assertDontSee($content->title)->assertSee('Tidak ada konten hari ini.');
     }
@@ -196,7 +196,7 @@ class PublishCalendarTest extends TestCase
 
         $this->actingAs($planner)
             ->post(route('publish-calendar.reschedule', $content), [
-                'publication_date' => $newDate->format('Y-m-d'),
+                'publication_date' => $newDate->format('Y-m-d\TH:i'),
             ])
             ->assertRedirect();
 
@@ -216,7 +216,7 @@ class PublishCalendarTest extends TestCase
 
         $this->actingAs($planner)
             ->post(route('publish-calendar.reschedule', $content), [
-                'publication_date' => now()->addWeek()->format('Y-m-d'),
+                'publication_date' => now()->addWeek()->format('Y-m-d\TH:i'),
             ]);
 
         $this->assertDatabaseHas('activity_logs', [
@@ -244,7 +244,7 @@ class PublishCalendarTest extends TestCase
 
         $this->actingAs($adminSM)
             ->post(route('publish-calendar.reschedule', $content), [
-                'publication_date' => now()->addWeek()->format('Y-m-d'),
+                'publication_date' => now()->addWeek()->format('Y-m-d\TH:i'),
             ]);
 
         Notification::assertSentTo($planner, ContentRescheduled::class);
@@ -262,7 +262,7 @@ class PublishCalendarTest extends TestCase
 
         $this->actingAs($editor)
             ->post(route('publish-calendar.reschedule', $content), [
-                'publication_date' => now()->addWeek()->format('Y-m-d'),
+                'publication_date' => now()->addWeek()->format('Y-m-d\TH:i'),
             ])
             ->assertForbidden();
     }

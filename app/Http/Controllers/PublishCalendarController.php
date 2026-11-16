@@ -160,7 +160,7 @@ class PublishCalendarController extends Controller
         abort_unless(in_array($content->status, [ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded], true), 403);
 
         $validated = $request->validate([
-            'publication_date' => ['required', 'date_format:Y-m-d'],
+            'publication_date' => ['required', 'date_format:Y-m-d\TH:i'],
         ]);
 
         if (! app(PublicationSchedule::class)->change($content, $user, $validated['publication_date'])) {

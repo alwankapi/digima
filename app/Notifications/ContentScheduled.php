@@ -26,13 +26,13 @@ class ContentScheduled extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'description' => 'Konten dijadwalkan untuk '.$this->content->publication_date?->format('d/m/Y'),
+            'description' => 'Konten dijadwalkan untuk '.($this->content->publication_date ? $this->content->publication_date->format('d/m/Y H:i').' WIB' : '—'),
             'url' => self::contentUrl($notifiable, $this->content->id),
             'type' => 'content_scheduled',
             'content_id' => $this->content->id,
             'content_code' => $this->content->content_code,
             'title' => $this->content->title,
-            'publication_date' => $this->content->publication_date?->format('Y-m-d'),
+            'publication_date' => $this->content->publication_date?->format('Y-m-d H:i'),
             'campus' => $this->content->campus->name,
         ];
     }

@@ -260,7 +260,7 @@ class DashboardChartTest extends TestCase
     public function test_publication_uses_publication_date_not_draft_date(): void
     {
         $user = User::factory()->create(['role' => UserRole::SuperAdmin]);
-        Content::factory()->create(['draft_date' => '2026-09-01', 'publication_date' => '2026-10-30', 'status' => ContentStatus::Scheduled]);
+        Content::factory()->create(['draft_date' => '2026-09-01', 'publication_date' => '2026-10-30T10:00', 'status' => ContentStatus::Scheduled]);
         $this->actingAs($user)->get(route('super-admin.dashboard'))
             ->assertOk()->assertViewHas('publicationChart', function (array $chart): bool {
                 $this->assertCount(31, $chart['scheduled']);

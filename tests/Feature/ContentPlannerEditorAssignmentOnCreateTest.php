@@ -40,7 +40,7 @@ class ContentPlannerEditorAssignmentOnCreateTest extends TestCase
             'content_type_id' => $type->id,
             'platforms' => [$platform->id],
             'draft_date' => now()->format('Y-m-d'),
-            'production_deadline' => now()->addWeek()->format('Y-m-d'),
+            'production_deadline' => now()->addWeek()->format('Y-m-d\TH:i'),
         ], $overrides);
     }
 

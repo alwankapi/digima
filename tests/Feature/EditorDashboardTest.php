@@ -42,16 +42,16 @@ class EditorDashboardTest extends TestCase
     {
         $editor = User::factory()->create(['role' => UserRole::Editor]);
         $factory = Content::factory()->state(['editor_id' => $editor->id, 'draft_date' => '2026-10-01']);
-        $late = $factory->create(['status' => ContentStatus::Revision, 'production_deadline' => '2026-10-14']);
-        $today = $factory->create(['status' => ContentStatus::OnProgress, 'production_deadline' => '2026-10-15']);
-        $edge = $factory->create(['status' => ContentStatus::ForReview, 'production_deadline' => '2026-10-22']);
-        $later = $factory->create(['status' => ContentStatus::ToDo, 'production_deadline' => '2026-10-23']);
+        $late = $factory->create(['status' => ContentStatus::Revision, 'production_deadline' => '2026-10-14T17:00']);
+        $today = $factory->create(['status' => ContentStatus::OnProgress, 'production_deadline' => '2026-10-15T17:00']);
+        $edge = $factory->create(['status' => ContentStatus::ForReview, 'production_deadline' => '2026-10-22T17:00']);
+        $later = $factory->create(['status' => ContentStatus::ToDo, 'production_deadline' => '2026-10-23T17:00']);
         $completed = [];
         foreach ([ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled] as $status) {
-            $completed[] = $factory->create(['status' => $status, 'production_deadline' => '2026-10-14']);
+            $completed[] = $factory->create(['status' => $status, 'production_deadline' => '2026-10-14T17:00']);
         }
-        $previousMonth = $factory->create(['draft_date' => '2026-09-30', 'production_deadline' => '2026-10-15']);
-        $nextMonth = $factory->create(['draft_date' => '2026-11-01', 'production_deadline' => '2026-10-15']);
+        $previousMonth = $factory->create(['draft_date' => '2026-09-30', 'production_deadline' => '2026-10-15T17:00']);
+        $nextMonth = $factory->create(['draft_date' => '2026-11-01', 'production_deadline' => '2026-10-15T17:00']);
         Content::factory()->create(['title' => 'Tugas editor lain', 'draft_date' => '2026-10-15']);
         $this->actingAs($editor)->get('/editor/dashboard?period=yearly')->assertOk()->assertDontSee('Tugas editor lain')->assertSee('period=yearly')->assertSee('Tahunan · tanggal draft')
             ->assertViewHas('dashboard', function (array $data) use ($late, $today, $edge, $previousMonth, $nextMonth, $completed): bool {
@@ -137,8 +137,8 @@ class EditorDashboardTest extends TestCase
     {
         $editor = User::factory()->create(['role' => UserRole::Editor]);
         $factory = Content::factory()->state(['editor_id' => $editor->id]);
-        $newest = $factory->create(['created_at' => '2026-10-15 00:00:00', 'production_deadline' => '2026-11-01']);
-        $oldest = $factory->create(['created_at' => '2026-10-10 00:00:00', 'production_deadline' => '2026-10-01']);
+        $newest = $factory->create(['created_at' => '2026-10-15 00:00:00', 'production_deadline' => '2026-11-01T17:00']);
+        $oldest = $factory->create(['created_at' => '2026-10-10 00:00:00', 'production_deadline' => '2026-10-01T17:00']);
         $third = $factory->create(['created_at' => '2026-10-13 00:00:00']);
         $second = $factory->create(['created_at' => '2026-10-14 00:00:00']);
         $fourth = $factory->create(['created_at' => '2026-10-12 00:00:00']);

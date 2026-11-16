@@ -257,7 +257,7 @@
                             <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? '—' }}</td>
                             <td class="px-6 py-4"><x-status-badge :status="$content->status" /></td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
-                                {{ $content->production_deadline?->format('d M Y') ?? '—' }}</td>
+                                {{ $content->production_deadline?->timezone('Asia/Jakarta')->format('d M Y H:i \W\I\B') ?? '—' }}</td>
                             <td class="px-6 py-4">
                                 <button type="button" popovertarget="content-actions-{{ $content->id }}"
                                     aria-label="Aksi konten {{ $content->title }}"

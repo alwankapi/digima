@@ -51,11 +51,11 @@ class Stage9AUsabilityTest extends TestCase
         $admin = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
         $campus = Campus::factory()->create();
         $admin->campuses()->attach($campus);
-        $visible = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Scheduled, 'publication_date' => '2026-10-17']);
-        $hidden = Content::factory()->create(['status' => ContentStatus::Scheduled, 'publication_date' => '2026-10-17']);
-        $draft = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::ToDo, 'publication_date' => '2026-10-17']);
+        $visible = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Scheduled, 'publication_date' => '2026-10-17T10:00']);
+        $hidden = Content::factory()->create(['status' => ContentStatus::Scheduled, 'publication_date' => '2026-10-17T10:00']);
+        $draft = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::ToDo, 'publication_date' => '2026-10-17T10:00']);
         $undated = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Done, 'publication_date' => null]);
-        $later = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Uploaded, 'publication_date' => '2026-12-17']);
+        $later = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Uploaded, 'publication_date' => '2026-12-17T10:00']);
         $this->actingAs($admin)->get(route('admin-social-media.index'))->assertOk()->assertSee($visible->content_code)
             ->assertSee($undated->content_code)->assertSee($later->content_code)->assertDontSee($hidden->content_code)->assertDontSee($draft->content_code);
         $this->get(route('admin-social-media.show', $undated))->assertOk()->assertSee('Belum dijadwalkan');
@@ -67,8 +67,8 @@ class Stage9AUsabilityTest extends TestCase
     public function test_task_force_calendar_requires_own_content_and_correct_period(): void
     {
         $owner = User::factory()->create(['role' => UserRole::TaskForce]);
-        $own = Content::factory()->create(['planner_id' => $owner->id, 'task_force_id' => $owner->id, 'section' => 'Task Force', 'status' => ContentStatus::Done, 'publication_date' => '2026-10-17']);
-        $other = Content::factory()->create(['task_force_id' => User::factory()->create(['role' => UserRole::TaskForce])->id, 'section' => 'Task Force', 'publication_date' => '2026-10-17']);
+        $own = Content::factory()->create(['planner_id' => $owner->id, 'task_force_id' => $owner->id, 'section' => 'Task Force', 'status' => ContentStatus::Done, 'publication_date' => '2026-10-17T10:00']);
+        $other = Content::factory()->create(['task_force_id' => User::factory()->create(['role' => UserRole::TaskForce])->id, 'section' => 'Task Force', 'publication_date' => '2026-10-17T10:00']);
         $this->actingAs($owner)->get(route('task-force.index'))->assertOk()->assertSee($own->content_code)->assertDontSee($other->content_code);
         $this->get(route('publish-calendar.index', ['year' => 2026, 'month' => 10]))->assertOk()->assertSee($own->content_code)->assertDontSee($other->content_code);
         $this->get(route('publish-calendar.index', ['year' => 2026, 'month' => 12]))->assertOk()->assertDontSee($own->content_code)
@@ -97,7 +97,7 @@ class Stage9AUsabilityTest extends TestCase
             'title' => 'Assigned during creation', 'section' => 'DIGIMA', 'campus_id' => $template->campus_id,
             'content_pillar_id' => $template->content_pillar_id, 'content_type_id' => $template->content_type_id,
             'platforms' => [$platform->id], 'editor_id' => $editor->id,
-            'draft_date' => '2026-10-13', 'production_deadline' => '2026-10-20',
+            'draft_date' => '2026-10-13', 'production_deadline' => '2026-10-20T17:00',
         ])->assertSessionHasNoErrors()->assertRedirect();
         $created = Content::where('title', 'Assigned during creation')->sole();
         $this->assertSame($editor->id, $created->editor_id);

@@ -35,7 +35,7 @@
                 <div class="flex justify-between py-2 border-b border-gray-100">
                     <dt class="text-sm font-semibold text-slate-700">Deadline Produksi</dt>
                     <dd class="text-sm text-slate-900">
-                        {{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</dd>
+                        {{ $content->production_deadline ? $content->production_deadline->translatedFormat('d F Y, H:i') . ' WIB' : '—' }}</dd>
                 </div>
             </dl>
         </article>

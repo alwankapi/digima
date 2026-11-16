@@ -36,7 +36,7 @@ class MarcomWorkflowTest extends TestCase
         return array_merge([
             'title' => 'Test Marcom',
             'asset_link' => 'https://example.org/marcom',
-            'publication_date' => now()->addWeek()->toDateString(),
+            'publication_date' => now()->addWeek()->format('Y-m-d\TH:i'),
             'brief' => 'Brief Marcom siap publikasi.',
             'campus_id' => $campus->id,
             'section' => 'Marcom',
@@ -44,7 +44,7 @@ class MarcomWorkflowTest extends TestCase
             'content_type_id' => $type->id,
             'platforms' => [$platform->id],
             'draft_date' => now()->format('Y-m-d'),
-            'production_deadline' => now()->addWeek()->format('Y-m-d'),
+            'production_deadline' => now()->addWeek()->format('Y-m-d\TH:i'),
         ], $overrides);
     }
 
@@ -137,7 +137,7 @@ class MarcomWorkflowTest extends TestCase
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
         $content = Content::factory()->create(['planner_id' => $planner->id, 'section' => 'Marcom', 'status' => ContentStatus::Done, 'publication_date' => null]);
-        $data = $this->createContentData(['publication_date' => '2026-10-20']);
+        $data = $this->createContentData(['publication_date' => '2026-10-20T10:00']);
         $this->actingAs($planner)->get(route('content-planning.edit', $content))->assertOk();
         $this->patch(route('content-planning.update', $content), $data)->assertSessionHasNoErrors();
         $this->assertSame(ContentStatus::Scheduled, $content->fresh()->status);
@@ -212,7 +212,7 @@ class MarcomWorkflowTest extends TestCase
     public function test_marcom_with_publication_date_becomes_scheduled(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
-        $data = $this->createContentData(['publication_date' => now()->addWeek()->format('Y-m-d')]);
+        $data = $this->createContentData(['publication_date' => now()->addWeek()->format('Y-m-d\TH:i')]);
 
         $this->actingAs($planner)->post(route('content-planning.store'), $data);
 
@@ -269,7 +269,7 @@ class MarcomWorkflowTest extends TestCase
 
         $data = $this->createContentData([
             'campus_id' => $campus->id,
-            'publication_date' => now()->format('Y-m-d'),
+            'publication_date' => now()->format('Y-m-d\TH:i'),
         ]);
 
         $this->actingAs($planner)->post(route('content-planning.store'), $data);
@@ -291,7 +291,7 @@ class MarcomWorkflowTest extends TestCase
 
         $data = $this->createContentData([
             'campus_id' => $campus2->id,
-            'publication_date' => now()->format('Y-m-d'),
+            'publication_date' => now()->format('Y-m-d\TH:i'),
         ]);
 
         $this->actingAs($planner)->post(route('content-planning.store'), $data);
@@ -310,7 +310,7 @@ class MarcomWorkflowTest extends TestCase
     public function test_marcom_appears_in_publish_calendar(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
-        $data = $this->createContentData(['publication_date' => now()->format('Y-m-d')]);
+        $data = $this->createContentData(['publication_date' => now()->format('Y-m-d\TH:i')]);
 
         $this->actingAs($planner)->post(route('content-planning.store'), $data);
 
@@ -326,7 +326,7 @@ class MarcomWorkflowTest extends TestCase
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
         $editor = User::factory()->create(['role' => UserRole::Editor]);
 
-        $data = $this->createContentData(['publication_date' => now()->format('Y-m-d')]);
+        $data = $this->createContentData(['publication_date' => now()->format('Y-m-d\TH:i')]);
         $this->actingAs($planner)->post(route('content-planning.store'), $data);
 
         $content = Content::where('title', 'Test Marcom')->sole();

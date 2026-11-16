@@ -20,7 +20,8 @@ class StoreContentRequest extends FormRequest
             'asset_link.required_if' => 'Link Content/Asset wajib untuk Marcom.',
             'asset_link.url' => 'Link Content/Asset harus berupa URL HTTP atau HTTPS yang valid.',
             'status.prohibited' => 'Status ditentukan workflow, bukan input form.',
-            'publication_date.date_format' => 'Tanggal publikasi harus valid dengan format YYYY-MM-DD.',
+            'publication_date.date_format' => 'Tanggal publikasi harus valid dengan format YYYY-MM-DD HH:mm.',
+            'production_deadline.date_format' => 'Deadline produksi harus valid dengan format YYYY-MM-DD HH:mm.',
         ];
     }
 
@@ -45,8 +46,8 @@ class StoreContentRequest extends FormRequest
             'editor_id' => [Rule::prohibitedIf($this->input('section') === 'Marcom'), 'nullable', 'integer', Rule::exists('users', 'id')],
             'status' => ['prohibited'],
             'draft_date' => ['exclude_if:section,Marcom', $this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date'],
-            'production_deadline' => ['exclude_if:section,Marcom', $this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date', 'after_or_equal:draft_date'],
-            'publication_date' => ['required_if:section,Marcom', 'nullable', 'date_format:Y-m-d'],
+            'production_deadline' => ['exclude_if:section,Marcom', $this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date_format:Y-m-d\TH:i', 'after_or_equal:draft_date'],
+            'publication_date' => ['required_if:section,Marcom', 'nullable', 'date_format:Y-m-d\TH:i'],
             'brief' => ['exclude_if:section,Marcom', 'nullable', 'string'],
             'reference_links' => ['exclude_if:section,Marcom', 'nullable', 'string'],
             'asset_link' => ['required_if:section,Marcom', 'nullable', 'url:http,https', 'max:2048'],

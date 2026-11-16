@@ -111,7 +111,7 @@ class ContentPlanningTest extends TestCase
     {
         $this->travelTo(now()->setDate(2026, 11, 10)->setTime(12, 0));
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
-        $first = Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => $start, 'production_deadline' => '2027-01-01']);
+        $first = Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => $start, 'production_deadline' => '2027-01-01T17:00']);
         $last = Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => $end]);
         Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => Carbon::parse($start)->subDay()]);
         Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => Carbon::parse($end)->addDay()]);
@@ -325,7 +325,7 @@ class ContentPlanningTest extends TestCase
             'content_type_id' => ContentType::factory()->create()->id,
             'platforms' => [Platform::factory()->create()->id],
             'draft_date' => now()->toDateString(),
-            'production_deadline' => now()->addWeek()->toDateString(),
+            'production_deadline' => now()->addWeek()->format('Y-m-d\TH:i'),
         ];
 
         $this->actingAs($planner)->post(route('content-planning.store'), $data)->assertSessionHasErrors('talent_id');
@@ -360,7 +360,7 @@ class ContentPlanningTest extends TestCase
         $platform = Platform::factory()->create();
         $other = Content::factory()->create(['planner_id' => $otherPlanner->id]);
 
-        $this->actingAs($planner)->post(route('content-planning.store'), ['title' => 'Tema konten kampus', 'campus_id' => $campus->id, 'section' => 'DIGIMA', 'content_pillar_id' => $pillar->id, 'content_type_id' => $type->id, 'platforms' => [$platform->id], 'draft_date' => now()->toDateString(), 'production_deadline' => now()->addWeek()->toDateString(), 'is_priority' => true])->assertRedirect(route('content-planning.index'));
+        $this->actingAs($planner)->post(route('content-planning.store'), ['title' => 'Tema konten kampus', 'campus_id' => $campus->id, 'section' => 'DIGIMA', 'content_pillar_id' => $pillar->id, 'content_type_id' => $type->id, 'platforms' => [$platform->id], 'draft_date' => now()->toDateString(), 'production_deadline' => now()->addWeek()->format('Y-m-d\TH:i'), 'is_priority' => true])->assertRedirect(route('content-planning.index'));
         $content = Content::where('title', 'Tema konten kampus')->sole();
         $this->assertSame($planner->id, $content->planner_id);
         $this->assertTrue($content->is_priority);
@@ -380,7 +380,7 @@ class ContentPlanningTest extends TestCase
             'content_type_id' => ContentType::factory()->create()->id,
             'platforms' => [Platform::factory()->create()->id],
             'draft_date' => '2026-10-23',
-            'production_deadline' => '2026-10-30',
+            'production_deadline' => '2026-10-30T17:00',
         ];
         $this->actingAs($planner)->get(route('content-planning.create'))->assertOk()->assertDontSee('<select name="section"', false);
         $this->post(route('content-planning.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
@@ -410,7 +410,7 @@ class ContentPlanningTest extends TestCase
             'content_type_id' => $content->content_type_id,
             'platforms' => [Platform::factory()->create()->id],
             'draft_date' => '2026-10-23',
-            'production_deadline' => '2026-10-30',
+            'production_deadline' => '2026-10-30T17:00',
             'section' => 'Marcom',
         ])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame('DIGIMA', $content->fresh()->section);
@@ -436,7 +436,7 @@ class ContentPlanningTest extends TestCase
             'content_type_id' => $content->content_type_id,
             'platforms' => [Platform::factory()->create()->id],
             'draft_date' => '2026-10-23',
-            'production_deadline' => '2026-10-30',
+            'production_deadline' => '2026-10-30T17:00',
         ];
 
         $this->actingAs($planner)->get(route('content-planning.create'))

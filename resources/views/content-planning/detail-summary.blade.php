@@ -10,6 +10,6 @@
     <div class="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-slate-500">
         <span>Content Planner: <strong class="text-slate-700">{{ $content->planner?->name ?? '—' }}</strong></span>
         <span>Editor: <strong class="text-slate-700">{{ $content->editor?->name ?? 'Belum ditugaskan' }}</strong></span>
-        <span>Deadline Produksi: <strong class="text-slate-700">{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</strong></span>
+        <span>Deadline Produksi: <strong class="text-slate-700">{{ $content->production_deadline ? $content->production_deadline->translatedFormat('d F Y, H:i') . ' WIB' : '—' }}</strong></span>
     </div>
 </section>

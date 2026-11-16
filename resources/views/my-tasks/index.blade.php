@@ -55,7 +55,7 @@
                                     <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type->name }}</td>
                                     <td class="px-6 py-4 text-sm text-slate-600">
-                                        {{ $content->production_deadline->translatedFormat('d M Y') }}</td>
+                                        {{ $content->production_deadline->translatedFormat('d M Y, H:i') . ' WIB' }}</td>
                                     <td class="px-6 py-4"><x-status-badge :status="$content->editorStatus()" /></td>
                                     <td class="px-6 py-4">
                                         <a href="{{ route('my-tasks.show', $content) }}"

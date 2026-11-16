@@ -18,7 +18,7 @@
                 </div>
                 <div>
                     <dt class="text-slate-500 mb-1">Deadline Produksi</dt>
-                    <dd>{{ $content->production_deadline?->translatedFormat('d F Y') ?? '—' }}</dd>
+                    <dd>{{ $content->production_deadline ? $content->production_deadline->translatedFormat('d F Y, H:i') . ' WIB' : '—' }}</dd>
                 </div>
             </dl>
         </div>

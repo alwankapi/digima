@@ -69,7 +69,7 @@ class Stage9AHardeningTest extends TestCase
             if ($role === UserRole::AdminSocialMedia) {
                 $user->campuses()->attach(Campus::factory()->create()->id);
             }
-            $this->actingAs($user)->post(route('publish-calendar.reschedule', $other), ['publication_date' => '2026-10-20'])->assertForbidden();
+            $this->actingAs($user)->post(route('publish-calendar.reschedule', $other), ['publication_date' => '2026-10-20T10:00'])->assertForbidden();
         }
         foreach ([UserRole::ContentPlanner, UserRole::TaskForce] as $role) {
             $this->actingAs(User::factory()->create(['role' => $role]))
@@ -83,11 +83,11 @@ class Stage9AHardeningTest extends TestCase
     {
         Notification::fake();
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
-        $content = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::Scheduled, 'publication_date' => '2026-10-13']);
-        $this->actingAs($planner)->postJson(route('publish-calendar.reschedule', $content), ['publication_date' => '2026-02-30'])->assertUnprocessable();
-        $this->post(route('publish-calendar.reschedule', $content), ['publication_date' => '2026-10-13'])->assertRedirect();
+        $content = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::Scheduled, 'publication_date' => '2026-10-13T10:00']);
+        $this->actingAs($planner)->postJson(route('publish-calendar.reschedule', $content), ['publication_date' => '2026-02-30T10:00'])->assertUnprocessable();
+        $this->post(route('publish-calendar.reschedule', $content), ['publication_date' => '2026-10-13T10:00'])->assertRedirect();
         $this->assertDatabaseCount('activity_logs', 0);
-        $this->post(route('publish-calendar.reschedule', $content), ['publication_date' => '2026-10-14'])->assertRedirect();
+        $this->post(route('publish-calendar.reschedule', $content), ['publication_date' => '2026-10-14T10:00'])->assertRedirect();
         $this->assertSame(['old_date' => '2026-10-13', 'new_date' => '2026-10-14'], ActivityLog::sole()->properties);
         $this->assertSame(ContentStatus::Scheduled, $content->fresh()->status);
         Notification::assertNothingSent();
