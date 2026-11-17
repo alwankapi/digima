@@ -164,7 +164,7 @@ class PublishCalendarController extends Controller
         ]);
 
         if (! app(PublicationSchedule::class)->change($content, $user, $validated['publication_date'])) {
-            return back()->with('success', 'Tanggal publikasi tidak berubah.');
+            return back()->with('error', 'Tanggal publikasi tidak berubah. Pilih tanggal atau jam yang berbeda.');
         }
 
         return back()->with('success', 'Tanggal publikasi berhasil diubah.');

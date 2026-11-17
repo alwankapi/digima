@@ -12,17 +12,15 @@
             @method('PATCH')
             <div class="space-y-6">
                 <div class="space-y-2">
-                    <label for="production_result_url" class="block text-sm font-semibold text-slate-700">Link File Hasil
-                        Konten</label>
+                    <label for="production_result_url" class="block text-sm font-semibold text-slate-700">Link Hasil Konten (File atau Folder)</label>
                     <input id="production_result_url" type="url" name="production_result_url"
                         value="{{ old('production_result_url', $content->production_result_url) }}"
-                        placeholder="https://drive.google.com/file/d/FILE_ID/view" required maxlength="4096"
+                        placeholder="https://drive.google.com/file/d/... atau https://drive.google.com/drive/folders/..." required maxlength="4096"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     @error('production_result_url')
                         <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
                     @enderror
-                    <p class="text-xs text-slate-500 mt-1">Tempel link file Google Drive yang dapat diakses Content Planner.
-                        Klik Kirim untuk Review: status otomatis menjadi For Review.</p>
+                    <p class="text-xs text-slate-500 mt-1">Tempel link file atau folder Google Drive yang dapat diakses Content Planner. Klik Kirim untuk Review: status otomatis menjadi For Review.</p>
                 </div>
 
                 <div class="space-y-2">

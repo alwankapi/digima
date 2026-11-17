@@ -29,6 +29,68 @@ class ContentPlanningTest extends TestCase
         $this->withoutVite();
     }
 
+    public function test_planner_can_cancel_with_reason_and_restore_previous_status(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::Revision, 'is_priority' => true]);
+
+        $this->actingAs($planner)->post(route('content-planning.cancel', $content), [
+            'cancellation_reason' => 'Menunggu persetujuan kampus.',
+        ])->assertRedirect()->assertSessionHas('success');
+        $this->assertSame(ContentStatus::Canceled, $content->refresh()->status);
+        $this->assertFalse($content->is_priority);
+        $log = ActivityLog::where('subject_id', $content->id)->where('action', 'canceled')->sole();
+        $this->assertSame($planner->id, $log->actor_id);
+        $this->assertSame('revision', $log->properties['previous_status']);
+        $this->assertSame('Menunggu persetujuan kampus.', $log->properties['comment']);
+        $this->get(route('content-planning.show', ['content' => $content, 'tab' => 'history']))
+            ->assertOk()->assertSeeText('Menunggu persetujuan kampus.')->assertSeeText('Reaktivasi Konten');
+        $this->get(route('content-planning.index'))->assertOk()->assertSeeText('Reaktivasi Konten');
+
+        $this->post(route('content-planning.reactivate', $content))->assertRedirect()->assertSessionHas('success');
+        $this->assertSame(ContentStatus::Revision, $content->refresh()->status);
+        $this->assertDatabaseHas('activity_logs', ['subject_id' => $content->id, 'action' => 'reactivated', 'actor_id' => $planner->id]);
+        $this->post(route('content-planning.reactivate', $content))->assertUnprocessable();
+    }
+
+    public function test_cancel_rejects_invalid_reasons_without_changing_content(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create(['planner_id' => $planner->id, 'status' => ContentStatus::ToDo]);
+        $this->actingAs($planner);
+
+        foreach ([null, '   ', ['invalid'], str_repeat('x', 2001)] as $reason) {
+            $this->post(route('content-planning.cancel', $content), ['cancellation_reason' => $reason])
+                ->assertSessionHasErrors('cancellation_reason');
+            $this->assertSame(ContentStatus::ToDo, $content->refresh()->status);
+        }
+        $this->assertDatabaseMissing('activity_logs', ['subject_id' => $content->id, 'action' => 'canceled']);
+    }
+
+    public function test_planner_cannot_cancel_or_reactivate_another_planners_content(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $content = Content::factory()->create(['status' => ContentStatus::Canceled]);
+
+        $this->actingAs($planner)->post(route('content-planning.cancel', $content), ['cancellation_reason' => 'Tidak diizinkan'])
+            ->assertForbidden();
+        $this->post(route('content-planning.reactivate', $content))->assertForbidden();
+        $this->assertSame(ContentStatus::Canceled, $content->refresh()->status);
+    }
+
+    public function test_legacy_canceled_content_uses_safe_status_and_rejects_repeated_cancellation(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $this->actingAs($planner);
+        foreach (['DIGIMA' => ContentStatus::ToDo, 'Marcom' => ContentStatus::Done] as $section => $status) {
+            $content = Content::factory()->create(['planner_id' => $planner->id, 'section' => $section, 'status' => ContentStatus::Canceled]);
+            $this->post(route('content-planning.cancel', $content), ['cancellation_reason' => 'Batal lagi'])
+                ->assertUnprocessable();
+            $this->post(route('content-planning.reactivate', $content))->assertRedirect();
+            $this->assertSame($status, $content->refresh()->status);
+        }
+    }
+
     public function test_task_force_content_is_hidden_from_planner_lists_counts_details_and_exports(): void
     {
         $this->freezeTime();

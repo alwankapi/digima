@@ -205,6 +205,74 @@ class PublishCalendarTest extends TestCase
         $this->assertSame(ContentStatus::Scheduled, $content->status);
     }
 
+    public function test_admin_can_reschedule_time_on_the_same_day(): void
+    {
+        Notification::fake();
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $admin = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $campus = Campus::factory()->create();
+        $admin->campuses()->attach($campus);
+        $content = Content::factory()->create([
+            'planner_id' => $planner->id,
+            'campus_id' => $campus->id,
+            'publication_date' => '2026-11-20 10:00:00',
+            'status' => ContentStatus::Scheduled,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('publish-calendar.reschedule', $content), [
+                'publication_date' => '2026-11-20T14:30',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Tanggal publikasi berhasil diubah.')
+            ->assertSessionMissing('error');
+
+        $this->assertDatabaseHas('contents', [
+            'id' => $content->id,
+            'publication_date' => '2026-11-20 14:30:00',
+            'status' => ContentStatus::Scheduled->value,
+        ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'subject_type' => Content::class,
+            'subject_id' => $content->id,
+            'action' => 'publication_rescheduled',
+        ]);
+        Notification::assertSentTo($planner, ContentRescheduled::class);
+    }
+
+    public function test_unchanged_publication_schedule_returns_error_without_side_effects(): void
+    {
+        Notification::fake();
+        $admin = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $campus = Campus::factory()->create();
+        $admin->campuses()->attach($campus);
+        $content = Content::factory()->create([
+            'campus_id' => $campus->id,
+            'publication_date' => '2026-11-20 10:00:00',
+            'status' => ContentStatus::Scheduled,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('publish-calendar.reschedule', $content), [
+                'publication_date' => '2026-11-20T10:00',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Tanggal publikasi tidak berubah. Pilih tanggal atau jam yang berbeda.')
+            ->assertSessionMissing('success');
+
+        $this->assertDatabaseHas('contents', [
+            'id' => $content->id,
+            'publication_date' => '2026-11-20 10:00:00',
+            'status' => ContentStatus::Scheduled->value,
+        ]);
+        $this->assertDatabaseMissing('activity_logs', [
+            'subject_type' => Content::class,
+            'subject_id' => $content->id,
+            'action' => 'publication_rescheduled',
+        ]);
+        Notification::assertNothingSent();
+    }
+
     public function test_reschedule_creates_activity_log(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);

@@ -64,6 +64,47 @@ class TaskForceAndAdminSocialMediaTest extends TestCase
         $response->assertDontSee('href="javascript:', false);
     }
 
+    public static function publicationPlatformSelections(): array
+    {
+        return [
+            'DIGIMA without platforms' => ['DIGIMA', false],
+            'Marcom without platforms' => ['Marcom', false],
+            'Task Force without platforms' => ['Task Force', false],
+            'selected platforms only' => ['DIGIMA', true],
+        ];
+    }
+
+    #[DataProvider('publicationPlatformSelections')]
+    public function test_publication_detail_shows_upload_inputs_for_available_platforms(string $section, bool $hasSelectedPlatform): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $campus = Campus::factory()->create();
+        $admin->campuses()->attach($campus);
+        $platform = Platform::factory()->create();
+        $otherPlatform = Platform::factory()->create();
+        $content = Content::factory()->create([
+            'campus_id' => $campus->id,
+            'section' => $section,
+            'status' => ContentStatus::Done,
+        ]);
+        if ($hasSelectedPlatform) {
+            $content->platforms()->attach($platform);
+        }
+
+        $response = $this->actingAs($admin)->get(route('admin-social-media.show', $content));
+
+        $response->assertOk()
+            ->assertSee('action="'.route('link-upload.store', $content).'"', false)
+            ->assertSee('name="platform_id" value="'.$platform->id.'"', false)
+            ->assertSee('name="link" type="url"', false)
+            ->assertSee('Simpan Link Upload');
+        if ($hasSelectedPlatform) {
+            $response->assertDontSee('name="platform_id" value="'.$otherPlatform->id.'"', false);
+        } else {
+            $response->assertSee('name="platform_id" value="'.$otherPlatform->id.'"', false);
+        }
+    }
+
     public function test_task_force_can_submit_finished_content(): void
     {
         $taskForce = User::factory()->create(['role' => UserRole::TaskForce]);

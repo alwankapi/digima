@@ -279,12 +279,12 @@
                                         <button type="button" disabled class="w-full cursor-not-allowed rounded-lg px-3 py-2 text-left text-slate-400" title="Prioritas hanya tersedia untuk konten To Do selain Marcom">Jadikan Prioritas</button>
                                     @endif
                                     @if ($content->status !== \App\ContentStatus::Canceled)
-                                        <form method="POST" action="{{ route('content-planning.cancel', $content) }}" onsubmit="return confirm('Batalkan konten ini?')">
-                                            @csrf
-                                            <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50">Batalkan Konten</button>
-                                        </form>
+                                        <button type="button" onclick="this.closest('[popover]').hidePopover(); document.getElementById('cancel-content-{{ $content->id }}').showModal()" class="w-full rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50">Batalkan Konten</button>
                                     @else
-                                        <button type="button" disabled class="w-full cursor-not-allowed rounded-lg px-3 py-2 text-left text-slate-400">Batalkan Konten</button>
+                                        <form method="POST" action="{{ route('content-planning.reactivate', $content) }}" onsubmit="return confirm('Aktifkan kembali konten ke status sebelum dibatalkan?')">
+                                            @csrf
+                                            <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-blue-600 hover:bg-blue-50">Reaktivasi Konten</button>
+                                        </form>
                                     @endif
                                 </div>
                             </td>
@@ -310,5 +310,10 @@
         @endif
     </section>
 
+    @foreach ($contents as $content)
+        @if ($content->status !== \App\ContentStatus::Canceled)
+            @include('content-planning._cancel-dialog')
+        @endif
+    @endforeach
     @include('content-planning._import-dialog')
 @endsection

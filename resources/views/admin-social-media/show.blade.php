@@ -87,7 +87,7 @@
 @if($platformLinks->isNotEmpty())
 <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-green-100 text-green-700 text-xs font-semibold">Sudah Upload</span>
 @else
-<span class="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">Opsional</span>
+
 @endif
 </div>
 @foreach($platformLinks as $linkUpload)
@@ -137,13 +137,13 @@
 </div>
 <form method="POST" action="{{ route('publish-calendar.reschedule', $content) }}" class="p-6">
 @csrf
-<div class="space-y-2">
-<label class="block text-sm font-medium text-slate-700">Tanggal Publikasi Baru (WIB)</label>
-<input type="datetime-local" name="publication_date" value="{{ $content->publication_date?->format('Y-m-d\TH:i') }}" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+<div class="space-y-2 [&_.flatpickr-calendar]:mx-auto [&_.flatpickr-calendar]:max-w-full">
+<label for="reschedulePublicationDate" class="block text-sm font-semibold text-slate-700">Tanggal Publikasi Baru (WIB) *</label>
+<input id="reschedulePublicationDate" type="text" name="publication_date" data-datetime-picker data-datetime-inline value="{{ old('publication_date', $content->publication_date?->format('Y-m-d\TH:i')) }}" placeholder="Pilih tanggal dan jam" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
 </div>
-<div class="flex gap-3 mt-6">
-<button type="button" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" onclick="document.getElementById('rescheduleDialog').close()">Batal</button>
-<button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">Simpan</button>
+<div class="flex items-center justify-end gap-3 mt-6 pt-6 border-t border-gray-200">
+<button type="button" class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" onclick="document.getElementById('rescheduleDialog').close()">Batal</button>
+<button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">Simpan</button>
 </div>
 </form>
 </dialog>

@@ -17,6 +17,16 @@ class GoogleDriveFile
         return $url;
     }
 
+    public static function folderUrl(?string $url): ?string
+    {
+        if (self::safeUrl($url) === null
+            || ! preg_match('~\A/drive/(?:u/[0-9]+/)?folders/[A-Za-z0-9_-]+/?\z~', parse_url($url, PHP_URL_PATH) ?? '')) {
+            return null;
+        }
+
+        return $url;
+    }
+
     public static function id(?string $url): ?string
     {
         if (self::safeUrl($url) === null) {

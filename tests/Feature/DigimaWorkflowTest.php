@@ -55,7 +55,14 @@ class DigimaWorkflowTest extends TestCase
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
         $content = Content::factory()->create(['planner_id' => $planner->id, 'status' => $status]);
-        $this->actingAs($planner)->post(route('content-planning.cancel', $content))->assertRedirect();
+        $response = $this->actingAs($planner)->post(route('content-planning.cancel', $content), [
+            'cancellation_reason' => 'Perubahan rencana konten.',
+        ]);
+        if ($status === ContentStatus::Canceled) {
+            $response->assertUnprocessable();
+        } else {
+            $response->assertRedirect();
+        }
         $this->assertSame(ContentStatus::Canceled, $content->fresh()->status);
     }
 

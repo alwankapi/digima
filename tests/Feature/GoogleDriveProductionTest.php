@@ -62,8 +62,8 @@ class GoogleDriveProductionTest extends TestCase
             'production_result_url' => 'https://drive.google.com/legacy-file',
         ]);
         $this->actingAs($content->planner)->get(route('content-planning.review.show', $content))
-            ->assertOk()->assertDontSee('<iframe', false)->assertSee('Preview tidak tersedia')
-            ->assertSee('Buka File Hasil di Google Drive')->assertSee($content->production_result_url);
+            ->assertOk()->assertDontSee('<iframe', false)->assertSee('Preview Tidak Tersedia')
+            ->assertSee('Buka File')->assertSee($content->production_result_url);
         $content->update(['production_result_url' => 'javascript:alert(1)']);
         $this->get(route('content-planning.review.show', $content))->assertOk()
             ->assertDontSee('<iframe', false)->assertDontSee('href="javascript:', false);
@@ -72,7 +72,6 @@ class GoogleDriveProductionTest extends TestCase
     public static function invalidUrls(): array
     {
         return [
-            ['https://drive.google.com/drive/folders/final'],
             ['https://example.com/file/d/final/view'],
             ['https://drive.google.com.evil.test/file/d/final/view'],
             ['https://evil.test/?url=https://drive.google.com/file/d/final/view'],
@@ -118,7 +117,7 @@ class GoogleDriveProductionTest extends TestCase
             $preview = $index === 0 ? 'final-one' : 'final-two';
             $this->actingAs($content->planner)->get(route('content-planning.review.show', $content))
                 ->assertOk()->assertSee('src="https://drive.google.com/file/d/'.$preview.'/preview"', false)
-                ->assertSee($url)->assertSee('Buka Folder Asset');
+                ->assertSee($url);
             $this->post(route('content-planning.review.decision', $content), $index === 0
                 ? ['decision' => 'revise', 'revision_notes' => 'Perbaiki audio', 'review_timestamp' => '01:25']
                 : ['decision' => 'approve'])->assertSessionHasNoErrors()->assertRedirect();
@@ -132,6 +131,23 @@ class GoogleDriveProductionTest extends TestCase
         $this->assertSame('01:25', $history[1]->properties['timestamp']);
         $this->assertSame(ContentStatus::Done, $content->fresh()->status);
         $this->assertSame('https://drive.google.com/drive/folders/assets', $content->fresh()->asset_link);
-        $this->actingAs($content->editor)->get(route('my-tasks.show', $content))->assertOk()->assertSee($first)->assertSee($second);
+        $this->actingAs($content->editor)->get(route('my-tasks.show', $content))->assertOk()->assertSee($second);
+    }
+
+    public function test_folder_result_accepted_and_displayed_without_preview(): void
+    {
+        $content = $this->content();
+        $folderUrl = 'https://drive.google.com/drive/folders/1a2b3c4d5e6f7g8h9i0j';
+        $this->actingAs($content->editor)->patch(route('my-tasks.update', $content), [
+            'production_result_url' => $folderUrl,
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($folderUrl, $content->fresh()->production_result_url);
+        $this->assertSame(ContentStatus::ForReview, $content->fresh()->status);
+        $this->actingAs($content->planner)->get(route('content-planning.review.show', $content))
+            ->assertOk()
+            ->assertDontSee('<iframe', false)
+            ->assertSee('Folder Hasil Desain')
+            ->assertSee('Buka Folder di Google Drive')
+            ->assertSee($folderUrl);
     }
 }

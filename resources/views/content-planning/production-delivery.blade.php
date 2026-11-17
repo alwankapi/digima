@@ -13,6 +13,46 @@
                 </div>
             </div>
         </div>
+    @elseif ($folderUrl = \App\GoogleDriveFile::folderUrl($content->production_result_url))
+        <a href="{{ $folderUrl }}" target="_blank" rel="noopener noreferrer"
+            aria-label="Buka Folder Hasil Desain di Google Drive (tab baru)"
+            class="group flex flex-col gap-5 rounded-xl p-4 sm:p-6 hover:bg-sky-50/50 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sky-600">
+            <div aria-hidden="true" class="relative isolate h-60 w-full max-w-80 self-center perspective-[900px]">
+                <div class="absolute inset-x-1 bottom-3 top-12 rounded-2xl bg-[#648BA6] shadow-sm">
+                    <span class="absolute -top-5 left-0 h-8 w-28 rounded-t-xl bg-[#648BA6]"></span>
+                </div>
+                <div class="absolute inset-x-6 bottom-8 top-10 -rotate-6 rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm transition-transform duration-300 motion-safe:group-hover:-translate-y-4 motion-safe:group-hover:-rotate-9 motion-safe:group-focus-visible:-translate-y-4 motion-safe:group-focus-visible:-rotate-9 motion-reduce:transition-none">
+                    <div class="h-16 rounded-lg bg-linear-to-br from-violet-100 to-blue-200"></div>
+                </div>
+                <div class="absolute inset-x-5 bottom-7 top-12 rotate-3 rounded-xl border border-blue-100 bg-white p-3 shadow-sm transition-transform duration-300 motion-safe:group-hover:-translate-y-7 motion-safe:group-hover:rotate-6 motion-safe:group-focus-visible:-translate-y-7 motion-safe:group-focus-visible:rotate-6 motion-reduce:transition-none">
+                    <div class="relative h-20 overflow-hidden rounded-lg bg-linear-to-br from-sky-100 to-blue-200">
+                        <span class="absolute right-5 top-3 h-5 w-5 rounded-full bg-amber-300"></span>
+                        <span class="absolute -bottom-8 left-4 h-20 w-20 rotate-45 rounded-lg bg-blue-400"></span>
+                        <span class="absolute -bottom-10 right-6 h-20 w-20 rotate-45 rounded-lg bg-indigo-400"></span>
+                    </div>
+                    <span class="mt-3 block h-1.5 w-1/2 rounded-full bg-slate-100"></span>
+                </div>
+                <div class="absolute inset-x-0 bottom-2 top-20 flex origin-bottom flex-col justify-between rounded-2xl border border-[#86ABC3] bg-linear-to-b from-[#C0D9E8] to-[#9DBFD5] p-5 shadow-lg shadow-slate-900/10 transition-transform duration-300 motion-safe:group-hover:rotate-x-[-12deg] motion-safe:group-focus-visible:rotate-x-[-12deg] motion-reduce:transition-none">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/60 bg-white/95 p-2 shadow-sm">
+                            <svg class="h-11 w-11" viewBox="0 0 48 48" aria-hidden="true">
+                                <path fill="#0F9D58" d="M16 3 0 31l8 14 16-28Z" />
+                                <path fill="#F4B400" d="M16 3h16l16 28H32Z" />
+                                <path fill="#4285F4" d="m8 45 8-14h32l-8 14Z" />
+                            </svg>
+                        </span>
+                        <x-icon name="asset-library" class="h-5 w-5 text-white/80" />
+                    </div>
+                    <div class="flex items-center justify-between gap-3 text-sky-950">
+                        <span class="text-sm font-bold tracking-wide">Hasil Desain</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-widest">Asset Gambar</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center">
+                <p class="mt-1 text-sm text-slate-500">Kumpulan desain dan gambar hasil produksi editor.</p>
+            </div>
+        </a>
     @else
         {{-- Placeholder dengan ilustrasi poster scene --}}
         <div class="relative pb-[56.25%] h-0 overflow-hidden bg-gradient-to-br from-[#DDEAF8] via-[#B9D0E6] to-[#EAF0F8]">
@@ -54,7 +94,7 @@
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
-                Buka File
+                {{ \App\GoogleDriveFile::folderUrl($content->production_result_url) ? 'Buka Folder di Google Drive' : 'Buka File' }}
             </a>
         @endif
     </div>

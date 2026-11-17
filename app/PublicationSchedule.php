@@ -19,7 +19,7 @@ class PublicationSchedule
             $newDate = $date ? Carbon::parse($date) : null;
             $shouldSchedule = $newDate && $content->status === ContentStatus::Done
                 && ($actor->role === UserRole::AdminSocialMedia || ($initialMarcomSchedule && $content->section === 'Marcom'));
-            if ($oldDate?->format('Y-m-d') === $newDate?->format('Y-m-d') && ! $shouldSchedule) {
+            if ($oldDate?->format('Y-m-d H:i') === $newDate?->format('Y-m-d H:i') && ! $shouldSchedule) {
                 return false;
             }
             if ($oldDate && ! $newDate) {

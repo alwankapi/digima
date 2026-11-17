@@ -81,7 +81,7 @@
                         (in_array($content->section, ['DIGIMA', null], true) &&
                             in_array($content->status, [\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress], true)))
                     <div class="space-y-2" id="editorField">
-                        <label class="block text-sm font-semibold text-slate-700">Tugaskan Editor (opsional)</label>
+                        <label class="block text-sm font-semibold text-slate-700">Tugaskan Editor</label>
                         <select name="editor_id" id="editorSelect"
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">Belum ditugaskan</option>
@@ -94,7 +94,7 @@
                         @error('editor_id')
                             <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
                         @enderror
-                        <small class="block text-xs text-slate-500 mt-1">Konten akan otomatis berstatus On Progress jika
+                        <small class="block text-xs text-slate-500 mt-1">*Konten akan otomatis berstatus On Progress jika
                             Editor dipilih. Editor aktif dapat menerima lebih dari satu tugas.</small>
                     </div>
                 @endif
@@ -105,7 +105,7 @@
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Deadline Produksi (WIB) *</label>
+                    <label class="block text-sm font-semibold text-slate-700">Deadline Produksi *</label>
                     <input type="text" name="production_deadline" required data-datetime-picker
                         value="{{ old('production_deadline', $content->production_deadline?->format('Y-m-d\TH:i')) }}"
                         placeholder="Pilih tanggal dan jam"
@@ -115,7 +115,7 @@
                     @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Tanggal Publikasi (WIB)</label>
+                    <label class="block text-sm font-semibold text-slate-700">Tanggal Publikasi *</label>
                     <input type="text" name="publication_date" data-datetime-picker
                         value="{{ old('publication_date', $content->publication_date?->format('Y-m-d\TH:i')) }}"
                         placeholder="Pilih tanggal dan jam"
@@ -163,7 +163,7 @@
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('brief', $content->brief) }}</textarea>
                 </div>
                 <div class="space-y-2 md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700">Link Reference (satu link per baris)</label>
+                    <label class="block text-sm font-semibold text-slate-700">Link Reference</label>
                     <textarea name="reference_links" rows="3"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('reference_links', implode("\n", $content->reference_links ?? [])) }}</textarea>
                 </div>

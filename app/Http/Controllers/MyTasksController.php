@@ -172,7 +172,7 @@ class MyTasksController extends Controller
     {
         if (! $content->productionReady()) {
             throw ValidationException::withMessages([
-                'production_result_url' => 'Masukkan Link File Hasil Produksi Google Drive yang valid sebelum mengirim review.',
+                'production_result_url' => 'Masukkan Link Hasil Produksi Google Drive yang valid sebelum mengirim review.',
             ]);
         }
 

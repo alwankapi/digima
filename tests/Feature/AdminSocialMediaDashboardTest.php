@@ -54,6 +54,31 @@ class AdminSocialMediaDashboardTest extends TestCase
             });
     }
 
+    public function test_overdue_action_opens_late_done_and_scheduled_content_only(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::AdminSocialMedia]);
+        $campus = Campus::factory()->create();
+        $user->campuses()->attach($campus);
+        $lateTaskForce = Content::factory()->create(['campus_id' => $campus->id, 'section' => 'Task Force', 'status' => ContentStatus::Done, 'publication_date' => today()->subDay()]);
+        $lateScheduled = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Scheduled, 'publication_date' => today()->subDays(2)]);
+        $future = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Scheduled, 'publication_date' => today()->addDay()]);
+        $today = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Scheduled, 'publication_date' => today()]);
+        $unscheduled = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Done, 'publication_date' => null]);
+        $uploaded = Content::factory()->create(['campus_id' => $campus->id, 'status' => ContentStatus::Uploaded, 'publication_date' => today()->subDay()]);
+        $foreign = Content::factory()->create(['status' => ContentStatus::Done, 'publication_date' => today()->subDay()]);
+        $dashboard = $this->actingAs($user)->get(route('admin-social-media.dashboard'));
+        $dashboard->assertOk()->assertSee('2 konten melewati tanggal publikasi.');
+        $this->assertSame(1, preg_match('/href="([^"]+)"[^>]*>Periksa Link Upload<\/a>/', $dashboard->getContent(), $matches));
+
+        $response = $this->get(html_entity_decode($matches[1]));
+
+        $response->assertOk()
+            ->assertSee($lateTaskForce->title)->assertSee($lateScheduled->title)
+            ->assertDontSee($future->title)->assertDontSee($today->title)
+            ->assertDontSee($unscheduled->title)->assertDontSee($uploaded->title)->assertDontSee($foreign->title)
+            ->assertViewHas('contents', fn ($contents): bool => $contents->total() === 2);
+    }
+
     public function test_admin_without_campus_sees_empty_workspace_not_other_campus_data(): void
     {
         $user = User::factory()->create(['role' => UserRole::AdminSocialMedia]);

@@ -337,15 +337,46 @@ class ContentPlanningController extends Controller
     public function cancel(Request $request, Content $content): RedirectResponse
     {
         $this->owns($content);
-        DB::transaction(function () use ($request, $content): void {
+        $validated = $request->validate([
+            'cancellation_reason' => ['required', 'string', 'max:2000'],
+        ], [
+            'cancellation_reason.required' => 'Alasan pembatalan wajib diisi.',
+            'cancellation_reason.max' => 'Alasan pembatalan maksimal 2000 karakter.',
+        ]);
+
+        DB::transaction(function () use ($request, $content, $validated): void {
             $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
-            if ($locked->status !== ContentStatus::Canceled) {
-                $locked->update(['status' => ContentStatus::Canceled, 'is_priority' => false]);
-                $this->log($request, 'canceled', $locked);
-            }
+            $this->owns($locked);
+            abort_if($locked->status === ContentStatus::Canceled, 422);
+            $previousStatus = $locked->status;
+            $locked->update(['status' => ContentStatus::Canceled, 'is_priority' => false]);
+            $this->log($request, 'canceled', $locked, [
+                'previous_status' => $previousStatus->value,
+                'comment' => $validated['cancellation_reason'],
+            ]);
         });
 
         return back()->with('success', 'Konten dibatalkan.');
+    }
+
+    public function reactivate(Request $request, Content $content): RedirectResponse
+    {
+        $this->owns($content);
+        DB::transaction(function () use ($request, $content): void {
+            $locked = Content::query()->lockForUpdate()->findOrFail($content->id);
+            $this->owns($locked);
+            abort_unless($locked->status === ContentStatus::Canceled, 422);
+            $cancellation = ActivityLog::query()
+                ->where('subject_type', 'content')->where('subject_id', $locked->id)
+                ->where('action', 'canceled')->latest('id')->first();
+            $status = ContentStatus::tryFrom($cancellation?->properties['previous_status'] ?? '')
+                ?? ($locked->section === 'Marcom' ? ContentStatus::Done : ContentStatus::ToDo);
+            abort_if($status === ContentStatus::Canceled, 422);
+            $locked->update(['status' => $status]);
+            $this->log($request, 'reactivated', $locked, ['status' => $status->value]);
+        });
+
+        return back()->with('success', 'Konten berhasil diaktifkan kembali.');
     }
 
     public function assign(Request $request, Content $content): RedirectResponse
@@ -568,9 +599,10 @@ class ContentPlanningController extends Controller
         $content->platforms()->sync($data['platforms'] ?? []);
     }
 
-    private function log(Request $request, string $action, Content $content): void
+    /** @param array<string, string> $properties */
+    private function log(Request $request, string $action, Content $content, array $properties = []): void
     {
-        ActivityLog::create(['actor_id' => $request->user()->id, 'action' => $action, 'subject_type' => 'content', 'subject_id' => $content->id, 'properties' => ['content_code' => $content->content_code]]);
+        ActivityLog::create(['actor_id' => $request->user()->id, 'action' => $action, 'subject_type' => 'content', 'subject_id' => $content->id, 'properties' => ['content_code' => $content->content_code, ...$properties]]);
     }
 
     private function buildQuery(Request $request): Builder

@@ -15,9 +15,6 @@
         $theme = $campusThemes[strtoupper($identityCampus?->code ?? '')] ?? $defaultTheme;
     @endphp
     <div class="space-y-4">
-        @if(auth()->user()->role !== \App\UserRole::TaskForce)
-            @include('dashboard.planner-filters')
-        @endif
         <section class="relative isolate overflow-hidden rounded-2xl bg-linear-to-br {{ $theme['banner'] }} p-5 text-white shadow-sm sm:p-7" aria-labelledby="workspace-heading">
             <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full border-[40px] border-white/5"></div>
             @if (isset($theme['glow']))
@@ -61,6 +58,10 @@
             </div>
         </header>
 
+        @if(auth()->user()->role !== \App\UserRole::TaskForce)
+            @include('dashboard.planner-filters')
+        @endif
+
         <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
             @foreach ([
                 'ready' => ['Siap Publikasi', 'Konten Done, siap ditindaklanjuti', 'done', 'bg-blue-50 text-blue-600'],
@@ -83,7 +84,7 @@
             <div>
                 <h2 class="text-xs font-bold text-orange-900">Perlu Tindakan — Publikasi Konten</h2>
                 <p class="mt-1 text-xs text-orange-900">{{ $dashboardData['counts']['overdue'] }} konten melewati tanggal publikasi. Periksa jadwal dan lengkapi Link Upload setelah konten diunggah.</p>
-                <div class="mt-3 flex flex-wrap gap-4 text-xs font-semibold"><a href="{{ route('admin-social-media.index', ['status' => 'scheduled', 'missing_upload' => 1]) }}" class="hover:underline">Periksa Link Upload</a><a href="{{ route('publish-calendar.index') }}" class="hover:underline">Buka Publish Calendar ↗</a></div>
+                <div class="mt-3 flex flex-wrap gap-4 text-xs font-semibold"><a href="{{ route('admin-social-media.index', ['overdue' => 1, 'missing_upload' => 1]) }}" class="hover:underline">Periksa Link Upload</a><a href="{{ route('publish-calendar.index') }}" class="hover:underline">Buka Publish Calendar ↗</a></div>
             </div>
         </aside>
         @endif

@@ -93,7 +93,8 @@ class Content extends Model
 
     public function productionReady(): bool
     {
-        return $this->productionPreviewUrl() !== null;
+        return $this->productionPreviewUrl() !== null
+            || GoogleDriveFile::folderUrl($this->production_result_url) !== null;
     }
 
     public function linkUploads(): HasMany

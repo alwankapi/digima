@@ -53,6 +53,11 @@ class AdminSocialMediaController extends Controller
             $query->where('status', $status);
         }
 
+        if ($request->boolean('overdue')) {
+            $query->whereIn('status', [ContentStatus::Done, ContentStatus::Scheduled])
+                ->whereDate('publication_date', '<', today());
+        }
+
         // Filter missing upload links
         if ($request->boolean('missing_upload')) {
             $query->whereDoesntHave('linkUploads');
@@ -96,7 +101,7 @@ class AdminSocialMediaController extends Controller
             'title' => $content->title,
             'page' => 'publication',
             'content' => $content,
-            'publicationPlatforms' => $content->section === 'Task Force' && $content->platforms->isEmpty()
+            'publicationPlatforms' => $content->platforms->isEmpty()
                 ? Platform::orderBy('name')->get()
                 : $content->platforms,
         ]);

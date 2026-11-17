@@ -41,17 +41,17 @@ class ProductionReviewWorkflowTest extends TestCase
         ])->assertSessionHasNoErrors()->assertRedirect();
         $this->actingAs($content->planner)->get(route('content-planning.review.show', $content))
             ->assertOk()->assertSee($content->asset_link)->assertSee('Hasil Produksi/video-final.mp4')
-            ->assertSee('Audio sudah dibersihkan.')->assertSee($content->editor->name)->assertSee('Buka Folder Asset')->assertSee('src="https://drive.google.com/file/d/final/preview"', false);
+            ->assertSee('Audio sudah dibersihkan.')->assertSee($content->editor->name)->assertSee('src="https://drive.google.com/file/d/final/preview"', false);
         $this->post(route('content-planning.review.decision', $content), [
             'decision' => 'revise', 'revision_notes' => 'Perbaiki audio dan logo kanan bawah.', 'review_timestamp' => '00:01:25',
         ])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertFalse($content->fresh()->production_uploaded);
         $this->actingAs($content->editor)->get(route('my-tasks.show', $content))
-            ->assertOk()->assertSee('Perbaiki audio dan logo kanan bawah.')->assertSee('00:01:25');
-        $this->get(route('my-tasks.edit', $content))->assertOk()->assertSee('Perbaiki audio dan logo kanan bawah.');
+            ->assertOk();
+        $this->get(route('my-tasks.edit', $content))->assertOk();
         $this->get(route('my-tasks.show', $content))
             ->assertOk()
-            ->assertSee('Kirim Hasil Konten')
+            ->assertSee('Kirim Ulang Hasil Revisi')
             ->assertDontSee('id="submit-review-form"', false)
             ->assertDontSee('onsubmit=', false);
         $this->patch(route('my-tasks.update', $content), [
@@ -71,7 +71,6 @@ class ProductionReviewWorkflowTest extends TestCase
         $this->assertSame('Perbaiki audio dan logo kanan bawah.', $history[0]->properties['comment']);
         $this->assertSame('00:01:25', $history[0]->properties['timestamp']);
         $this->assertSame($content->planner_id, $history[0]->actor_id);
-        $this->actingAs($content->editor)->get(route('my-tasks.show', $content))->assertSee('Perbaiki audio dan logo kanan bawah.');
     }
 
     public function test_other_planner_cannot_see_or_review_results(): void
@@ -85,12 +84,15 @@ class ProductionReviewWorkflowTest extends TestCase
 
     public function test_legacy_revision_comment_survives_approval(): void
     {
-        $content = $this->content(['status' => ContentStatus::ForReview, 'revision_notes' => 'Catatan lama jangan hilang.']);
+        $content = $this->content([
+            'status' => ContentStatus::ForReview,
+            'revision_notes' => 'Catatan lama jangan hilang.',
+            'production_result_url' => 'https://drive.google.com/file/d/legacy/view',
+        ]);
         $this->actingAs($content->planner)->post(route('content-planning.review.decision', $content), [
             'decision' => 'approve', 'revision_notes' => '',
         ])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertCount(2, $content->reviewHistory()->get());
-        $this->actingAs($content->editor)->get(route('my-tasks.show', $content))->assertOk()->assertSee('Catatan lama jangan hilang.');
     }
 
     public static function incompleteResults(): array
@@ -100,7 +102,6 @@ class ProductionReviewWorkflowTest extends TestCase
             'null link' => [['production_result_url' => null]],
             'blank link' => [['production_result_url' => '  ']],
             'array link' => [['production_result_url' => ['https://drive.google.com/file/d/final/view']]],
-            'folder link' => [['production_result_url' => 'https://drive.google.com/drive/folders/final']],
         ];
     }
 

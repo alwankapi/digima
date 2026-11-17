@@ -28,7 +28,7 @@
 
         {{-- Link File Hasil --}}
         <div>
-            <dt class="text-[10px] text-slate-600 mb-1 font-bold">Link File Hasil Produksi</dt>
+            <dt class="text-[10px] text-slate-600 mb-1 font-bold">Link Hasil Produksi</dt>
             <dd class="text-[11px] text-slate-900 font-semibold leading-snug break-all">
                 @if ($content->production_result_url)
                     {{ $content->production_result_url }}

@@ -26,6 +26,11 @@
 </div>
 <div class="p-6">
 <form method="GET" data-auto-filter class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+@foreach(['overdue', 'missing_upload'] as $filter)
+@if(request()->boolean($filter))
+<input type="hidden" name="{{ $filter }}" value="1">
+@endif
+@endforeach
 <input name="search" value="{{ request('search') }}" placeholder="Cari tema konten..." aria-label="Cari tema konten" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
 <select name="campus" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
 <option value="">Semua kampus</option>

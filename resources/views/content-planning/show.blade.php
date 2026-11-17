@@ -11,15 +11,19 @@
                 </button>
             </form>
         @endif
-        @if ($content->status !== \App\ContentStatus::Canceled)
-            <form method="POST" action="{{ route('content-planning.cancel', $content) }}"
-                onsubmit="return confirm('Batalkan konten ini?')">
-                @csrf
-                <button
+        @if (auth()->id() === $content->planner_id)
+            @if ($content->status !== \App\ContentStatus::Canceled)
+                <button type="button" onclick="document.getElementById('cancel-content-{{ $content->id }}').showModal()"
                     class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors">
                     <x-icon name="canceled" /> Batalkan Konten
                 </button>
-            </form>
+                @include('content-planning._cancel-dialog')
+            @else
+                <form method="POST" action="{{ route('content-planning.reactivate', $content) }}" onsubmit="return confirm('Aktifkan kembali konten ke status sebelum dibatalkan?')">
+                    @csrf
+                    <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700">Reaktivasi Konten</button>
+                </form>
+            @endif
         @endif
     </div>
 
