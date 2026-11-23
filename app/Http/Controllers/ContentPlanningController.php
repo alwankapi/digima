@@ -214,7 +214,7 @@ class ContentPlanningController extends Controller
             );
         }
 
-        $this->saveContent($content, $request);
+        DB::transaction(fn () => $this->saveContent($content, $request));
 
         // Marcom workflow: set status based on publication_date
         if ($section === 'Marcom') {
@@ -265,7 +265,7 @@ class ContentPlanningController extends Controller
     public function edit(Content $content): View
     {
         $this->owns($content);
-        $content->load('platforms');
+        $content->load(['platforms', 'talents']);
 
         $editors = User::query()
             ->where('role', UserRole::Editor)
@@ -574,7 +574,11 @@ class ContentPlanningController extends Controller
         $references = collect(preg_split('/\R/', $data['reference_links'] ?? ''))->map(fn (string $link): string => trim($link))->filter()->values()->all();
         $existing = $content->exists;
         $oldSection = $content->section;
-        $content->fill(collect($data)->except(['platforms', 'reference_links', 'is_priority', 'editor_id', 'status', ...($existing ? ['publication_date'] : [])])->all());
+        $talentIds = $content->section === 'Marcom' || ($data['section'] ?? null) === 'Marcom'
+            ? []
+            : array_values($data['talents'] ?? array_filter([$data['talent_id'] ?? null]));
+        $content->fill(collect($data)->except(['talents', 'platforms', 'reference_links', 'is_priority', 'editor_id', 'status', ...($existing ? ['publication_date'] : [])])->all());
+        $content->talent_id = $talentIds[0] ?? null;
         if ($existing && $oldSection !== 'Marcom' && $content->section === 'Marcom') {
             $content->status = $content->publication_date ? ContentStatus::Scheduled : ContentStatus::Done;
             $this->log($request, 'marcom_converted', $content);
@@ -597,6 +601,7 @@ class ContentPlanningController extends Controller
         $content->production_deadline ??= $content->draft_date;
         $content->save();
         $content->platforms()->sync($data['platforms'] ?? []);
+        $content->talents()->sync($talentIds);
     }
 
     /** @param array<string, string> $properties */

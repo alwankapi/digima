@@ -66,15 +66,33 @@
                     </select>
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Talent (opsional)</label>
-                    <select name="talent_id"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="">Tanpa Talent</option>
-                        @foreach ($talents as $talent)
-                            <option value="{{ $talent->id }}" data-campus-id="{{ $talent->campus_id }}" @selected(old('talent_id', $content->talent_id) == $talent->id)>{{ $talent->name }} —
-                                {{ $talent->campus->code }}</option>
-                        @endforeach
-                    </select>
+                    <label id="talentLabel" class="block text-sm font-semibold text-slate-700">Talent (opsional)</label>
+                    @php
+                        $selectedTalents = (array) old('talents', $content->talents->isNotEmpty() ? $content->talents->modelKeys() : array_filter([$content->talent_id]));
+                    @endphp
+                    <input type="hidden" name="talents" value="">
+                    <details id="talentSelect" class="relative">
+                        <summary aria-labelledby="talentLabel talentSummary"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer">
+                            <span id="talentSummary">Tanpa Talent</span>
+                        </summary>
+                        <div class="absolute z-20 top-full left-0 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto p-2">
+                            @foreach ($talents as $talent)
+                                <label class="flex items-center gap-2 px-2 py-2 rounded hover:bg-gray-50" data-talent-option data-campus-id="{{ $talent->campus_id }}">
+                                    <input type="checkbox" name="talents[]" value="{{ $talent->id }}"
+                                        data-talent-name="{{ $talent->name }}" @checked(in_array($talent->id, $selectedTalents))>
+                                    <span>{{ $talent->name }} — {{ $talent->campus->code }}</span>
+                                </label>
+                            @endforeach
+                            <p id="talentEmpty" class="px-2 py-2 text-sm text-slate-500" hidden>Tidak ada talent untuk kampus ini.</p>
+                        </div>
+                    </details>
+                    @error('talents')
+                        <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
+                    @enderror
+                    @error('talents.*')
+                        <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
+                    @enderror
                 </div>
                 @if (
                     !$content->exists ||
@@ -190,17 +208,37 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const campusSelect = document.querySelector('[name="campus_id"]');
-            const talentSelect = document.querySelector('[name="talent_id"]');
-            const talentOptions = Array.from(talentSelect.options);
+            const talentSelect = document.getElementById('talentSelect');
+            const talentOptions = Array.from(talentSelect.querySelectorAll('[data-talent-option]'));
+
+            function updateTalentSummary() {
+                const names = Array.from(talentSelect.querySelectorAll('input:checked')).map(input => input.dataset.talentName);
+                const summary = document.getElementById('talentSummary');
+                summary.textContent = names.length > 1 ? names.length + ' talent dipilih' : (names[0] || 'Tanpa Talent');
+                summary.title = names.join(', ');
+            }
 
             function filterTalents() {
-                const selectedTalent = talentSelect.value;
-                const options = talentOptions.filter(option =>
-                    option.value === '' || option.dataset.campusId === campusSelect.value
-                );
-                talentSelect.replaceChildren(...options);
-                talentSelect.value = options.some(option => option.value === selectedTalent) ? selectedTalent : '';
+                talentOptions.forEach(option => {
+                    const available = option.dataset.campusId === campusSelect.value;
+                    option.hidden = !available;
+                    option.querySelector('input').disabled = !available;
+                    if (!available) option.querySelector('input').checked = false;
+                });
+                document.getElementById('talentEmpty').hidden = talentOptions.some(option => !option.hidden);
+                updateTalentSummary();
             }
+
+            talentSelect.addEventListener('change', updateTalentSummary);
+            document.addEventListener('click', function(event) {
+                if (!talentSelect.contains(event.target)) talentSelect.open = false;
+            });
+            talentSelect.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    talentSelect.open = false;
+                    talentSelect.querySelector('summary').focus();
+                }
+            });
 
             campusSelect.addEventListener('change', filterTalents);
             filterTalents();
@@ -226,7 +264,13 @@
                     input.closest('.space-y-2').hidden = marcom;
                     input.disabled = marcom;
                 });
-                ['brief', 'reference_links', 'talent_id'].forEach(function(name) {
+                talentSelect.closest('.space-y-2').hidden = marcom;
+                talentSelect.open = false;
+                filterTalents();
+                if (marcom) {
+                    talentSelect.querySelectorAll('input').forEach(input => input.disabled = true);
+                }
+                ['brief', 'reference_links'].forEach(function(name) {
                     const input = document.querySelector('[name="' + name + '"]');
                     input.closest('.space-y-2').hidden = marcom;
                     input.disabled = marcom;

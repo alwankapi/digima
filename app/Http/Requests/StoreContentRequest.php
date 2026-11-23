@@ -43,6 +43,8 @@ class StoreContentRequest extends FormRequest
             'platforms' => ['nullable', 'array'],
             'platforms.*' => ['integer', Rule::exists('platforms', 'id')],
             'talent_id' => ['exclude_if:section,Marcom', 'nullable', 'integer', Rule::exists('talents', 'id')->where('campus_id', $this->integer('campus_id'))],
+            'talents' => ['exclude_if:section,Marcom', 'nullable', 'array'],
+            'talents.*' => ['integer', 'distinct', Rule::exists('talents', 'id')->where('campus_id', $this->integer('campus_id'))],
             'editor_id' => [Rule::prohibitedIf($this->input('section') === 'Marcom'), 'nullable', 'integer', Rule::exists('users', 'id')],
             'status' => ['prohibited'],
             'draft_date' => ['exclude_if:section,Marcom', $this->input('section') === 'Marcom' ? 'nullable' : 'required', 'date'],

@@ -58,6 +58,16 @@ class Content extends Model
         return $this->belongsTo(Talent::class);
     }
 
+    public function talents(): BelongsToMany
+    {
+        return $this->belongsToMany(Talent::class);
+    }
+
+    public function talentNames(): ?string
+    {
+        return $this->talents->pluck('name')->join(', ') ?: $this->talent?->name;
+    }
+
     public function platforms(): BelongsToMany
     {
         return $this->belongsToMany(Platform::class);

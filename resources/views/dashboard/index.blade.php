@@ -126,11 +126,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 pb-6">
                         <div>
                             <h3 class="text-sm font-semibold text-slate-700 mb-2">Berdasarkan Bagian</h3>
-                            <div id="content-section-chart" style="width: 100%; height: 300px"></div>
+                            <div id="content-section-chart" class="flex flex-col gap-3"></div>
                         </div>
                         <div>
                             <h3 class="text-sm font-semibold text-slate-700 mb-2">Berdasarkan Content Pillar</h3>
-                            <div id="content-pillar-chart" style="width: 100%; height: 300px"></div>
+                            <div id="content-pillar-chart" class="flex flex-col gap-3"></div>
                         </div>
                     </div>
                 </div>
@@ -818,6 +818,7 @@
                     Highcharts.chart('content-campus-chart', {
                         chart: {
                             type: 'column',
+                            spacingTop: 30,
                             backgroundColor: 'transparent',
                             style: {
                                 fontFamily: 'inherit'
@@ -893,6 +894,11 @@
                                 colors: barColors,
                                 dataLabels: {
                                     enabled: true,
+                                    inside: false,
+                                    verticalAlign: 'bottom',
+                                    y: -6,
+                                    crop: false,
+                                    overflow: 'allow',
                                     style: {
                                         fontSize: '13px',
                                         fontWeight: '700',
@@ -915,148 +921,33 @@
                 @endif
 
                 function renderRankBarChart(containerId, categories, data, palette, title, type) {
-                    const rowHeight = 30; // tinggi tiap baris
-                    const trackWidth = 100; // lebar track (kotak kecil)
-                    const rightSpace = 50; // ruang di kanan track untuk angka
                     const maxValue = Math.max(...data, 1);
                     const container = document.getElementById(containerId);
 
-                    // Track ditaruh di sisi kanan, sisa lebar dipakai untuk label kategori
-                    const getMarginLeft = () => Math.max(container.clientWidth - trackWidth - rightSpace, 0);
+                    container.innerHTML = categories.map((label, index) => `
+                        <button type="button" data-category-index="${index}"
+                            aria-label="${escapeHtml(label)}: ${data[index]} konten"
+                            aria-describedby="${containerId}-tooltip-${index}"
+                            aria-haspopup="dialog" aria-controls="chartDetailModal"
+                            class="group relative grid w-full grid-cols-[minmax(0,95px)_minmax(0,1fr)_minmax(28px,max-content)] items-center gap-3 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-blue-600 sm:grid-cols-[minmax(0,115px)_minmax(0,1fr)_minmax(35px,max-content)]">
+                            <span class="truncate text-xs text-slate-600">${escapeHtml(label)}</span>
+                            <span aria-hidden="true" class="h-3 min-w-0 overflow-hidden rounded-sm bg-slate-100 group-hover:bg-blue-50">
+                                <span class="block h-full rounded-sm" style="width: ${data[index] / maxValue * 100}%; background-color: ${palette[index % palette.length]}"></span>
+                            </span>
+                            <span class="text-right text-xs font-bold text-slate-700 tabular-nums">${data[index]}</span>
+                            <span id="${containerId}-tooltip-${index}" role="tooltip"
+                                class="invisible absolute bottom-full left-0 z-20 max-w-full rounded-lg bg-slate-900 px-3 py-2 text-xs text-slate-50 opacity-0 shadow-lg group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
+                                <span class="block font-semibold break-words">${escapeHtml(label)}</span>
+                                <span class="block">Jumlah konten: ${data[index]}</span>
+                            </span>
+                        </button>
+                    `).join('');
 
-                    const points = data.map((value, i) => ({
-                        y: value,
-                        color: palette[i % palette.length],
-                    }));
-
-                    const chart = Highcharts.chart(containerId, {
-                        chart: {
-                            type: 'bar',
-                            height: categories.length * rowHeight + 20,
-                            marginTop: 10,
-                            marginBottom: 10,
-                            marginLeft: getMarginLeft(),
-                            marginRight: rightSpace,
-                            spacing: [0, 0, 0, 0],
-                            backgroundColor: 'transparent',
-                            style: {
-                                fontFamily: 'inherit'
-                            },
-                        },
-                        exporting: {
-                            enabled: false
-                        },
-                        title: {
-                            text: null
-                        },
-                        credits: {
-                            enabled: false
-                        },
-                        legend: {
-                            enabled: false
-                        },
-                        xAxis: [{
-                                // Nama kategori, rata kiri
-                                categories: categories,
-                                lineWidth: 0,
-                                tickLength: 0,
-                                labels: {
-                                    align: 'left',
-                                    x: -getMarginLeft(),
-                                    style: {
-                                        color: '#475569',
-                                        fontSize: '12px',
-                                    },
-                                },
-                            },
-                            {
-                                // Angka, rata kanan
-                                categories: data.map(String),
-                                opposite: true,
-                                linkedTo: 0,
-                                lineWidth: 0,
-                                tickLength: 0,
-                                labels: {
-                                    align: 'right',
-                                    x: rightSpace - 4,
-                                    style: {
-                                        color: '#334155',
-                                        fontSize: '12px',
-                                        fontWeight: '700',
-                                    },
-                                },
-                            },
-                        ],
-                        yAxis: {
-                            min: 0,
-                            max: maxValue,
-                            allowDecimals: false,
-                            visible: false,
-                            gridLineWidth: 0,
-                        },
-                        tooltip: {
-                            valueSuffix: ' konten',
-                            valueDecimals: 0,
-                        },
-                        plotOptions: {
-                            bar: {
-                                grouping: false,
-                                cursor: 'pointer',
-                                point: {
-                                    events: {
-                                        click: chartClick(title, type)
-                                    }
-                                },
-                                borderWidth: 0,
-                                borderRadius: 6,
-                                pointWidth: 15,
-                                pointPadding: 0,
-                                groupPadding: 0,
-                                states: {
-                                    hover: {
-                                        enabled: false
-                                    },
-                                    inactive: {
-                                        opacity: 1
-                                    },
-                                },
-                            },
-                        },
-                        series: [{
-                                name: 'Track',
-                                data: data.map(() => maxValue),
-                                color: '#F1F5F9',
-                                enableMouseTracking: false,
-                                animation: false,
-                                dataLabels: {
-                                    enabled: false
-                                },
-                                zIndex: 0,
-                            },
-                            {
-                                name: 'Jumlah konten',
-                                data: points,
-                                dataLabels: {
-                                    enabled: false
-                                },
-                                zIndex: 1,
-                            },
-                        ],
-                    });
-
-                    // Hitung ulang posisi track dan label saat ukuran layar berubah
-                    window.addEventListener('resize', () => {
-                        const marginLeft = getMarginLeft();
-                        chart.update({
-                            chart: {
-                                marginLeft: marginLeft
-                            },
-                            xAxis: [{
-                                labels: {
-                                    x: -marginLeft
-                                }
-                            }],
-                        }, true, false);
+                    container.querySelectorAll('[data-category-index]').forEach(button => {
+                        button.addEventListener('click', () => {
+                            const label = categories[Number(button.dataset.categoryIndex)];
+                            openChartModal({ title, type, key: label, label, series: null });
+                        });
                     });
                 }
 

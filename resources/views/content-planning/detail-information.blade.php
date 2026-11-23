@@ -13,7 +13,7 @@
         'Content Pillar' => $content->pillar?->name,
         'Jenis Konten' => $content->type?->name,
         'Platform' => $content->platforms->pluck('name')->join(', '),
-        'Talent' => $content->talent?->name,
+        'Talent' => $content->talentNames(),
         'Editor' => $content->editor?->name ?? 'Belum ditugaskan',
         'Content Planner' => $content->planner?->name,
         'Tanggal Draft' => $content->draft_date?->translatedFormat('d F Y'),

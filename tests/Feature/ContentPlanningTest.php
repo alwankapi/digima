@@ -373,6 +373,49 @@ class ContentPlanningTest extends TestCase
         ];
     }
 
+    public function test_planner_can_create_replace_and_clear_multiple_talents(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $campus = Campus::factory()->create();
+        $talents = Talent::factory()->count(3)->create(['campus_id' => $campus->id]);
+        $data = [
+            'title' => 'Konten dengan beberapa talent',
+            'campus_id' => $campus->id,
+            'section' => 'DIGIMA',
+            'content_pillar_id' => ContentPillar::factory()->create()->id,
+            'content_type_id' => ContentType::factory()->create()->id,
+            'draft_date' => today()->toDateString(),
+            'production_deadline' => now()->addWeek()->format('Y-m-d\TH:i'),
+            'talents' => $talents->take(2)->modelKeys(),
+        ];
+
+        $this->actingAs($planner)->post(route('content-planning.store'), $data)
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $content = Content::where('title', $data['title'])->sole();
+        $this->assertEqualsCanonicalizing($data['talents'], $content->talents->modelKeys());
+        $this->get(route('content-planning.edit', $content))->assertOk()
+            ->assertSee('name="talents[]"', false)
+            ->assertViewHas('content', fn (Content $content) => $content->talents->count() === 2);
+        $this->get(route('content-planning.show', $content))->assertOk()
+            ->assertSeeText($talents[0]->name)->assertSeeText($talents[1]->name);
+
+        foreach ([[$talents[0]->id, Talent::factory()->create()->id], [$talents[0]->id, $talents[0]->id], [999999], ['invalid']] as $invalidTalents) {
+            $this->patch(route('content-planning.update', $content), [...$data, 'talents' => $invalidTalents])
+                ->assertSessionHasErrors();
+            $this->assertEqualsCanonicalizing($data['talents'], $content->fresh()->talents->modelKeys());
+        }
+
+        $data['talents'] = [$talents[2]->id];
+        $this->patch(route('content-planning.update', $content), $data)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($data['talents'], $content->fresh()->talents->modelKeys());
+        $this->assertSame($talents[2]->id, $content->fresh()->talent_id);
+
+        $data['talents'] = '';
+        $this->patch(route('content-planning.update', $content), $data)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertCount(0, $content->fresh()->talents);
+        $this->assertNull($content->fresh()->talent_id);
+    }
+
     public function test_talent_must_match_campus_on_create_and_update(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);

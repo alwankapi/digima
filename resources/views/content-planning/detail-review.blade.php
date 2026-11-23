@@ -14,7 +14,7 @@
                 </div>
                 <div>
                     <dt class="text-slate-500 mb-1">Talent</dt>
-                    <dd>{{ $content->talent?->name ?? '-' }}</dd>
+                    <dd>{{ $content->talentNames() ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-slate-500 mb-1">Deadline Produksi</dt>

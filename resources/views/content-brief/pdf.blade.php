@@ -228,7 +228,7 @@
               <table class="person">
                   <tr>
                       <td class="icon-cell"><img src="{{ $userIcon }}"></td>
-                      <td class="name">{{ $content->talent?->name ?? '—' }}</td>
+                      <td class="name">{{ $content->talentNames() ?? '—' }}</td>
                   </tr>
               </table>
             </div>
