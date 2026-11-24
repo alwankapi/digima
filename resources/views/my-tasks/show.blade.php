@@ -1,12 +1,13 @@
 @extends('layouts.app')
 @section('description', 'Informasi perencanaan dan produksi bersifat baca-saja. Kirim Link Hasil Edit saat tugas siap direview.')
 @section('content')
+    <div data-workspace-region="detail" data-workspace-content="{{ $content->id }}">
     @php
         $activeTab = in_array(request('tab'), ['review', 'history'], true) ? request('tab') : 'information';
         $canSubmit = in_array($content->status, [App\ContentStatus::OnProgress, App\ContentStatus::Revision], true);
         $submissionLabel = $content->status === App\ContentStatus::Revision ? 'Kirim Ulang Hasil Revisi' : 'Kirim Tugas untuk Review';
     @endphp
-    <div class="flex flex-wrap gap-3 mb-6">
+    <div class="flex flex-wrap gap-3 mb-6" data-content-detail="{{ $content->id }}">
         <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" href="{{ route('my-tasks.index') }}"><x-icon name="back" /> Kembali</a>
         @if ($canSubmit)
             <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors" href="{{ route('my-tasks.edit', $content) }}">{{ $submissionLabel }}</a>
@@ -31,4 +32,5 @@
             @endif
         </div>
     </section>
+    </div>
 @endsection

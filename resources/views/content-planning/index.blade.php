@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Kelola perencanaan konten, penugasan Editor, prioritas syuting, dan progres produksi.')
 @section('content')
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+    <div data-workspace-region="planner-counts" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
         <a class="block bg-white border {{ request('status') || request('scope') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
             href="{{ route('content-planning.index') }}">
             <div class="text-sm font-medium text-slate-600 mb-1">Total Konten</div>
@@ -24,7 +24,7 @@
         <div class="flex flex-wrap items-center justify-between px-6 py-4 border-b border-gray-200">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">Daftar Konten</h2>
-                <p class="text-sm text-slate-500 mt-1">{{ $contents->total() }} konten sesuai kriteria saat ini.</p>
+                <p class="text-sm text-slate-500 mt-1"><span data-workspace-region="planner-total">{{ $contents->total() }} konten sesuai kriteria saat ini.</span></p>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" popovertarget="import-dialog" aria-label="Import data"
@@ -213,7 +213,7 @@
             </p>
         </div>
 
-        <div class="overflow-x-auto">
+        <div data-workspace-region="planner-table" class="overflow-x-auto">
             <table class="w-full text-left align-top">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
@@ -303,17 +303,21 @@
                 </tbody>
             </table>
         </div>
+        <div data-workspace-region="planner-pagination">
         @if ($contents->hasPages())
             <div class="content-planning-pagination px-6 py-4 border-t border-gray-200">
                 {{ $contents->links() }}
             </div>
         @endif
+        </div>
     </section>
 
+    <div data-workspace-region="planner-dialogs">
     @foreach ($contents as $content)
         @if ($content->status !== \App\ContentStatus::Canceled)
             @include('content-planning._cancel-dialog')
         @endif
     @endforeach
+    </div>
     @include('content-planning._import-dialog')
 @endsection

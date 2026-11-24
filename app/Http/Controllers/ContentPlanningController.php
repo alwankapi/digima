@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\ContentStatus;
+use App\Events\WorkspaceUpdated;
 use App\Exports\ContentExport;
 use App\Exports\ContentTemplateExport;
 use App\Http\Requests\ReviewContentRequest;
@@ -543,6 +544,21 @@ class ContentPlanningController extends Controller
                 $admin->notify(new ContentApproved($content, $request->user()->name));
             }
         }
+
+        // Broadcast ke editor dan planner
+        $userIds = [$content->planner_id];
+        if ($content->editor_id) {
+            $userIds[] = $content->editor_id;
+        }
+        WorkspaceUpdated::dispatch(
+            $userIds,
+            'review.decided',
+            $content->id,
+            [
+                'decision' => $decision,
+                'status' => $content->status->value,
+            ]
+        );
 
         return redirect()->route('content-planning.review')
             ->with('success', $message);

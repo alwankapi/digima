@@ -1,7 +1,8 @@
 @extends('layouts.app')
 @section('description', 'Review detail konten dan berikan keputusan.')
 @section('content')
-    <div class="flex justify-start mb-6">
+    <div data-workspace-region="detail" data-workspace-content="{{ $content->id }}">
+    <div class="flex justify-start mb-6" data-review-detail="{{ $content->id }}">
         <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
             href="{{ route('content-planning.review') }}">
             <x-icon name="back" /> Kembali
@@ -39,4 +40,5 @@
             </aside>
         </div>
     </section>
+    </div>
 @endsection

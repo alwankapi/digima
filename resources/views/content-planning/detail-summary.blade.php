@@ -1,4 +1,4 @@
-<section class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-4">
+<section data-workspace-region="detail-summary" class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-4">
     <h2 class="text-2xl font-bold text-slate-900 break-words">{{ $content->title }}</h2>
     <div class="flex flex-wrap items-center gap-2 mt-3">
         <x-campus-label :campus="$content->campus" />

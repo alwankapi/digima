@@ -10,6 +10,8 @@
 @case('check')<path d="m5 12 4 4L19 6"/>@break
 @case('close')<path d="m6 6 12 12M6 18 18 6"/>@break
 @case('bell-off')<path d="m3 3 18 18M9 4a6 6 0 0 1 9 5c0 2 .3 3.5 1 5M6 6a6 6 0 0 0 0 3c0 5-3 6-3 8h14M10 21h4"/>@break
+@case('volume')<path d="m11 5-6 4H2v6h3l6 4zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>@break
+@case('volume-off')<path d="m11 5-6 4H2v6h3l6 4zM16 9l6 6m0-6-6 6"/>@break
 @case('bell')<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>@break
 @case('asset-library')<path d="M3 7V5h6l2 2h10v13H3z"/>@break
 @case('activity-history')<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>@break

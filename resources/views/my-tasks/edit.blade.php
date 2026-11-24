@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Kirim link hasil konten untuk direview Content Planner.')
 @section('content')
+    <div data-workspace-region="detail" data-workspace-content="{{ $content->id }}">
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm max-w-4xl mx-auto">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h2 class="text-xl font-bold text-slate-900">{{ $title }}</h2>
@@ -46,4 +47,5 @@
             </div>
         </form>
     </section>
+    </div>
 @endsection

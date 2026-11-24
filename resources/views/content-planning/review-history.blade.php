@@ -1,5 +1,5 @@
 {{-- Review History Section --}}
-<div class="mt-4 p-4 bg-slate-50 border border-gray-200 rounded-xl">
+<div data-workspace-region="review-history" class="mt-4 p-4 bg-slate-50 border border-gray-200 rounded-xl">
     <h3 class="text-xs font-extrabold text-slate-900 mb-3 tracking-tight">Riwayat Review</h3>
     @forelse($content->reviewHistory as $review)
         {{-- Comment bubble style --}}

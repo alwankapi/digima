@@ -2,10 +2,10 @@
 @section('description', 'Daftar konten yang ditugaskan kepada Anda untuk diproduksi.')
 @section('content')
     
-    <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
+    <section class="bg-white border border-gray-200 rounded-xl shadow-sm" data-my-tasks-list>
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-lg font-bold text-slate-900">Daftar Tugas</h2>
-            <p class="text-sm text-slate-500 mt-1">{{ $contents->total() }} tugas sesuai kriteria saat ini.</p>
+            <p class="text-sm text-slate-500 mt-1" data-total-count data-workspace-region="tasks-count">{{ $contents->total() }} tugas sesuai kriteria saat ini.</p>
         </div>
         <div class="p-6">
             <form method="GET" data-auto-filter class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
@@ -20,6 +20,7 @@
                     @endforeach
                 </select>
             </form>
+            <div data-workspace-region="tasks-results">
             @if ($contents->isEmpty())
                 <div class="text-center py-16">
                     <p class="text-lg text-slate-900 mb-2">
@@ -70,6 +71,7 @@
                     {{ $contents->links() }}
                 </div>
             @endif
+            </div>
         </div>
     </section>
 @endsection

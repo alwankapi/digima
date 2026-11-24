@@ -5,11 +5,11 @@
         <a class="block bg-white border border-blue-500 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
             href="{{ route('content-planning.review') }}">
             <div class="text-sm font-medium text-slate-600 mb-1">Total Review</div>
-            <div class="text-3xl font-bold text-blue-600">{{ $contents->total() }}</div>
+            <div class="text-3xl font-bold text-blue-600" data-review-count data-workspace-region="review-count">{{ $contents->total() }}</div>
         </a>
     </div>
 
-    <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
+    <section class="bg-white border border-gray-200 rounded-xl shadow-sm" data-review-queue>
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-lg font-bold text-slate-900">Konten untuk Review</h2>
             <p class="text-sm text-slate-500 mt-1">Konten dengan status For Review dan Revision milik Anda.</p>
@@ -21,6 +21,7 @@
                     class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             </form>
 
+            <div data-workspace-region="review-results">
             @if ($contents->isEmpty())
                 <div class="text-center py-16">
                     <p class="text-slate-500">Tidak ada konten yang perlu direview saat ini.</p>
@@ -66,6 +67,7 @@
                     {{ $contents->links() }}
                 </div>
             @endif
+            </div>
         </div>
     </section>
 @endsection

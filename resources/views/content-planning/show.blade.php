@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Detail perencanaan dan progres produksi konten.')
 @section('content')
+    <div data-workspace-region="detail" data-workspace-content="{{ $content->id }}">
     <div class="flex flex-wrap justify-end gap-3 mb-6">
         @if (in_array($content->section, ['DIGIMA', null], true) && $content->status === \App\ContentStatus::ToDo)
             <form method="POST" action="{{ route('content-planning.filmed', $content) }}">
@@ -203,4 +204,5 @@
             </div>
         </div>
     </dialog>
+    </div>
 @endsection

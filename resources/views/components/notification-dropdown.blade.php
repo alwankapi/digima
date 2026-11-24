@@ -1,4 +1,4 @@
-<details class="relative dropdown notification-dropdown" data-notifications data-token="{{ csrf_token() }}">
+<details class="relative dropdown notification-dropdown" data-notifications data-sound-url="{{ asset('notification.wav') }}" data-token="{{ csrf_token() }}">
     <summary class="notification-toggle" aria-label="Notifikasi" aria-expanded="false" aria-controls="notificationPanel">
         <x-icon name="bell" />
         @php($unreadCount = $notifications->where('read', false)->count())
@@ -7,6 +7,10 @@
     <section class="notification-panel" id="notificationPanel" aria-labelledby="notificationTitle">
         <header class="notification-header">
             <h2 id="notificationTitle">Notifikasi</h2>
+            <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50" data-notification-sound aria-pressed="true" aria-label="Matikan suara notifikasi" title="Matikan suara notifikasi">
+                <span data-sound-icon="on"><x-icon name="volume" class="size-5" /></span>
+                <span data-sound-icon="off" hidden><x-icon name="volume-off" class="size-5" /></span>
+            </button>
             <div class="notification-tabs" role="tablist" aria-label="Filter notifikasi">
                 @foreach (['all' => 'Semua', 'unread' => 'Belum dibaca', 'read' => 'Dibaca'] as $mode => $label)
                     <button type="button" role="tab" id="notificationTab-{{ $mode }}" aria-controls="notificationList" aria-selected="{{ $mode === 'all' ? 'true' : 'false' }}" tabindex="{{ $mode === 'all' ? 0 : -1 }}" data-notification-filter="{{ $mode }}" data-label="{{ $label }}">{{ $label }} ({{ $mode === 'all' ? $notifications->count() : $notifications->where('read', $mode === 'read')->count() }})</button>

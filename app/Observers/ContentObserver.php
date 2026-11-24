@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Events\WorkspaceUpdated;
 use App\Models\Content;
 use App\Models\User;
 use App\UserStatus;
@@ -13,6 +14,7 @@ class ContentObserver
     public function created(Content $content): void
     {
         $this->updateEditorStatus($content);
+        $this->broadcastUpdate($content);
     }
 
     public function updated(Content $content): void
@@ -23,6 +25,8 @@ class ContentObserver
         if ($content->wasChanged('editor_id') && $content->getOriginal('editor_id')) {
             $this->checkAndUpdateEditorStatus($content->getOriginal('editor_id'));
         }
+
+        $this->broadcastUpdate($content);
     }
 
     public function deleted(Content $content): void
@@ -66,5 +70,30 @@ class ContentObserver
         if (! $hasActiveContent && $editor->status === UserStatus::Working) {
             $editor->update(['status' => UserStatus::Idle]);
         }
+    }
+
+    private function broadcastUpdate(Content $content): void
+    {
+        $userIds = collect([$content->planner_id, $content->editor_id])
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($content->wasChanged('editor_id') && $content->getOriginal('editor_id')) {
+            $userIds[] = $content->getOriginal('editor_id');
+            $userIds = array_unique($userIds);
+        }
+
+        if (empty($userIds)) {
+            return;
+        }
+
+        WorkspaceUpdated::dispatch(
+            $userIds,
+            'content.updated',
+            $content->id,
+            ['status' => $content->status]
+        );
     }
 }

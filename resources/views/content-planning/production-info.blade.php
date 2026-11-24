@@ -1,5 +1,5 @@
 {{-- Info Detail Card (Kolom Kanan) --}}
-<div class="border border-gray-200 rounded-xl p-3.5 bg-white shadow-sm">
+<div data-workspace-region="production-info" class="border border-gray-200 rounded-xl p-3.5 bg-white shadow-sm">
     <h3 class="text-xs font-extrabold text-slate-900 mb-3 tracking-tight">Detail Produksi</h3>
 
     <dl class="space-y-3">

@@ -6,7 +6,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#4169E1">
         <title>{{ $title }} — DIGIMA</title>
-        <link rel="icon" href="{{ asset('images/digima-logo.png') }}">@vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="icon" href="{{ asset('images/digima-logo.png') }}">
+        <script>
+            window.authUserId = {{ auth()->id() }};
+        </script>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
 
     <body class="m-0 bg-gray-50 text-slate-900">
@@ -81,6 +85,9 @@
                     </details>
                 </div>
             </header>
+            @auth
+                <x-message-toaster />
+            @endauth
             <main id="main-content" class="{{ ($editorDashboard ?? false) ? 'p-3.5 min-[601px]:p-7' : 'p-4 md:p-7' }} pb-10 max-w-[1800px]">
                 @if (session('success'))
                     <div class="bg-green-50 text-green-800 border border-green-200 rounded-lg px-4 py-3 mb-5 flex items-start gap-3"

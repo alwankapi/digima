@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\ContentStatus;
 use App\EditorDashboardQuery;
+use App\Events\WorkspaceUpdated;
 use App\Http\Requests\UpdateProductionRequest;
 use App\Models\ActivityLog;
 use App\Models\Content;
@@ -181,6 +182,14 @@ class MyTasksController extends Controller
         $content->save();
         $this->log($request, 'submitted_for_review', $content, $comment);
         $content->planner->notify(new ContentSubmittedForReview($content, $request->user()->name));
+
+        // Broadcast ke planner
+        WorkspaceUpdated::dispatch(
+            [$content->planner_id],
+            'review.submitted',
+            $content->id,
+            ['status' => $content->status->value]
+        );
     }
 
     private function owns(Content $content): void

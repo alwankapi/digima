@@ -1,3 +1,5 @@
+import './echo.js';
+import './workspace.js';
 import './notifications.js';
 import './datetime-picker.js';
 document.querySelectorAll('[data-filter-popover]').forEach(filterForm => {
@@ -143,7 +145,9 @@ document.querySelectorAll('[popovertarget="import-dialog"]').forEach(button => {
 /* ==========================================================================
    Action menu (popover)
    ========================================================================== */
-document.querySelectorAll('[data-action-menu]').forEach(actionMenu => {
+const initActionMenus = () => document.querySelectorAll('[data-action-menu]').forEach(actionMenu => {
+    if (actionMenu.dataset.initialized) return;
+    actionMenu.dataset.initialized = 'true';
     const trigger = document.querySelector(`[popovertarget="${actionMenu.id}"]`);
     if (!trigger) return;
 
@@ -168,6 +172,8 @@ document.querySelectorAll('[data-action-menu]').forEach(actionMenu => {
     window.addEventListener('resize', positionMenu);
     document.addEventListener('scroll', positionMenu, true);
 });
+initActionMenus();
+document.addEventListener('workspace:rendered', initActionMenus);
 
 /* ==========================================================================
    Campus multi-select preview
@@ -376,10 +382,8 @@ document.querySelector('#confirmDelete')?.addEventListener('click', () => delete
 /* ==========================================================================
    PDF preview dialog
    ========================================================================== */
-const pdfDialog = document.getElementById('pdfPreviewDialog');
-
-document.querySelectorAll('[data-open-pdf-preview]').forEach(button => {
-    button.addEventListener('click', () => pdfDialog?.showModal());
+document.addEventListener('click', event => {
+    if (event.target.closest('[data-open-pdf-preview]')) document.getElementById('pdfPreviewDialog')?.showModal();
 });
 
 /* ==========================================================================
@@ -443,3 +447,11 @@ if (document.readyState === 'loading') {
 } else {
     initCampusDropdowns();
 }
+
+/**
+ * Echo exposes an expressive API for subscribing to channels and listening
+ * for events that are broadcast by Laravel. Echo and event broadcasting
+ * allow your team to quickly build robust real-time web applications.
+ */
+
+import './echo';
