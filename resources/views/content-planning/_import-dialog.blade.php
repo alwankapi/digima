@@ -1,8 +1,8 @@
 {{-- Import Dialog --}}
-<dialog id="import-dialog" class="rounded-2xl shadow-2xl backdrop:bg-slate-950/30 p-0 max-w-2xl w-full m-auto">
+<dialog id="import-dialog" aria-labelledby="import-dialog-title" class="fixed inset-0 rounded-2xl shadow-2xl backdrop:bg-slate-950/30 p-0 max-w-2xl w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto m-auto">
     <div class="bg-white rounded-2xl">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-            <h3 class="text-lg font-bold text-slate-900">Import Konten dari Excel</h3>
+        <div class="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white px-4 sm:px-6 py-4 border-b border-gray-200">
+            <h3 id="import-dialog-title" class="min-w-0 text-lg font-bold text-slate-900">Import Konten dari Excel</h3>
             <button type="button" data-close-dialog aria-label="Tutup dialog"
                 class="rounded-lg p-2 text-slate-400 hover:bg-gray-100 hover:text-slate-600">
                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">

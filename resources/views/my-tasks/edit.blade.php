@@ -2,8 +2,8 @@
 @section('description', 'Kirim link hasil konten untuk direview Content Planner.')
 @section('content')
     <div data-workspace-region="detail" data-workspace-content="{{ $content->id }}">
-    <section class="bg-white border border-gray-200 rounded-xl shadow-sm max-w-4xl mx-auto">
-        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <section class="editor-form bg-white border border-gray-200 rounded-xl shadow-sm max-w-4xl mx-auto">
+        <div class="form-header px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h2 class="text-xl font-bold text-slate-900">{{ $title }}</h2>
             <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                 href="{{ route('my-tasks.show', $content) }}">Batal</a>
@@ -38,7 +38,7 @@
                 @include('content-planning.review-history')
             </div>
 
-            <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-200 mt-6">
+            <div class="form-actions flex items-center justify-end gap-3 pt-6 border-t border-gray-200 mt-6">
                 <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                     href="{{ route('my-tasks.show', $content) }}">Batal</a>
                 <button type="submit"

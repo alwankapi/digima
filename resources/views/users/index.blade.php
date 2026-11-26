@@ -18,7 +18,7 @@
     </div>
 
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="px-6 py-4 border-b border-gray-200 flex justify-between align-items-center">
+        <div class="px-6 py-4 border-b border-gray-200 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between [&>div>a]:w-full sm:[&>div>a]:w-auto">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">Daftar Pengguna</h2>
                 <p class="text-sm text-slate-500 mt-1">{{ $users->total() }} pengguna sesuai kriteria saat ini.</p>
@@ -61,7 +61,7 @@
             </form>
 
             <div class="overflow-x-auto">
-                <table class="w-full">
+                <table class="responsive-list w-full">
                     <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
                             <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -81,7 +81,7 @@
                     <tbody class="divide-y divide-gray-200">
                         @forelse($users as $managedUser)
                             <tr class="hover:bg-gray-50 transition-colors">
-                                <td class="px-6 py-4">
+                                <td data-label="Pengguna" class="px-6 py-4">
                                     <a class="flex items-center gap-3" href="{{ route('users.show', $managedUser) }}">
                                         <span
                                             class="flex shrink-0 items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">{{ $managedUser->initials() }}</span>
@@ -91,24 +91,24 @@
                                         </span>
                                     </a>
                                 </td>
-                                <td class="px-6 py-4">
+                                <td data-label="Role" class="px-6 py-4">
                                     <x-role-badge :role="$managedUser->role" />
                                 </td>
-                                <td class="px-6 py-4 text-sm text-slate-600">
+                                <td data-label="Akses Kampus" class="px-6 py-4 text-sm text-slate-600">
                                     @if ($managedUser->role === \App\UserRole::AdminSocialMedia)
 <x-campus-labels :campuses="$managedUser->campuses" />
 @else
 Lintas kampus
 @endif
                                 </td>
-                                <td class="px-6 py-4 text-sm text-slate-600">{{ $managedUser->affiliation ?? '—' }}</td>
-                                <td class="px-6 py-4">
+                                <td data-label="Afiliasi" class="px-6 py-4 text-sm text-slate-600">{{ $managedUser->affiliation ?? '—' }}</td>
+                                <td data-label="Status" class="px-6 py-4">
                                     <span
                                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $managedUser->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                         {{ $managedUser->is_active ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4">
+                                <td data-label="Aksi" class="px-6 py-4">
                                     <a href="{{ route('users.show', $managedUser) }}"
                                         class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">Detail</a>
                                 </td>

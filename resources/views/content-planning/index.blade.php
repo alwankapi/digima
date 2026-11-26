@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Kelola perencanaan konten, penugasan Editor, prioritas syuting, dan progres produksi.')
 @section('content')
-    <div data-workspace-region="planner-counts" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+    <div data-workspace-region="planner-counts" class="mobile-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
         <a class="block bg-white border {{ request('status') || request('scope') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
             href="{{ route('content-planning.index') }}">
             <div class="text-sm font-medium text-slate-600 mb-1">Total Konten</div>
@@ -21,14 +21,14 @@
         </a>
     </div>
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="flex flex-wrap items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between px-6 py-4 border-b border-gray-200">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">Daftar Konten</h2>
                 <p class="text-sm text-slate-500 mt-1"><span data-workspace-region="planner-total">{{ $contents->total() }} konten sesuai kriteria saat ini.</span></p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap gap-2.5">
                 <button type="button" popovertarget="import-dialog" aria-label="Import data"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-slate-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-slate-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors min-h-11">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
@@ -38,7 +38,7 @@
                 </button>
                 <div class="relative">
                     <button type="button" popovertarget="export-menu" aria-label="Export data"
-                        class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-slate-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-slate-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors min-h-11">
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                             <polyline points="7 10 12 15 17 10" />
@@ -68,7 +68,7 @@
                         </a>
                     </div>
                 </div>
-                <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors min-h-11"
                     href="{{ route('content-planning.create') }}">
                     <x-icon name="plus" /> Buat Konten
                 </a>
@@ -94,7 +94,7 @@
                             <span data-filter-count hidden class="inline-flex min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs leading-5 text-white"></span>
                         </button>
                         <div id="content-filter-panel" data-filter-panel hidden role="region" aria-label="Filter konten"
-                            class="absolute right-0 top-full z-30 mt-2 w-[600px] max-w-[calc(100vw-4rem)] rounded-xl border border-blue-500 bg-white p-4 shadow-lg">
+                            class="absolute right-0 top-full z-30 mt-2 w-full min-w-[300px] max-w-[600px] rounded-xl border border-blue-500 bg-white p-4 shadow-lg">
                             <div class="grid max-h-[60vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3">
                                 <label for="filter-period" class="grid gap-1.5 text-sm font-medium text-slate-700">
                                     <span>Periode (Tanggal Draft)</span>
@@ -214,7 +214,7 @@
         </div>
 
         <div data-workspace-region="planner-table" class="overflow-x-auto">
-            <table class="w-full text-left align-top">
+            <table class="responsive-list w-full text-left align-top">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
                         <th class="px-6 py-3 whitespace-nowrap text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tema Konten</th>
@@ -231,7 +231,7 @@
                 <tbody class="divide-y divide-gray-200">
                     @forelse($contents as $content)
                         <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-4 py-3 whitespace-nowrap">
+                            <td data-label="Tema Konten" class="px-4 py-3 whitespace-nowrap">
                                 <a href="{{ route('content-planning.show', $content) }}" class="block">
                                     <div class="flex items-center gap-2.5">
                                         <span class="flex h-6 w-6 shrink-0 items-center justify-center">
@@ -251,14 +251,14 @@
                                     </div>
                                 </a>
                             </td>
-                            <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
-                            <td class="px-6 py-4"><x-section-badge :section="$content->section" /></td>
-                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? '—' }}</td>
-                            <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? '—' }}</td>
-                            <td class="px-6 py-4"><x-status-badge :status="$content->status" /></td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                            <td data-label="Kampus" class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
+                            <td data-label="Bagian" class="px-6 py-4"><x-section-badge :section="$content->section" /></td>
+                            <td data-label="Pillar" class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? '—' }}</td>
+                            <td data-label="Jenis" class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? '—' }}</td>
+                            <td data-label="Status" class="px-6 py-4"><x-status-badge :status="$content->status" /></td>
+                            <td data-label="Deadline" class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
                                 {{ $content->production_deadline?->timezone('Asia/Jakarta')->format('d M Y H:i \W\I\B') ?? '—' }}</td>
-                            <td class="px-6 py-4">
+                            <td data-label="Aksi" class="list-menu-cell px-6 py-4">
                                 <button type="button" popovertarget="content-actions-{{ $content->id }}"
                                     aria-label="Aksi konten {{ $content->title }}"
                                     class="inline-flex size-9 items-center justify-center rounded-lg border border-gray-200 text-slate-600 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-blue-500">

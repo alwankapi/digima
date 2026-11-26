@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Kelola nama dan email yang digunakan untuk akun DIGIMA Anda.')
 @section('content')
-    <div class="mx-auto max-w-5xl space-y-6">
+    <div class="editor-form mx-auto max-w-5xl space-y-6">
         <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <div class="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
                 <span class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-blue-100 text-2xl font-bold text-blue-700 ring-4 ring-blue-50" aria-hidden="true">{{ $user->initials() }}</span>
@@ -44,7 +44,7 @@
                 @if ($errors->any())
                     <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">Periksa data sebelum menyimpan.</p>
                 @endif
-                <div class="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:justify-end">
+                <div class="form-actions flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:justify-end">
                     <a href="{{ route($user->role->value . '.dashboard') }}" class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 font-semibold text-slate-700 transition-colors hover:bg-gray-50">Batal</a>
                     <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition-colors hover:bg-blue-700" data-saving>Simpan Perubahan</button>
                 </div>

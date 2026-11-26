@@ -13,7 +13,7 @@
     </section>
 
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between">
+        <div class="px-6 py-4 border-b border-gray-200 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
                 <h2 class="text-xl font-bold text-slate-900">{{ $definition['label'] }}</h2>
                 <p class="text-sm text-slate-600 mt-1">Data referensi untuk konfigurasi konten.</p>
@@ -53,7 +53,7 @@
             </form>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full">
+            <table class="responsive-list w-full">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
                         <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">Nama
@@ -69,14 +69,14 @@
                 <tbody class="divide-y divide-gray-200">
                     @forelse($records as $record)
                         <tr class="hover:bg-gray-50">
-                            <td class="px-6 py-4"><strong class="text-slate-900">{{ $record->name }}</strong></td>
+                            <td data-label="Nama {{ $definition['singular'] }}" class="px-6 py-4"><strong class="text-slate-900">{{ $record->name }}</strong></td>
                             @if ($category === 'talents')
-                                <td class="px-6 py-4"><span
+                                <td data-label="Kampus" class="px-6 py-4"><span
                                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800"><x-campus-label :campus="$record->campus" size="sm" /></span>
                                 </td>
                             @endif
-                            <td class="px-6 py-4"><span class="text-slate-500">0</span></td>
-                            <td class="px-6 py-4">
+                            <td data-label="Jumlah Konten Menggunakan Data" class="px-6 py-4"><span class="text-slate-500">0</span></td>
+                            <td data-label="Aksi" class="px-6 py-4">
                                 <div class="flex items-center gap-3">
                                     <a href="{{ route('master-data.edit', [$category, $record]) }}"
                                         class="text-blue-600 hover:underline font-semibold">Edit</a>

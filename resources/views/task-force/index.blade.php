@@ -6,7 +6,7 @@
             href="{{ route('task-force.create') }}">+ Kirim Konten Jadi</a>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="mobile-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <a class="block bg-white border {{ request('status') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
             href="{{ route('task-force.index') }}">
             <div class="text-sm font-medium text-slate-600 mb-1">Total Konten</div>
@@ -53,7 +53,7 @@
                 </div>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left align-top">
+                    <table class="responsive-list w-full text-left align-top">
                         <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -72,15 +72,15 @@
                         <tbody class="divide-y divide-gray-200">
                             @foreach ($contents as $content)
                                 <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4"><strong class="text-slate-900">{{ $content->title }}</strong>
+                                    <td data-label="Tema Konten" class="px-6 py-4"><strong class="text-slate-900">{{ $content->title }}</strong>
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
-                                    <td class="px-6 py-4 text-sm text-slate-600">
+                                    <td data-label="Kampus" class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
+                                    <td data-label="Platform" class="px-6 py-4 text-sm text-slate-600">
                                         {{ $content->platforms->pluck('name')->join(', ') ?: 'Belum dipilih' }}</td>
-                                    <td class="px-6 py-4 text-sm text-slate-600">
+                                    <td data-label="Tanggal Publikasi" class="px-6 py-4 text-sm text-slate-600">
                                         {{ $content->publication_date->translatedFormat('d M Y') }}</td>
-                                    <td class="px-6 py-4"><x-status-badge :status="$content->status" /></td>
-                                    <td class="px-6 py-4">
+                                    <td data-label="Status" class="px-6 py-4"><x-status-badge :status="$content->status" /></td>
+                                    <td data-label="Aksi" class="px-6 py-4">
                                         <a href="{{ route('task-force.show', $content) }}"
                                             class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">Detail</a>
                                     </td>

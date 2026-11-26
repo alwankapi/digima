@@ -272,7 +272,9 @@ mobileMenu?.addEventListener('click', () => {
 shade?.addEventListener('click', () => setSidebar(false));
 
 window.addEventListener('resize', () => {
-    if (window.innerWidth <= 820) setSidebar(false);
+    const editorDashboard = document.body.querySelector('[class*="min-[701px]:ml-"]');
+    const breakpoint = editorDashboard ? 701 : 1024;
+    if (window.innerWidth < breakpoint) setSidebar(false);
 });
 
 /* ==========================================================================

@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('description', 'Lengkapi data referensi yang diperlukan agar dapat dipakai pada modul konten.')
 @section('content')
-<section class="bg-white border border-gray-200 rounded-xl shadow-sm max-w-2xl mx-auto">
-<div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+<section class="editor-form bg-white border border-gray-200 rounded-xl shadow-sm max-w-2xl mx-auto">
+<div class="form-header px-6 py-4 border-b border-gray-200 flex items-center justify-between">
 <h2 class="text-xl font-bold text-slate-900">{{ $title }}</h2>
 <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" href="{{ route('master-data.index', ['category' => $category]) }}">Batal</a>
 </div>
@@ -34,7 +34,7 @@
 </div>
 @endif
 </div>
-<div class="flex gap-3 mt-6">
+<div class="form-actions flex gap-3 mt-6">
 <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" href="{{ route('master-data.index', ['category' => $category]) }}">Batal</a>
 <button class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">{{ $record->exists ? 'Simpan Perubahan' : 'Simpan' }}</button>
 </div>

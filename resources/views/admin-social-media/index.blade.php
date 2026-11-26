@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Kelola penjadwalan dan publikasi konten untuk kampus yang ditugaskan kepada Anda.')
 @section('content')
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+<div class="mobile-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
     <a class="block bg-white border {{ request('status') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow" href="{{ route('admin-social-media.index') }}">
         <div class="text-sm font-medium text-slate-600 mb-1">Total Konten</div>
         <div class="text-3xl font-bold text-blue-600">{{ $counts->sum() }}</div>
@@ -67,7 +67,7 @@
 <p class="text-center py-12 text-slate-600">Belum ada konten publikasi untuk kampus yang ditugaskan kepada Anda.</p>
 @else
 <div class="overflow-x-auto">
-<table class="w-full text-left align-top">
+<table class="responsive-list w-full text-left align-top">
 <thead class="bg-gray-50 border-b border-gray-200">
 <tr>
 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tema Konten</th>
@@ -84,14 +84,14 @@
 <tbody class="divide-y divide-gray-200">
 @foreach($contents as $content)
 <tr class="hover:bg-gray-50 transition-colors">
-<td class="px-6 py-4"><div class="flex flex-wrap items-center gap-2"><a href="{{ route('admin-social-media.show', $content) }}" class="font-bold text-slate-900 transition-colors hover:text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">{{ $content->title }}</a> <x-content-origin :content="$content" /></div></td>
-<td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
-<td class="px-6 py-4"><x-section-badge :section="$content->section" /></td>
-<td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? 'Belum dipilih' }}</td>
-<td class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? 'Belum dipilih' }}</td>
-<td class="px-6 py-4 text-sm text-slate-600">{{ $content->platforms->pluck('name')->join(', ') }}</td>
-<td class="px-6 py-4 text-sm text-slate-600">{{ $content->publication_date ? $content->publication_date->translatedFormat('d M Y, H:i') . ' WIB' : 'Belum dijadwalkan' }}</td>
-<td class="px-6 py-4">
+<td data-label="Tema Konten" class="px-6 py-4"><div class="flex flex-wrap items-center gap-2"><a href="{{ route('admin-social-media.show', $content) }}" class="font-bold text-slate-900 transition-colors hover:text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">{{ $content->title }}</a> <x-content-origin :content="$content" /></div></td>
+<td data-label="Kampus" class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
+<td data-label="Bagian" class="px-6 py-4"><x-section-badge :section="$content->section" /></td>
+<td data-label="Content Pillar" class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar?->name ?? 'Belum dipilih' }}</td>
+<td data-label="Jenis" class="px-6 py-4 text-sm text-slate-600">{{ $content->type?->name ?? 'Belum dipilih' }}</td>
+<td data-label="Platform" class="px-6 py-4 text-sm text-slate-600">{{ $content->platforms->pluck('name')->join(', ') }}</td>
+<td data-label="Tanggal Publikasi" class="px-6 py-4 text-sm text-slate-600">{{ $content->publication_date ? $content->publication_date->translatedFormat('d M Y, H:i') . ' WIB' : 'Belum dijadwalkan' }}</td>
+<td data-label="Status" class="px-6 py-4">
 <div class="flex flex-col gap-1">
 <x-status-badge :status="$content->status"/>
 @if($content->status === \App\ContentStatus::Scheduled && $content->linkUploads->isEmpty())
@@ -99,7 +99,7 @@
 @endif
 </div>
 </td>
-<td class="px-6 py-4"><a href="{{ route('admin-social-media.show', $content) }}" class="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg font-semibold hover:bg-blue-700 transition-colors">Kelola</a></td>
+<td data-label="Aksi" class="px-6 py-4"><a href="{{ route('admin-social-media.show', $content) }}" class="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg font-semibold hover:bg-blue-700 transition-colors">Kelola</a></td>
 </tr>
 @endforeach
 </tbody>

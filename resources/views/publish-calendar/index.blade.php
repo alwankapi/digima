@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Kalender publikasi konten dengan tanggal yang sudah dijadwalkan.')
 @section('content')
-    <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
+    <section class="publication-calendar min-w-0 bg-white border border-gray-200 rounded-xl shadow-sm">
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-2xl font-bold text-slate-900">{{ $date->locale('id')->translatedFormat('F Y') }}</h2>
         </div>
@@ -63,15 +63,15 @@
                     <x-status-badge :status="\App\ContentStatus::Scheduled" />
                     <x-status-badge :status="\App\ContentStatus::Uploaded" />
                 </div>
-                <div class="flex items-center gap-2 flex-wrap">
+                <div class="calendar-navigation flex items-center gap-2 flex-wrap">
                     <a href="{{ route('publish-calendar.index', request()->except(['year', 'month'])) }}"
                         class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors">Bulan
                         ini</a>
                     <a href="{{ route('publish-calendar.index', array_merge(request()->except(['year', 'month']), ['year' => $date->copy()->subMonth()->year, 'month' => $date->copy()->subMonth()->month])) }}"
-                        class="px-3 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors">‹</a>
+                        class="px-3 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" aria-label="Bulan sebelumnya">‹</a>
                     <select
                         class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors appearance-none cursor-pointer"
-                        name="monthSelect" id="monthSelect"
+                        name="monthSelect" id="monthSelect" aria-label="Bulan publikasi"
                         onchange="document.getElementById('monthInput').value = this.value; document.getElementById('filterForm').submit()">
                         <option value="">Pilih Bulan</option>
                         @php $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember']; @endphp
@@ -81,7 +81,7 @@
                     </select>
                     <select
                         class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors appearance-none cursor-pointer"
-                        name="yearSelect" id="yearSelect"
+                        name="yearSelect" id="yearSelect" aria-label="Tahun publikasi"
                         onchange="document.getElementById('yearInput').value = this.value; document.getElementById('filterForm').submit()">
                         <option value="">Pilih Tahun</option>
                         @php
@@ -93,16 +93,16 @@
                         @endforeach
                     </select>
                     <a href="{{ route('publish-calendar.index', array_merge(request()->except(['year', 'month']), ['year' => $date->copy()->addMonth()->year, 'month' => $date->copy()->addMonth()->month])) }}"
-                        class="px-3 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors">›</a>
+                        class="px-3 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors" aria-label="Bulan berikutnya">›</a>
                 </div>
             </div>
         </div>
 
-        <div class="overflow-x-auto px-6 py-4 border-gray-200" role="region"
-            aria-label="Kalender publikasi, geser horizontal pada layar kecil" tabindex="0">
-            <div class="min-w-[900px]">
+        <div class="calendar-container px-6 py-4 border-gray-200" role="region"
+            aria-label="Kalender publikasi">
+            <div class="min-w-0">
                 <!-- Calendar Header -->
-                <div class="grid grid-cols-7 bg-slate-100 border-b-2 border-slate-300">
+                <div class="calendar-weekdays grid grid-cols-7 bg-slate-100 border-b-2 border-slate-300">
                     <div class="px-3 py-3 text-center text-xs font-bold text-slate-700 uppercase border-r border-slate-200">Senin</div>
                     <div class="px-3 py-3 text-center text-xs font-bold text-slate-700 uppercase border-r border-slate-200">Selasa</div>
                     <div class="px-3 py-3 text-center text-xs font-bold text-slate-700 uppercase border-r border-slate-200">Rabu</div>
@@ -121,16 +121,19 @@
 
                 @while ($current <= $endOfCalendar)
                     <div
-                        class="relative min-w-0 bg-white p-2 min-h-[140px] border-l border-b border-r border-gray-200 {{ $current->month !== $date->month ? 'bg-gray-50 opacity-60' : '' }} {{ $current->isToday() ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : '' }}">
+                        class="calendar-day relative min-w-0 bg-white p-2 min-h-[140px] border-l border-b border-r border-gray-200 {{ $current->month !== $date->month ? 'bg-gray-50 opacity-60' : '' }} {{ $current->isToday() ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : '' }}">
                         @php
                             $dateKey = $current->format('Y-m-d');
                             $dayUrl = route('publish-calendar.index', array_merge(request()->only(['search', 'campus', 'campus_id', 'status', 'section']), ['date' => $dateKey]));
                         @endphp
                         <a href="{{ $dayUrl }}" aria-label="Lihat konten tanggal {{ $current->format('d-m-Y') }}"
-                            class="block text-sm font-bold rounded hover:underline focus:ring-2 focus:ring-blue-500 {{ isset($eventsByDate[$dateKey]) ? 'mb-2' : 'absolute inset-0 p-2 hover:bg-blue-50/50 focus:ring-inset' }} {{ $current->isToday() ? 'text-blue-600' : 'text-slate-700' }}">
+                            class="calendar-date block text-sm font-bold rounded hover:underline focus:ring-2 focus:ring-blue-500 {{ isset($eventsByDate[$dateKey]) ? 'mb-2' : 'absolute inset-0 p-2 hover:bg-blue-50/50 focus:ring-inset' }} {{ $current->isToday() ? 'text-blue-600' : 'text-slate-700' }}">
                             {{ $current->day }}</a>
                         @if (isset($eventsByDate[$dateKey]))
-                            <div class="space-y-1.5">
+                            <a href="{{ $dayUrl }}" class="calendar-count hidden text-center text-[10px] font-semibold text-blue-700" aria-label="{{ $eventsByDate[$dateKey]->count() }} konten tanggal {{ $current->format('d-m-Y') }}">
+                                {{ $eventsByDate[$dateKey]->count() }}<span class="sr-only"> konten</span>
+                            </a>
+                            <div class="calendar-events space-y-1.5">
                                 @foreach ($eventsByDate[$dateKey]->take(2) as $content)
                                     @include('publish-calendar.event', ['content' => $content])
                                 @endforeach

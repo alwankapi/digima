@@ -19,7 +19,7 @@
         <button class="fixed inset-0 bg-blue-950/30 z-[35]" id="sidebarShade" aria-label="Tutup navigasi"
             hidden></button>
         <aside
-            class="fixed top-0 bottom-0 left-0 {{ ($editorDashboard ?? false) ? 'w-[236px] min-[701px]:translate-x-0' : 'w-60 lg:translate-x-0' }} bg-white border-r border-gray-200 px-3.5 py-6 flex flex-col z-40 -translate-x-full transition-transform duration-150"
+            class="fixed top-0 bottom-0 left-0 {{ ($editorDashboard ?? false) ? 'w-[236px] min-[701px]:translate-x-0' : 'w-60 lg:translate-x-0' }} bg-white border-r border-gray-200 px-3.5 py-6 flex flex-col overflow-y-auto overscroll-contain z-40 -translate-x-full transition-transform duration-150"
             id="sidebar" aria-label="Navigasi utama"><a class="flex gap-3 items-center px-3 text-blue-950"
                 href="{{ route(auth()->user()->role->value . '.dashboard') }}"><img class="w-8 h-8 object-contain"
                     src="{{ asset('images/digima-logo.png') }}" alt="Logo resmi DIGIMA"><span><b
@@ -55,27 +55,24 @@
             </div>
         </aside>
         <div class="ml-0 {{ ($editorDashboard ?? false) ? 'min-[701px]:ml-[236px] [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-blue-600 [&_summary:focus-visible]:ring-2 [&_summary:focus-visible]:ring-blue-600' : 'lg:ml-60' }}">
-            <header class="{{ ($editorDashboard ?? false) ? 'sticky top-0 z-30' : '' }} h-17 border-b border-gray-200 bg-white flex justify-between items-center px-4 md:px-7 gap-3 md:gap-5"><button
+            <header class="{{ ($editorDashboard ?? false) ? 'sticky top-0 z-30' : '' }} min-h-17 border-b border-gray-200 bg-white flex flex-wrap items-center gap-3 px-4 py-3 md:flex-nowrap md:px-7 md:py-0"><button
                     type="button" id="mobileMenu"
-                    class="w-9 h-9 inline-flex items-center justify-center border-0 rounded-lg bg-transparent text-slate-600 {{ ($editorDashboard ?? false) ? 'min-[701px]:hidden' : 'lg:hidden' }} hover:bg-blue-50"
+                    class="size-11 shrink-0 sm:size-9 inline-flex items-center justify-center border-0 rounded-lg bg-transparent text-slate-600 {{ ($editorDashboard ?? false) ? 'min-[701px]:hidden' : 'lg:hidden' }} hover:bg-blue-50"
                     aria-label="Buka navigasi" aria-expanded="false" aria-controls="sidebar"><x-icon
                         name="menu" /></button>
-                <div class="text-sm font-bold text-blue-950 mr-auto"><span
-                        class="lg:hidden">{{ $title }}</span><span
-                        class="hidden lg:inline">{{ $title }}</span><span
-                        class="text-slate-400 font-normal ml-4 hidden lg:inline">/ &nbsp;
-                        {{ $user->role->label() }}@if ($editorDashboard ?? false) · {{ $user->name }}@endif</span></div>
-                <div class="flex items-center gap-5">
+                <div class="min-w-0 flex-1 text-sm font-bold text-blue-950 md:mr-auto"><h1 class="truncate">{{ $title }}</h1><p
+                        class="text-slate-400 text-xs font-normal mt-0.5 hidden lg:block">{{ $user->role->label() }}@if ($editorDashboard ?? false) · {{ $user->name }}@endif</p></div>
+                <div class="flex shrink-0 items-center gap-2 sm:gap-5">
                     <x-notification-dropdown :user="$user" />
                     <details class="relative">
-                        <summary
-                            class="flex gap-2.5 items-center border-0 bg-transparent text-left p-0 cursor-pointer list-none">
+                         <summary
+                            class="flex gap-2.5 items-center border-0 bg-transparent min-h-11 sm:min-h-9 text-left p-0 cursor-pointer list-none">
                             <span
                                 class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 grid place-items-center text-xs font-bold">{{ $user->initials() }}</span><span
-                                class="hidden lg:block"><b
-                                    class="block text-xs text-blue-950">{{ $user->name }}</b><small
+                                class="hidden sm:block"><b
+                                    class="block text-xs text-blue-950 truncate max-w-[120px] lg:max-w-none">{{ $user->name }}</b><small
                                     class="block text-[10px] text-slate-500">{{ $user->role->label() }}</small></span><x-icon
-                                name="chevron" class="w-3.5" /></summary>
+                                name="chevron" class="hidden sm:block w-3.5" /></summary>
                         <div
                             class="absolute right-0 top-[calc(100%+15px)] w-[200px] sm:w-[230px] border border-gray-200 bg-white rounded-xl shadow-lg z-50 p-2">
                             <a class="block w-full text-left border-0 rounded-lg bg-white p-2.5 text-sm text-slate-600 hover:bg-blue-50"

@@ -1,6 +1,6 @@
 @props(['role' => null])
 <span {{ $attributes->class([
-    'badge role-badge inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold',
+    'badge role-badge inline-flex items-center sm:whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold',
     'role-'.($role?->value ?? 'unknown'),
     'bg-purple-100 text-purple-800' => $role === \App\UserRole::SuperAdmin,
     'bg-blue-100 text-blue-800' => $role === \App\UserRole::ContentPlanner,

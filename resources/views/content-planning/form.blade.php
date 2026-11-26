@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('description', 'Lengkapi perencanaan konten menggunakan data master DIGIMA.')
 @section('content')
-    <section class="bg-white border border-gray-200 rounded-xl shadow-sm max-w-5xl mx-auto">
-        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <section class="editor-form bg-white border border-gray-200 rounded-xl shadow-sm max-w-5xl mx-auto">
+        <div class="form-header px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h2 class="text-xl font-bold text-slate-900">{{ $title }}</h2>
             <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                 href="{{ $content->exists ? route('content-planning.show', $content) : route('content-planning.index') }}">Batal</a>
@@ -14,17 +14,17 @@
                 @method('PATCH')
             @endif
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Tema Konten *</label>
-                    <input name="title" value="{{ old('title', $content->title) }}" required
+                <div class="space-y-2 md:col-span-2">
+                    <label for="title" class="block text-sm font-semibold text-slate-700">Tema Konten *</label>
+                    <input id="title" name="title" value="{{ old('title', $content->title) }}" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     @error('title')
                         <span class="text-sm text-red-600 mt-1">{{ $message }}</span>
                     @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Kampus *</label>
-                    <x-campus-select :campuses="$campuses"><select name="campus_id" required
+                    <label for="campus_id" class="block text-sm font-semibold text-slate-700">Kampus *</label>
+                    <x-campus-select :campuses="$campuses"><select id="campus_id" name="campus_id" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Pilih kampus</option>
                         @foreach ($campuses as $campus)
@@ -36,8 +36,8 @@
                     <input type="hidden" name="section" value="{{ $content->section }}">
                 @else
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Bagian</label>
-                    <select name="section"
+                    <label for="section" class="block text-sm font-semibold text-slate-700">Bagian</label>
+                    <select name="section" id="section"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         @foreach (['DIGIMA', 'Marcom'] as $section)
                             <option @selected(old('section', $content->section) === $section)>{{ $section }}</option>
@@ -46,8 +46,8 @@
                 </div>
                 @endif
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Content Pillar *</label>
-                    <select name="content_pillar_id" required
+                    <label for="content_pillar_id" class="block text-sm font-semibold text-slate-700">Content Pillar *</label>
+                    <select id="content_pillar_id" name="content_pillar_id" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Pilih Content Pillar</option>
                         @foreach ($pillars as $pillar)
@@ -56,8 +56,8 @@
                     </select>
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Jenis Konten *</label>
-                    <select name="content_type_id" required
+                    <label for="content_type_id" class="block text-sm font-semibold text-slate-700">Jenis Konten *</label>
+                    <select id="content_type_id" name="content_type_id" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Pilih Jenis Konten</option>
                         @foreach ($types as $type)
@@ -73,15 +73,19 @@
                     <input type="hidden" name="talents" value="">
                     <details id="talentSelect" class="relative">
                         <summary aria-labelledby="talentLabel talentSummary"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer">
-                            <span id="talentSummary">Tanpa Talent</span>
+                            class="w-full min-h-11 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer list-none flex items-center justify-between">
+                            <span id="talentSummary" class="truncate">Tanpa Talent</span>
+                            <svg class="w-4 h-4 shrink-0 ml-2 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                            </svg>
                         </summary>
                         <div class="absolute z-20 top-full left-0 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto p-2">
                             @foreach ($talents as $talent)
-                                <label class="flex items-center gap-2 px-2 py-2 rounded hover:bg-gray-50" data-talent-option data-campus-id="{{ $talent->campus_id }}">
+                                <label class="flex items-center gap-2 px-2 py-2.5 rounded hover:bg-gray-50 cursor-pointer min-h-11" data-talent-option data-campus-id="{{ $talent->campus_id }}">
                                     <input type="checkbox" name="talents[]" value="{{ $talent->id }}"
-                                        data-talent-name="{{ $talent->name }}" @checked(in_array($talent->id, $selectedTalents))>
-                                    <span>{{ $talent->name }} — {{ $talent->campus->code }}</span>
+                                        data-talent-name="{{ $talent->name }}" @checked(in_array($talent->id, $selectedTalents))
+                                        class="shrink-0 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500">
+                                    <span class="text-sm text-slate-700">{{ $talent->name }} — {{ $talent->campus->code }}</span>
                                 </label>
                             @endforeach
                             <p id="talentEmpty" class="px-2 py-2 text-sm text-slate-500" hidden>Tidak ada talent untuk kampus ini.</p>
@@ -99,7 +103,7 @@
                         (in_array($content->section, ['DIGIMA', null], true) &&
                             in_array($content->status, [\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress], true)))
                     <div class="space-y-2" id="editorField">
-                        <label class="block text-sm font-semibold text-slate-700">Tugaskan Editor</label>
+                        <label for="editorSelect" class="block text-sm font-semibold text-slate-700">Tugaskan Editor</label>
                         <select name="editor_id" id="editorSelect"
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">Belum ditugaskan</option>
@@ -117,14 +121,14 @@
                     </div>
                 @endif
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Tanggal Draft *</label>
-                    <input type="date" name="draft_date"
+                    <label for="draft_date" class="block text-sm font-semibold text-slate-700">Tanggal Draft *</label>
+                    <input id="draft_date" type="date" name="draft_date"
                         value="{{ old('draft_date', $content->draft_date?->format('Y-m-d')) }}" required
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Deadline Produksi *</label>
-                    <input type="text" name="production_deadline" required data-datetime-picker
+                    <label for="production_deadline" class="block text-sm font-semibold text-slate-700">Deadline Produksi *</label>
+                    <input id="production_deadline" type="text" name="production_deadline" required data-datetime-picker
                         value="{{ old('production_deadline', $content->production_deadline?->format('Y-m-d\TH:i')) }}"
                         placeholder="Pilih tanggal dan jam"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
@@ -133,8 +137,8 @@
                     @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="block text-sm font-semibold text-slate-700">Tanggal Publikasi *</label>
-                    <input type="text" name="publication_date" data-datetime-picker
+                    <label for="publication_date" class="block text-sm font-semibold text-slate-700">Tanggal Publikasi *</label>
+                    <input id="publication_date" type="text" name="publication_date" data-datetime-picker
                         value="{{ old('publication_date', $content->publication_date?->format('Y-m-d\TH:i')) }}"
                         placeholder="Pilih tanggal dan jam"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
@@ -176,27 +180,27 @@
                     @enderror
                 </div>
                 <div class="space-y-2 md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700">Brief</label>
-                    <textarea name="brief" rows="4"
+                    <label for="brief" class="block text-sm font-semibold text-slate-700">Brief</label>
+                    <textarea id="brief" name="brief" rows="4"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('brief', $content->brief) }}</textarea>
                 </div>
                 <div class="space-y-2 md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700">Link Reference</label>
-                    <textarea name="reference_links" rows="3"
+                    <label for="reference_links" class="block text-sm font-semibold text-slate-700">Link Reference</label>
+                    <textarea id="reference_links" name="reference_links" rows="3"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('reference_links', implode("\n", $content->reference_links ?? [])) }}</textarea>
                 </div>
                 <div class="space-y-2 md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700">Link Asset</label>
-                    <input type="url" name="asset_link" value="{{ old('asset_link', $content->asset_link) }}"
+                    <label for="asset_link" class="block text-sm font-semibold text-slate-700">Link Asset</label>
+                    <input id="asset_link" type="url" name="asset_link" value="{{ old('asset_link', $content->asset_link) }}"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
                 <div class="space-y-2 md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700">Catatan Produksi</label>
-                    <textarea name="production_notes" rows="3"
+                    <label for="production_notes" class="block text-sm font-semibold text-slate-700">Catatan Produksi</label>
+                    <textarea id="production_notes" name="production_notes" rows="3"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('production_notes', $content->production_notes) }}</textarea>
                 </div>
             </div>
-            <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-200">
+            <div class="form-actions flex items-center justify-end gap-3 pt-6 border-t border-gray-200">
                 <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                     href="{{ route('content-planning.index') }}">Batal</a>
                 <button

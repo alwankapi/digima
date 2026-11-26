@@ -33,7 +33,7 @@
                 </div>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left align-top">
+                    <table class="responsive-list w-full text-left align-top">
                         <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tema Konten</th>
@@ -51,14 +51,14 @@
                         <tbody class="divide-y divide-gray-200">
                             @foreach ($contents as $content)
                                 <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4"><div class="flex flex-wrap items-center gap-2"><a href="{{ route('my-tasks.show', $content) }}"><strong class="text-slate-900">{{ $content->title }}</strong></a> <x-content-origin :content="$content" /></div>
+                                    <td data-label="Tema Konten" class="px-6 py-4"><div class="flex flex-wrap items-center gap-2"><a href="{{ route('my-tasks.show', $content) }}"><strong class="text-slate-900">{{ $content->title }}</strong></a> <x-content-origin :content="$content" /></div>
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
-                                    <td class="px-6 py-4 text-sm text-slate-600">{{ $content->type->name }}</td>
-                                    <td class="px-6 py-4 text-sm text-slate-600">
+                                    <td data-label="Kampus" class="px-6 py-4 text-sm text-slate-600"><x-campus-label :campus="$content->campus" size="sm" /></td>
+                                    <td data-label="Jenis" class="px-6 py-4 text-sm text-slate-600">{{ $content->type->name }}</td>
+                                    <td data-label="Deadline" class="px-6 py-4 text-sm text-slate-600">
                                         {{ $content->production_deadline->translatedFormat('d M Y, H:i') . ' WIB' }}</td>
-                                    <td class="px-6 py-4"><x-status-badge :status="$content->editorStatus()" /></td>
-                                    <td class="px-6 py-4">
+                                    <td data-label="Status" class="px-6 py-4"><x-status-badge :status="$content->editorStatus()" /></td>
+                                    <td data-label="Aksi" class="px-6 py-4">
                                         <a href="{{ route('my-tasks.show', $content) }}"
                                             class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">Detail</a>
                                     </td>

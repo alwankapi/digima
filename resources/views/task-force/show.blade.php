@@ -112,7 +112,7 @@
         </section>
     @endif
 
-    <dialog id="rescheduleDialog" class="rounded-lg border border-gray-300 p-0 max-w-md">
+    <dialog id="rescheduleDialog" class="editor-form fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-gray-300 p-0 backdrop:bg-black/50">
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-xl font-bold text-slate-900">Ubah Tanggal Publikasi</h2>
         </div>
@@ -124,7 +124,7 @@
                     required
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             </div>
-            <div class="flex items-center justify-end gap-3 mt-6">
+            <div class="form-actions flex items-center justify-end gap-3 mt-6">
                 <button type="button"
                     class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                     onclick="document.getElementById('rescheduleDialog').close()">Batal</button>

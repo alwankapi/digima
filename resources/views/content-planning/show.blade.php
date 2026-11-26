@@ -2,12 +2,12 @@
 @section('description', 'Detail perencanaan dan progres produksi konten.')
 @section('content')
     <div data-workspace-region="detail" data-workspace-content="{{ $content->id }}">
-    <div class="flex flex-wrap justify-end gap-3 mb-6">
+    <div class="flex flex-wrap gap-2.5 justify-end mb-6">
         @if (in_array($content->section, ['DIGIMA', null], true) && $content->status === \App\ContentStatus::ToDo)
             <form method="POST" action="{{ route('content-planning.filmed', $content) }}">
                 @csrf
                 <button
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors min-h-11">
                     <x-icon name="camera" /> Tandai Sudah Syuting
                 </button>
             </form>
@@ -15,7 +15,7 @@
         @if (auth()->id() === $content->planner_id)
             @if ($content->status !== \App\ContentStatus::Canceled)
                 <button type="button" onclick="document.getElementById('cancel-content-{{ $content->id }}').showModal()"
-                    class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors">
+                    class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors min-h-11">
                     <x-icon name="canceled" /> Batalkan Konten
                 </button>
                 @include('content-planning._cancel-dialog')
@@ -28,7 +28,7 @@
         @endif
     </div>
 
-    <div class="flex flex-wrap gap-3 mb-6">
+    <div class="flex flex-wrap gap-2.5 mb-6">
         @php
             $backUrl =
                 auth()->user()->role === \App\UserRole::SuperAdmin
@@ -36,22 +36,22 @@
                     : route('content-planning.index');
         @endphp
 
-        <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
+        <a class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors min-h-11"
             href="{{ $backUrl }}">
             <x-icon name="back" /> Kembali
         </a>
-        <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+        <a class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors min-h-11"
             href="{{ route('content-planning.edit', $content) }}">
             <x-icon name="edit" /> Edit Konten
         </a>
         <button type="button"
-            class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
+            class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors min-h-11"
             data-open-pdf-preview>
             <x-icon name="content-planning" /> Cetak PDF
         </button>
         @if (in_array($content->status, [App\ContentStatus::Done, App\ContentStatus::Scheduled, App\ContentStatus::Uploaded]))
             <button type="button"
-                class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
+                class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors min-h-11"
                 onclick="document.getElementById('rescheduleDialog').showModal()">
                 <x-icon name="publish-calendar" /> Ubah Tanggal
             </button>

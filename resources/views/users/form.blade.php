@@ -3,8 +3,8 @@
 @section('description', 'Atur informasi akun, peran, dan akses pengguna sesuai ketentuan DIGIMA.')
 
 @section('content')
-    <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <section class="editor-form bg-white border border-gray-200 rounded-xl shadow-sm">
+        <div class="form-header px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h2 class="text-xl font-bold text-slate-900">{{ $title }}</h2>
             <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                 href="{{ $managedUser->exists ? route('users.show', $managedUser) : route('users.index') }}">Batal</a>
@@ -145,7 +145,7 @@
             </div>
 
             <!-- Actions -->
-            <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-200 mt-6">
+            <div class="form-actions flex items-center justify-end gap-3 pt-6 border-t border-gray-200 mt-6">
                 <a class="px-4 py-2 border border-gray-300 rounded-lg text-slate-700 font-semibold hover:bg-gray-50 transition-colors"
                     href="{{ $managedUser->exists ? route('users.show', $managedUser) : route('users.index') }}">
                     Batal

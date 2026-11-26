@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('description', 'Review konten yang telah selesai diproduksi oleh Editor.')
 @section('content')
-    <div class="grid grid-cols-1 gap-4 mb-6">
+    <div class="mobile-kpi-grid grid grid-cols-1 gap-4 mb-6">
         <a class="block bg-white border border-blue-500 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
             href="{{ route('content-planning.review') }}">
             <div class="text-sm font-medium text-slate-600 mb-1">Total Review</div>
@@ -28,7 +28,7 @@
                 </div>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left align-top">
+                    <table class="responsive-list w-full text-left align-top">
                         <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -44,17 +44,17 @@
                         <tbody class="divide-y divide-gray-200">
                             @foreach ($contents as $content)
                                 <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4">
+                                    <td data-label="Tema Konten" class="px-6 py-4">
                                         <div class="flex flex-wrap items-center gap-2"><strong class="text-slate-900">{{ $content->title }}</strong> <x-content-origin :content="$content" /></div>
                                         <br><span class="text-sm text-slate-500"><x-campus-label :campus="$content->campus" size="sm" /> ·
                                             {{ $content->type->name }}</span>
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-slate-600"><x-person :user="$content->editor"
+                                    <td data-label="Editor" class="px-6 py-4 text-sm text-slate-600"><x-person :user="$content->editor"
                                             fallback="—" /></td>
-                                    <td class="px-6 py-4">
+                                    <td data-label="Status" class="px-6 py-4">
                                         <x-status-badge :status="$content->status" />
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td data-label="Aksi" class="px-6 py-4">
                                         <a class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
                                             href="{{ route('content-planning.review.show', $content) }}">Review</a>
                                     </td>
