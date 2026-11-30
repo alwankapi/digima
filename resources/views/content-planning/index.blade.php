@@ -1,23 +1,53 @@
 @extends('layouts.app')
 @section('description', 'Kelola perencanaan konten, penugasan Editor, prioritas syuting, dan progres produksi.')
 @section('content')
-    <div data-workspace-region="planner-counts" class="mobile-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
-        <a class="block bg-white border {{ request('status') || request('scope') ? 'border-gray-200' : 'border-blue-500' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
-            href="{{ route('content-planning.index') }}">
-            <div class="text-sm font-medium text-slate-600 mb-1">Total Konten</div>
-            <div class="text-3xl font-bold text-blue-600">{{ $counts->sum() }}</div>
+    @php
+        $statusColors = [
+            'To Do' => '#97A3B6',
+            'Filmed' => '#6FA6F4',
+            'On Progress' => '#49A4E3',
+            'For Review' => '#EAA13B',
+        ];
+        $kpiCardFilters = \Illuminate\Support\Arr::except(array_merge($filters, ['search' => request('search')]), ['status', 'scope', 'page']);
+        if (! filled($kpiCardFilters['search'])) {
+            unset($kpiCardFilters['search']);
+        }
+        if (($kpiCardFilters['period'] ?? null) === 'all') {
+            unset($kpiCardFilters['period']);
+        }
+    @endphp
+
+    <div data-workspace-region="planner-counts" class="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+        <a aria-label="Total Konten: {{ $kpiCounts['Total Konten'] }} konten" class="block rounded-xl border {{ !request('status') && !request('scope') ? 'border-blue-500' : 'border-gray-200' }} bg-white p-3 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-600 sm:p-4"
+            href="{{ route('content-planning.index', $kpiCardFilters) }}">
+            <span class="inline-flex rounded-lg bg-blue-50 p-2 text-blue-600"><x-icon name="content-planning" /></span>
+            <p class="mt-3 text-xs font-semibold text-slate-500">Total Konten</p>
+            <p class="mt-1 text-3xl font-bold text-slate-900">{{ $kpiCounts['Total Konten'] }}</p>
+            <p class="mt-2 text-xs text-slate-500">Konten sesuai filter</p>
         </a>
-        @foreach ([\App\ContentStatus::ToDo, \App\ContentStatus::Filmed, \App\ContentStatus::OnProgress, \App\ContentStatus::ForReview] as $status)
-            <a class="block bg-white border {{ request('status') === $status->value ? 'border-blue-500' : 'border-gray-200' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
-                href="{{ route('content-planning.index', ['status' => $status->value]) }}">
-                <div class="mb-2"><x-status-badge :status="$status" /></div>
-                <div class="text-3xl font-bold text-slate-900">{{ $counts[$status->value] ?? 0 }}</div>
+        @foreach (['To Do', 'Filmed', 'On Progress', 'For Review'] as $statusLabel)
+            @php
+                $status = match($statusLabel) {
+                    'To Do' => \App\ContentStatus::ToDo,
+                    'Filmed' => \App\ContentStatus::Filmed,
+                    'On Progress' => \App\ContentStatus::OnProgress,
+                    'For Review' => \App\ContentStatus::ForReview,
+                };
+            @endphp
+            <a aria-label="{{ $statusLabel }}: {{ $kpiCounts[$statusLabel] }} konten" class="block rounded-xl border {{ request('status') === $status->value ? 'border-blue-500' : 'border-gray-200' }} bg-white p-3 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-600 sm:p-4"
+                href="{{ route('content-planning.index', array_merge($kpiCardFilters, ['status' => $status->value])) }}">
+                <span class="inline-flex rounded-lg bg-[var(--status-color)]/10 p-2 text-[var(--status-color)]" style="--status-color: {{ $statusColors[$statusLabel] }}"><x-icon name="content-planning" /></span>
+                <p class="mt-3 text-xs font-semibold text-slate-500">{{ $statusLabel }}</p>
+                <p class="mt-1 text-3xl font-bold text-slate-900">{{ $kpiCounts[$statusLabel] }}</p>
+                <p class="mt-2 text-xs text-slate-500">Status {{ $status->label() }}</p>
             </a>
         @endforeach
-        <a class="block bg-white border {{ request('scope') === 'overdue' ? 'border-blue-500' : 'border-gray-200' }} rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow"
-            href="{{ route('content-planning.index', ['scope' => 'overdue']) }}">
-            <div class="mb-2"><span class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">Overdue</span></div>
-            <div class="text-3xl font-bold text-slate-900">{{ $overdueCount }}</div>
+        <a aria-label="Overdue: {{ $kpiCounts['Overdue'] }} konten" class="block rounded-xl border {{ request('scope') === 'overdue' ? 'border-blue-500' : 'border-gray-200' }} bg-white p-3 shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-600 sm:p-4"
+            href="{{ route('content-planning.index', array_merge($kpiCardFilters, ['scope' => 'overdue'])) }}">
+            <span class="inline-flex rounded-lg bg-red-100 p-2 text-red-600"><x-icon name="overdue" /></span>
+            <p class="mt-3 text-xs font-semibold text-slate-500">Overdue</p>
+            <p class="mt-1 text-3xl font-bold text-slate-900">{{ $kpiCounts['Overdue'] }}</p>
+            <p class="mt-2 text-xs text-slate-500">Deadline lewat, belum selesai</p>
         </a>
     </div>
     <section class="bg-white border border-gray-200 rounded-xl shadow-sm">
@@ -99,7 +129,7 @@
                                 <label for="filter-period" class="grid gap-1.5 text-sm font-medium text-slate-700">
                                     <span>Periode (Tanggal Draft)</span>
                                     <select data-filter-label="Periode" id="filter-period" name="period" class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                                        <option value="">Semua periode</option>
+                                        <option value="" @selected(! request()->filled('period') || request('period') === 'all')>Semua periode</option>
                                         <option value="weekly" @selected(request('period') === 'weekly')>Mingguan</option>
                                         <option value="monthly" @selected(request('period') === 'monthly')>Bulanan</option>
                                         <option value="yearly" @selected(request('period') === 'yearly')>Tahunan</option>
@@ -214,7 +244,7 @@
         </div>
 
         <div data-workspace-region="planner-table" class="overflow-x-auto">
-            <table class="responsive-list w-full text-left align-top">
+            <table class="responsive-list w-full text-center align-top [&_th]:text-center">
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
                         <th class="px-6 py-3 whitespace-nowrap text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Tema Konten</th>
@@ -231,7 +261,7 @@
                 <tbody class="divide-y divide-gray-200">
                     @forelse($contents as $content)
                         <tr class="hover:bg-gray-50 transition-colors">
-                            <td data-label="Tema Konten" class="px-4 py-3 whitespace-nowrap">
+                            <td data-label="Tema Konten" class="px-4 py-3 whitespace-nowrap text-left">
                                 <a href="{{ route('content-planning.show', $content) }}" class="block">
                                     <div class="flex items-center gap-2.5">
                                         <span class="flex h-6 w-6 shrink-0 items-center justify-center">
@@ -265,7 +295,7 @@
                                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
                                 </button>
                                 <div id="content-actions-{{ $content->id }}" popover data-action-menu
-                                    class="fixed m-0 w-52 rounded-xl border border-gray-200 bg-white p-1.5 text-sm shadow-lg">
+                                    class="fixed m-0 w-52 rounded-xl border border-gray-200 bg-white p-1.5 text-left text-sm shadow-lg">
                                     <a href="{{ route('content-planning.show', $content) }}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-gray-50">Detail Konten</a>
                                     <a href="{{ route('content-planning.edit', $content) }}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-gray-50">Edit Konten</a>
                                     @if ($content->section !== 'Marcom' && $content->status === \App\ContentStatus::ToDo)
@@ -306,7 +336,7 @@
         <div data-workspace-region="planner-pagination">
         @if ($contents->hasPages())
             <div class="content-planning-pagination px-6 py-4 border-t border-gray-200">
-                {{ $contents->links() }}
+                @include('content-planning._compact-pagination', ['paginator' => $contents])
             </div>
         @endif
         </div>

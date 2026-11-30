@@ -20,7 +20,7 @@
                                 <label for="filter-period" class="grid gap-1.5 text-sm font-medium text-slate-700">
                                     <span>Periode (Tanggal Draft)</span>
                                     <select data-filter-label="Periode" id="filter-period" name="period" class="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                                        
+                                        <option value="all" @selected(($filters['period'] ?? null) === 'all')>Semua periode</option>
                                         <option value="weekly" @selected(($filters['period'] ?? null) === 'weekly')>Mingguan</option>
                                         <option value="monthly" @selected(($filters['period'] ?? null) === 'monthly')>Bulanan</option>
                                         <option value="yearly" @selected(($filters['period'] ?? null) === 'yearly')>Tahunan</option>
@@ -109,7 +109,7 @@
     @if (request()->anyFilled(['period', 'campus', 'section', 'pillar', 'type', 'status', 'platform', 'editor', 'priority']))
         @php
             $filterLabels = [
-                'period' => ['Periode', ['monthly' => 'Bulanan', 'weekly' => 'Mingguan', 'yearly' => 'Tahunan', 'custom' => 'Custom'][$filters['period']]],
+                'period' => ['Periode', ['all' => 'Semua periode', 'monthly' => 'Bulanan', 'weekly' => 'Mingguan', 'yearly' => 'Tahunan', 'custom' => 'Custom'][$filters['period']]],
                 'campus' => ['Kampus', $campuses->firstWhere('id', $filters['campus'] ?? null)?->code],
                 'section' => ['Bagian', ($filters['section'] ?? null) === 'none' ? 'Tanpa bagian' : ($filters['section'] ?? null)],
                 'pillar' => ['Content Pillar', $pillars->firstWhere('id', $filters['pillar'] ?? null)?->name],

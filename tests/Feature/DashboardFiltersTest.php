@@ -20,7 +20,7 @@ class DashboardFiltersTest extends TestCase
         $this->travelTo(now()->setDate(2026, 10, 24)->setTime(12, 0));
     }
 
-    public function test_periods_filter_draft_dates_inclusively_and_reset_defaults_to_monthly(): void
+    public function test_periods_filter_draft_dates_inclusively_and_reset_defaults_to_all(): void
     {
         $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
         foreach (['2025-12-31', '2026-01-01', '2026-09-30', '2026-10-01', '2026-10-19', '2026-10-25', '2026-10-31', '2026-11-01', '2026-12-31', '2027-01-01'] as $date) {
@@ -28,7 +28,7 @@ class DashboardFiltersTest extends TestCase
         }
         Content::factory()->create(['draft_date' => '2026-10-24']);
 
-        foreach ([['monthly', 4], ['weekly', 2], ['yearly', 8], ['custom', 2], [null, 4]] as [$period, $expected]) {
+        foreach ([['all', 10], ['monthly', 4], ['weekly', 2], ['yearly', 8], ['custom', 2], [null, 10]] as [$period, $expected]) {
             $filters = $period === null ? [] : ['period' => $period];
             if ($period === 'custom') {
                 $filters += ['start_date' => '2026-10-19', 'end_date' => '2026-10-25'];

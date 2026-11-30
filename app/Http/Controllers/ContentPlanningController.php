@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\ContentStatus;
+use App\DashboardFilters;
 use App\Events\WorkspaceUpdated;
 use App\Exports\ContentExport;
 use App\Exports\ContentTemplateExport;
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -37,72 +39,68 @@ class ContentPlanningController extends Controller
 {
     public function index(Request $request): View
     {
-        $filters = $request->validate([
-            'period' => ['nullable', 'in:weekly,monthly,yearly,custom'],
-            'start_date' => ['exclude_unless:period,custom', 'required', 'date_format:Y-m-d'],
-            'end_date' => ['exclude_unless:period,custom', 'required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
-            'campus' => ['nullable', 'integer', 'min:1'],
-            'pillar' => ['nullable', 'integer', 'min:1'],
-            'type' => ['nullable', 'integer', 'min:1'],
-            'section' => ['nullable', 'in:DIGIMA,Task Force,Marcom,none'],
-            'platform' => ['nullable', 'integer', 'min:1'],
-            'status' => ['nullable', 'in:'.implode(',', array_column(ContentStatus::cases(), 'value'))],
-            'editor' => ['nullable', 'integer', 'min:1'],
-            'priority' => ['nullable', 'boolean'],
-        ]);
+        $filters = DashboardFilters::validate($request);
+        if (! $request->filled('period') || $request->string('period')->toString() === 'all') {
+            unset($filters['period']);
+        }
+        $kpiFilters = Arr::except($filters, ['status']);
+        $baseQuery = Content::query()->where('planner_id', $request->user()->id);
+        $filteredQuery = DashboardFilters::apply(clone $baseQuery, $kpiFilters);
+
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
+            $filteredQuery->whereLike('title', "%{$search}%");
+        }
+
+        $kpiCounts = [
+            'Total Konten' => (clone $filteredQuery)->count(),
+            'To Do' => (clone $filteredQuery)->where('status', ContentStatus::ToDo)->count(),
+            'Filmed' => (clone $filteredQuery)->where('status', ContentStatus::Filmed)->count(),
+            'On Progress' => (clone $filteredQuery)->where('status', ContentStatus::OnProgress)->count(),
+            'For Review' => (clone $filteredQuery)->where('status', ContentStatus::ForReview)->count(),
+            'Overdue' => (clone $filteredQuery)->where('production_deadline', '<', today())->whereNotIn('status', [ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled])->count(),
+        ];
+
         $query = Content::query()
             ->with(['campus', 'pillar', 'type', 'planner', 'editor', 'taskForce', 'platforms'])
             ->where('planner_id', $request->user()->id)
             ->latest();
-        $period = $filters['period'] ?? null;
-        $range = match ($period) {
-            'weekly' => [today()->startOfWeek(), today()->endOfWeek()],
-            'monthly' => [today()->startOfMonth(), today()->endOfMonth()],
-            'yearly' => [today()->startOfYear(), today()->endOfYear()],
-            'custom' => [$filters['start_date'], $filters['end_date']],
-            default => null,
-        };
-        if ($range !== null) {
-            $query->whereDate('draft_date', '>=', $range[0])->whereDate('draft_date', '<=', $range[1]);
-        }
-        if ($section = $filters['section'] ?? null) {
-            $section === 'none' ? $query->whereNull('section') : $query->where('section', $section);
-        }
-        if ($platform = $filters['platform'] ?? null) {
-            $query->whereHas('platforms', fn ($platforms) => $platforms->whereKey($platform));
-        }
-        if ($editor = $filters['editor'] ?? null) {
-            $query->where('editor_id', $editor);
-        }
-        if (isset($filters['priority'])) {
-            $query->where('is_priority', (bool) $filters['priority']);
-        }
-        $overdueQuery = Content::query()
-            ->where('planner_id', $request->user()->id)
-            ->where('production_deadline', '<', today())
-            ->whereNotIn('status', [ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled]);
-        $overdueCount = (clone $overdueQuery)->count();
-        if ($request->string('scope')->toString() === 'overdue') {
-            $query->whereIn('id', $overdueQuery->select('id'));
-        }
-        $search = trim($request->string('search')->toString());
-        if ($search !== '') {
-            $query->whereLike('title', "%{$search}%");
-        }
-        if ($request->integer('campus') > 0) {
-            $query->where('campus_id', $request->integer('campus'));
-        }
-        if ($request->integer('pillar') > 0) {
-            $query->where('content_pillar_id', $request->integer('pillar'));
-        }
-        if ($request->integer('type') > 0) {
-            $query->where('content_type_id', $request->integer('type'));
-        }
+
+        $query = DashboardFilters::apply($query, $filters);
+
         if ($status = ContentStatus::tryFrom($request->string('status')->toString())) {
             $query->where('status', $status);
         }
 
-        return view('content-planning.index', ['title' => 'Content Planning', 'page' => 'content-planning', 'overdueCount' => $overdueCount, 'platforms' => Platform::orderBy('name')->get(), 'editors' => User::where('role', UserRole::Editor)->orderBy('name')->get(), 'contents' => $query->paginate(10)->withQueryString(), 'campuses' => Campus::orderBy('code')->get(), 'pillars' => ContentPillar::orderBy('name')->get(), 'types' => ContentType::orderBy('name')->get(), 'counts' => Content::query()->where('planner_id', $request->user()->id)->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status')]);
+        if ($request->string('scope')->toString() === 'overdue') {
+            $query->where('production_deadline', '<', today())
+                ->whereNotIn('status', [ContentStatus::Approved, ContentStatus::Done, ContentStatus::Scheduled, ContentStatus::Uploaded, ContentStatus::Canceled]);
+        }
+
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
+            $query->whereLike('title', "%{$search}%");
+        }
+
+        return view('content-planning.index', [
+            'title' => 'Content Planning',
+            'page' => 'content-planning',
+            'filters' => $filters,
+            'kpiCounts' => $kpiCounts,
+            'counts' => collect([
+                ContentStatus::ToDo->value => $kpiCounts['To Do'],
+                ContentStatus::Filmed->value => $kpiCounts['Filmed'],
+                ContentStatus::OnProgress->value => $kpiCounts['On Progress'],
+                ContentStatus::ForReview->value => $kpiCounts['For Review'],
+            ]),
+            'overdueCount' => $kpiCounts['Overdue'],
+            'platforms' => Platform::orderBy('name')->get(),
+            'editors' => User::where('role', UserRole::Editor)->orderBy('name')->get(),
+            'contents' => $query->paginate(10)->withQueryString(),
+            'campuses' => Campus::orderBy('code')->get(),
+            'pillars' => ContentPillar::orderBy('name')->get(),
+            'types' => ContentType::orderBy('name')->get(),
+        ]);
     }
 
     public function exportExcel(Request $request): BinaryFileResponse

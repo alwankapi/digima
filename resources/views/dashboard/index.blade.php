@@ -262,7 +262,7 @@
                     </button>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full">
+                    <table class="w-full text-center [&_th]:text-center">
                         <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -271,22 +271,22 @@
                                     Kampus</th>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
                                     Bagian</th>
-                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Content Pillar</th>
-                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Jenis Konten</th>
-                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Content Planner</th>
-                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Editor</th>
+                                <th class="whitespace-nowrap px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Content Pillar</th>
+                                <th class="whitespace-nowrap px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Jenis Konten</th>
+                                <th class="whitespace-nowrap px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Content Planner</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Editor</th>
                                 <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
                                     Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                <th class="whitespace-nowrap px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">
                                     Deadline Produksi</th>
-                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Priority</th>
-                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700">Aksi</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Priority</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
                             @forelse ($dashboardData['recent'] as $content)
                                 <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4">
+                                    <td class="whitespace-nowrap px-6 py-4 text-left">
                                         <a href="{{ route('super-admin.content-planning.show', $content->id) }}"
                                             class="text-blue-600 hover:text-blue-700 font-medium hover:underline">
                                             {{ Str::limit($content->title, 50) }}
@@ -302,13 +302,13 @@
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->section ?? '—' }}</td>
                                     <td class="px-6 py-4 text-sm text-slate-600">{{ $content->pillar->name ?? '—' }}</td>
                                     <td class="px-6 py-4 text-sm">{{ $content->type?->name ?? '—' }}</td>
-                                    <td class="px-6 py-4 text-sm">{{ $content->planner?->name ?? '—' }}</td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-sm">{{ $content->planner?->name ?? '—' }}</td>
                                     <td class="px-6 py-4 text-sm">{{ $content->editor?->name ?? '—' }}</td>
                                     <td class="px-6 py-4">
                                         <x-status-badge :status="$content->status" />
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-slate-600">
-                                        {{ $content->production_deadline?->format('d M Y') ?? '—' }}
+                                    <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                                        {{ $content->production_deadline?->timezone('Asia/Jakarta')->format('d M Y H:i \W\I\B') ?? '—' }}
                                     </td>
                                     <td class="px-6 py-4 text-xs text-amber-700">{{ $content->is_priority ? 'Priority' : '—' }}</td>
                                     <td class="px-6 py-4"><a class="text-sm font-semibold text-blue-600 hover:underline" href="{{ route('super-admin.content-planning.show', $content) }}">Lihat Detail</a></td>

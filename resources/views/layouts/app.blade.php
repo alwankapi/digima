@@ -145,6 +145,7 @@
                         Keluar</button></form>
             </div>
         </dialog>
+        @stack('scripts')
     </body>
 
 </html>

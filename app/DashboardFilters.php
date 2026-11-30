@@ -10,6 +10,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class DashboardFilters
@@ -17,7 +18,7 @@ class DashboardFilters
     public static function validate(Request $request): array
     {
         $filters = $request->validate([
-            'period' => ['nullable', 'in:weekly,monthly,yearly,custom'],
+            'period' => ['nullable', 'in:all,weekly,monthly,yearly,custom'],
             'start_date' => ['exclude_unless:period,custom', 'required', 'date_format:Y-m-d'],
             'end_date' => ['exclude_unless:period,custom', 'required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'campus' => ['nullable', 'integer', 'exists:campuses,id', Rule::when($request->user()->role === UserRole::AdminSocialMedia, Rule::in($request->user()->campuses()->pluck('campuses.id')->all()))],
@@ -29,7 +30,7 @@ class DashboardFilters
             'priority' => ['nullable', 'boolean'],
             'status' => ['nullable', Rule::in(array_column(ContentStatus::cases(), 'value'))],
         ]);
-        $filters['period'] ??= 'monthly';
+        $filters['period'] ??= 'all';
 
         return $filters;
     }
@@ -45,9 +46,18 @@ class DashboardFilters
         ];
     }
 
-    public static function range(array $filters): array
+    public static function range(array $filters, string $dateColumn = 'draft_date'): array
     {
-        return match ($filters['period'] ?? 'monthly') {
+        if (($filters['period'] ?? 'all') === 'all') {
+            $minimum = DB::table('contents')->whereNotNull($dateColumn)->min($dateColumn);
+            $maximum = DB::table('contents')->whereNotNull($dateColumn)->max($dateColumn);
+
+            return $minimum && $maximum
+                ? [Carbon::parse($minimum)->startOfDay(), Carbon::parse($maximum)->endOfDay()]
+                : [today()->startOfDay(), today()->endOfDay()];
+        }
+
+        return match ($filters['period'] ?? 'all') {
             'weekly' => [today()->startOfWeek(), today()->endOfWeek()->startOfDay()],
             'yearly' => [today()->startOfYear(), today()->endOfYear()->startOfDay()],
             'custom' => [Carbon::parse($filters['start_date']), Carbon::parse($filters['end_date'])],
@@ -60,8 +70,10 @@ class DashboardFilters
         if ($filters === []) {
             return $query;
         }
-        [$start, $end] = self::range($filters);
-        $query->whereDate($dateColumn, '>=', $start)->whereDate($dateColumn, '<=', $end);
+        if (($filters['period'] ?? 'all') !== 'all') {
+            [$start, $end] = self::range($filters);
+            $query->whereDate($dateColumn, '>=', $start)->whereDate($dateColumn, '<=', $end);
+        }
         foreach (['campus' => 'campus_id', 'pillar' => 'content_pillar_id', 'type' => 'content_type_id', 'status' => 'status', 'editor' => 'editor_id'] as $filter => $column) {
             if ($value = $filters[$filter] ?? null) {
                 $query->where('contents.'.$column, $value);

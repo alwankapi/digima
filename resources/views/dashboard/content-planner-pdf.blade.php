@@ -28,7 +28,7 @@
     <p class="muted">Ringkasan operasional · {{ Str::limit($plannerName, 65) }} · Dicetak {{ now()->format('d/m/Y H:i') }}</p>
     <div class="filters">
         <strong>Filter tanggal draft:</strong>
-        {{ ['weekly' => 'Mingguan', 'monthly' => 'Bulanan', 'yearly' => 'Tahunan', 'custom' => 'Custom'][$filters['period']] }}
+        {{ ['all' => 'Semua periode', 'weekly' => 'Mingguan', 'monthly' => 'Bulanan', 'yearly' => 'Tahunan', 'custom' => 'Custom'][$filters['period']] }}
         @if ($filters['period'] === 'custom')
             · {{ $filters['start_date'] }} s.d. {{ $filters['end_date'] }}
         @endif

@@ -147,6 +147,20 @@ class ContentPlanningTest extends TestCase
                 && $contents->every(fn (Content $content) => $content->planner_id === $planner->id));
     }
 
+    public function test_content_pagination_uses_compact_three_page_window(): void
+    {
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        Content::factory()->count(50)->create(['planner_id' => $planner->id]);
+
+        $this->actingAs($planner)->get(route('content-planning.index', ['page' => 3]))
+            ->assertOk()
+            ->assertSee('aria-label="Ke halaman 2"', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('aria-label="Ke halaman 4"', false)
+            ->assertSee('aria-label="Ke halaman 5"', false)
+            ->assertDontSeeText('…');
+    }
+
     public function test_overdue_card_counts_and_filters_only_planners_active_past_due_content(): void
     {
         $this->travelTo(now()->setDate(2026, 11, 10)->setTime(12, 0));
@@ -365,6 +379,39 @@ class ContentPlanningTest extends TestCase
         $this->assertDatabaseCount('activity_logs', 0);
     }
 
+    public function test_kpi_cards_filter_counts_and_list_with_period_and_category_filters(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 10)->setTime(12, 0));
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $campus = Campus::factory()->create();
+        $otherCampus = Campus::factory()->create();
+
+        $todo = Content::factory()->create(['planner_id' => $planner->id, 'campus_id' => $campus->id, 'status' => ContentStatus::ToDo, 'draft_date' => '2026-11-05', 'production_deadline' => '2026-11-09']);
+        $filmed = Content::factory()->create(['planner_id' => $planner->id, 'campus_id' => $campus->id, 'status' => ContentStatus::Filmed, 'draft_date' => '2026-11-06']);
+        Content::factory()->create(['planner_id' => $planner->id, 'campus_id' => $otherCampus->id, 'status' => ContentStatus::ForReview, 'draft_date' => '2026-11-07']);
+        Content::factory()->create(['planner_id' => $planner->id, 'campus_id' => $campus->id, 'status' => ContentStatus::OnProgress, 'draft_date' => '2026-10-31']);
+
+        $filters = ['period' => 'monthly', 'campus' => $campus->id];
+
+        $this->actingAs($planner)->get(route('content-planning.index', $filters))
+            ->assertOk()
+            ->assertViewHas('kpiCounts', fn (array $counts): bool => $counts['Total Konten'] === 2
+                && $counts['To Do'] === 1
+                && $counts['Filmed'] === 1
+                && $counts['On Progress'] === 0
+                && $counts['For Review'] === 0
+                && $counts['Overdue'] === 1)
+            ->assertViewHas('contents', fn ($contents): bool => $contents->pluck('id')->sort()->values()->all() === collect([$filmed->id, $todo->id])->sort()->values()->all());
+
+        $this->get(route('content-planning.index', array_merge($filters, ['status' => ContentStatus::ToDo->value])))
+            ->assertOk()
+            ->assertViewHas('contents', fn ($contents): bool => $contents->pluck('id')->all() === [$todo->id]);
+
+        $this->get(route('content-planning.index', array_merge($filters, ['scope' => 'overdue'])))
+            ->assertOk()
+            ->assertViewHas('contents', fn ($contents): bool => $contents->pluck('id')->all() === [$todo->id]);
+    }
+
     public static function contentOrigins(): array
     {
         return [
@@ -559,5 +606,17 @@ class ContentPlanningTest extends TestCase
         $editor = User::factory()->create(['role' => UserRole::Editor]);
 
         $this->actingAs($editor)->get(route('content-planning.index'))->assertForbidden();
+    }
+
+    public function test_planning_list_has_no_default_period_filter_and_is_latest_first(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 10)->setTime(12, 0));
+        $planner = User::factory()->create(['role' => UserRole::ContentPlanner]);
+        $olderDraft = Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => '2026-01-01', 'created_at' => now()->subDays(2), 'updated_at' => now()->subDays(2)]);
+        $newerDraft = Content::factory()->create(['planner_id' => $planner->id, 'draft_date' => '2026-12-31', 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->actingAs($planner)->get(route('content-planning.index'))
+            ->assertOk()
+            ->assertViewHas('contents', fn ($contents): bool => $contents->pluck('id')->all() === [$newerDraft->id, $olderDraft->id]);
     }
 }

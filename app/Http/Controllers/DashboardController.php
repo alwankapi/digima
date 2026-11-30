@@ -93,7 +93,7 @@ class DashboardController extends Controller
         }
 
         if ($user->role === UserRole::SuperAdmin) {
-            [$start, $end] = DashboardFilters::range($this->plannerFilters);
+            [$start, $end] = DashboardFilters::range($this->plannerFilters, 'draft_date');
             $counts = $query->selectRaw('DATE(draft_date) as date, COUNT(*) as total')
                 ->groupByRaw('DATE(draft_date)')->pluck('total', 'date');
             $chart = ['categories' => [], 'keys' => [], 'data' => []];
@@ -253,7 +253,7 @@ class DashboardController extends Controller
         $start = now()->startOfDay()->subDays(29);
         $end = now()->endOfDay();
         if ($user->role === UserRole::SuperAdmin) {
-            [$start, $end] = DashboardFilters::range($this->plannerFilters);
+            [$start, $end] = DashboardFilters::range($this->plannerFilters, 'publication_date');
             $end = $end->endOfDay();
         }
 

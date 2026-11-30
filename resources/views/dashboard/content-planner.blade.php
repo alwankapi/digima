@@ -31,17 +31,7 @@
         ];
     @endphp
     <div class="space-y-4">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Operational Workspace</p>
-                <h2 class="mt-1 text-2xl font-bold text-slate-900">Content Planner</h2>
-                <p class="mt-1 text-sm text-slate-500">Ringkasan konten yang Anda kelola dan tindak lanjut produksi.</p>
-            </div>
-            <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
-                <span class="rounded-lg bg-blue-50 p-2 text-blue-600"><x-icon name="publish-calendar" /></span>
-                <div><p class="text-xs text-slate-500">{{ ['monthly' => 'Bulanan', 'weekly' => 'Mingguan', 'yearly' => 'Tahunan', 'custom' => 'Custom'][$filters['period']] }} · tanggal draft</p><p class="text-sm font-semibold text-slate-900">{{ now()->translatedFormat('d F Y') }}</p></div>
-            </div>
-        </div>
+        
 
         @include('dashboard.planner-filters')
 

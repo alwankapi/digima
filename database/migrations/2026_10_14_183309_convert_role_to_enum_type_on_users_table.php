@@ -13,6 +13,7 @@ return new class extends Migration
         $driver = DB::connection()->getDriverName();
 
         if ($driver === 'pgsql') {
+            DB::statement('DROP TYPE IF EXISTS user_role_enum');
             DB::statement("CREATE TYPE user_role_enum AS ENUM ('super-admin', 'content-planner', 'editor', 'admin-social-media', 'task-force')");
             DB::statement('ALTER TABLE users ALTER COLUMN role TYPE user_role_enum USING role::user_role_enum');
         }

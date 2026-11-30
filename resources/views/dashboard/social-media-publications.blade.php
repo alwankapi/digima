@@ -5,12 +5,20 @@
             <a href="{{ route('admin-social-media.index') }}" class="text-xs font-semibold text-blue-600 hover:underline">Lihat semua konten</a>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[650px] text-left text-xs">
-                <thead class="border-b border-gray-200 bg-slate-50 text-[10px] text-slate-500"><tr><th class="px-5 py-3 font-bold">Tema Konten</th><th class="px-4 py-3 font-bold">Kampus / Bagian</th><th class="px-4 py-3 font-bold">Tanggal Publikasi</th><th class="px-4 py-3 font-bold">Status</th><th class="px-4 py-3 font-bold">Aksi</th></tr></thead>
+            <table class="w-full min-w-[650px] text-center text-xs">
+                <thead class="whitespace-nowrap border-b border-gray-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 [&_th]:text-center">
+                    <tr>
+                        <th class="px-5 py-3 font-bold">Tema Konten</th>
+                        <th class="px-4 py-3 font-bold">Kampus / Bagian</th>
+                        <th class="px-4 py-3 font-bold">Tanggal Publikasi</th>
+                        <th class="px-4 py-3 font-bold">Status</th>
+                        <th class="px-4 py-3 font-bold">Aksi</th>
+                    </tr>
+                </thead>
                 <tbody class="divide-y divide-gray-100">
             @forelse ($dashboardData['queue'] as $content)
                 <tr class="hover:bg-blue-50/30">
-                    <td class="px-5 py-4"><a href="{{ route('admin-social-media.show', $content) }}" class="font-bold text-blue-950 hover:underline">{{ $content->title }}</a><p class="mt-1 text-[10px] text-slate-500">{{ $content->platforms->pluck('name')->join(', ') ?: 'Platform belum ditentukan' }}</p></td>
+                    <td class="whitespace-nowrap px-5 py-4 text-left"><a href="{{ route('admin-social-media.show', $content) }}" class="font-bold text-blue-950 hover:underline">{{ $content->title }}</a><p class="mt-1 text-[10px] text-slate-500">{{ $content->platforms->pluck('name')->join(', ') ?: 'Platform belum ditentukan' }}</p></td>
                     <td class="px-4 py-4"><span class="rounded-md bg-blue-50 px-2 py-1 font-bold text-blue-700">{{ $content->campus->code }}</span><p class="mt-2 whitespace-nowrap text-[10px] text-slate-500"><x-section-badge :section="$content->section" class="text-[10px] px-1.5 py-0.5" /></p></td>
                     <td class="whitespace-nowrap px-4 py-4 {{ $content->publication_date?->lt(today()) ? 'font-semibold text-red-600' : 'text-slate-500' }}">{{ $content->publication_date?->translatedFormat('d M Y') ?? 'Belum dijadwalkan' }}</td>
                     <td class="px-4 py-4"><x-status-badge :status="$content->status" /></td>

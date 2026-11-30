@@ -13,6 +13,7 @@ return new class extends Migration
         $driver = DB::connection()->getDriverName();
 
         if ($driver === 'pgsql') {
+            DB::statement('DROP TYPE IF EXISTS user_status_enum');
             DB::statement("CREATE TYPE user_status_enum AS ENUM ('idle', 'working')");
             DB::statement('ALTER TABLE users ALTER COLUMN status DROP DEFAULT');
             DB::statement('ALTER TABLE users ALTER COLUMN status TYPE user_status_enum USING status::user_status_enum');
